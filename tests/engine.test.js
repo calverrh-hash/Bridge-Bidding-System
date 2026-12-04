@@ -808,6 +808,12 @@ test('slam by losers once a fit is found, whatever the points', () => {
   } finally { Object.assign(SYS, was); }
 });
 
+test('competitive fixes: raise by losers after an overcall; 5-5 minors escape in clubs', () => {
+  same(supCall(parseHand('A743.-.J75.AQJ852'), 3, ['1C', 'P', '1S', '2D'], '2D').bid, '3S', '6 losers opposite a response (9): 9 tricks, jump raise');
+  same(supCall(parseHand('KJ74.Q2.A85.K963'), 3, ['1C', 'P', '1S', '2D'], '2D').bid, '2S', '8 losers: simple raise');
+  same(ntDoubledResp(parseHand('87.7.K9643.K8752'), false).bid, '2C', '5-5 minors: the lower first, 2♣');
+});
+
 test('mixed: hands come from the drills, one per drill per set, and rules do not repeat before the round is done', () => {
   const was = { ...SYS };
   try {

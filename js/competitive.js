@@ -276,13 +276,12 @@ function ntDoubledResp(h, helvic) {
   const l = L(h), p = hcp(h);
   if (!helvic) {
     if (p >= 7) return R('XX', `${p} HCP: redouble (7+). We have the balance of the points.`, 'F.nt-doubled');
-    if ([1, 2, 3].some(s => l[s] >= 5)) {
-      const c = [1, 2, 3].filter(u => l[u] >= 5), mx = Math.max(...c.map(u => l[u])), ties = c.filter(u => l[u] === mx), s = ties[0];
+    if ([0, 1, 2, 3].some(s => l[s] >= 5)) {
+      const c = [0, 1, 2, 3].filter(u => l[u] >= 5), mx = Math.max(...c.map(u => l[u])), ties = c.filter(u => l[u] === mx), s = ties[0];
       if (ties.length > 1) return R(B(2, s), `Weak and 5-5 in ${SN[ties[0]]} and ${SN[ties[1]]}: bid the lower suit, ${plain(B(2, s))}, as a natural sign-off (transfers are off). If they double that too, you can run to 2${SY[ties[1]]} and still be at the 2-level.`, 'F.nt-doubled');
       return R(B(2, s), `Weak with ${l[s]} ${SN[s]}: ${plain(B(2, s))} is a natural sign-off (transfers are off).`, 'F.nt-doubled');
     }
-    if (l[0] >= 5) return gap('The chart has no club escape when our 1NT is doubled (2♣ is not on the list).');
-    return R('P', `Weak with no 5-card diamond or major suit. The chart has no escape for this hand, so pass and play 1NT doubled. (Helvic Wriggle fixes this.)`, 'GUIDE.nt-doubled-pass');
+    return R('P', `Weak with no five-card suit. The chart has no escape for this hand, so pass and play 1NT doubled. (Helvic Wriggle fixes this.)`, 'GUIDE.nt-doubled-pass');
   }
   const t = helvicType(h);
   if (t === 'values') return R('P', `${p} HCP: pass, planning to pass partner's forced redouble and play 1NT redoubled.`, 'H.helvic');
@@ -347,7 +346,8 @@ function ntDoubledCall(role, h, calls, helvic) {
 function ucbAdvance(h, x, ov) {
   const y = ST.indexOf(ov[1]), lv = +ov[0], t = h[y].length, p = hcp(h);
   if (t < 3) return gap('Without three-card support, the unassuming cue bid section has no call.');
-  if (p >= 10) { const cue = B(cheapest(x, ov), x); return R(cue, `Partner overcalled ${plain(ov)} and you have ${t}-card support with ${p} HCP (10+): cue-bid opener's suit, ${plain(cue)}. That's the unassuming cue bid: a limit raise or better. It says nothing about ${SN[x]}.`, 'H.ucb'); }
+  const kU = losers(h);
+  if (p >= 10 || (p >= 6 && 24 - kU - 8 >= 9)) { const cue = B(cheapest(x, ov), x); return R(cue, `Partner overcalled ${plain(ov)} and you have ${t}-card support with ${p} HCP${p >= 10 ? ' (10+)' : ` and ${kU} losers (24 − (${kU} + 8) = ${24 - kU - 8} tricks, a limit raise or better)`}: cue-bid opener's suit, ${plain(cue)}. That's the unassuming cue bid: a limit raise or better. It says nothing about ${SN[x]}.`, 'H.ucb'); }
   if (t >= 4 && p >= 4 && p <= 8) return R(B(lv + 2, y), `${t}-card support and only ${p} HCP: jump raise to ${plain(B(lv + 2, y))}. It's pre-emptive, not a limit raise; that's what the cue bid is for.`, 'H.ucb-jump-raise');
   if (p >= 6) return R(B(lv + 1, y), `${t}-card support and ${p} HCP (6-9): simple raise to ${plain(B(lv + 1, y))}.`, 'H.ucb-raise');
   return R('P', `Only ${p} HCP: pass partner's overcall.`, 'H.ucb-raise');
@@ -384,8 +384,11 @@ function supCall(h, M, calls, opp) {
   const what = dbl ? 'RHO doubled' : `RHO overcalled ${plain(opp)}`;
   if (t === 3) return R(dbl ? 'XX' : 'X', `${what}. With exactly 3 ${SN[M]}, ${dbl ? 'redouble' : 'double'}: a ${name} shows exactly 3-card support for partner's ${SN[M]}.`, 'H.support-double');
   if (t >= 4) {
-    const b = B(Math.max(p >= 15 ? 3 : 2, cheapest(M, lastBid(calls))), M);
-    return R(b, `${what}. With ${t} ${SN[M]} you raise directly; the ${name} would show only three. ${p >= 15 ? `${p} HCP (15-19): double raise to ${plain(b)}.` : `${p} HCP (11-14): simple raise to ${plain(b)}.`}`, 'H.support-raise');
+    // The fit is known, so the losers decide the level: partner's one-level response is about 9 losers.
+    const k = losers(h), tr = 24 - k - 9, lv = tr >= 10 ? 4 : tr >= 9 || p >= 15 ? 3 : 2;
+    const b = B(Math.max(lv, cheapest(M, lastBid(calls))), M);
+    const how = lv === 4 ? `game, ${plain(b)}` : lv === 3 ? `a jump raise to ${plain(b)} (inviting game)` : `a simple raise to ${plain(b)}`;
+    return R(b, `${what}. With ${t} ${SN[M]} you raise directly; the ${name} would show only three. The fit is found, so count losers: yours ${k} (${loserBreak(h)}), partner's about 9 for a one-level response. 24 − (${k} + 9) = ${tr} tricks: ${how}.`, 'H.support-raise');
   }
   return R('P', `${what}. With only ${t} ${SN[M]} you can't ${dbl ? 'redouble' : 'double'} (that would promise three), and you have nothing natural to show: pass.`, 'H.support-double');
 }
@@ -415,6 +418,7 @@ function supAfterInvite(h, M, inv) {
 }
 // Responder after opener's direct raise (4+ support).
 function supAfterRaise(h, M, raise) {
+  if (+raise[0] >= 4) return R('P', `Opener raised to game: his losers said 10 tricks opposite your response. Pass.`, 'D.after-double-raise');
   const p = hcp(h), lg = ltcGame(h, +raise[0] >= 3 ? 6 : 7, "opener's raise");
   if (lg && p < (+raise[0] >= 3 ? 10 : 13)) return R(B(4, M), `Opener's ${plain(raise)} raise. You have ${p} HCP, but shape counts. ${lg}: ${plain(B(4, M))}.`, 'D.after-raise');
   if (+raise[0] >= 3) return p >= 10 ? R(B(4, M), `Opener's double raise shows 15-19. With ${p} (10+), bid game.`, 'D.after-double-raise') : R('P', `Opener's double raise shows 15-19. With ${p} (6-9), pass.`, 'D.after-double-raise');

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04
+
+- **Opener's direct raise after an overcall goes by losers** (partner's one-level response ≈ 9 losers): 9 tricks → jump to 3M, 10 → 4M, else 2M. 1♣ – 1♠ – (2♦) – 3♠ with ♠A743 ♥— ♦J75 ♣AQJ852 (6 losers). Responder passes opener's raise to game.
+- **Unassuming cue bid by losers too:** advancer with 6-9 but 7 losers or fewer (9+ tricks opposite an overcall) cue-bids as a limit raise.
+- **Our 1NT doubled: 2♣ is a natural escape**, and with 5-5 the lower suit comes first (2♣ with both minors), so a double of 2♣ can still run to 2♦.
+- 5CM chart F and H updated.
+
 ## 2026-11-13
 
 - **Length is shown below 3NT, not past it.** With no fit, a hand that would rebid its long suit at the 4-level bids 3NT instead when every unbid suit is held and there's no void: 1♣ – 1♥ – 2♠ – 3♦ – 3NT with ♠A1053 ♥K ♦AQ ♣AQJ972. Checked across all drill hands; the other 4-level minor bids all have a fit. 5CM and 2/1 charts updated.
