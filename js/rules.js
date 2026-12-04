@@ -482,8 +482,9 @@ function supportAfterNewSuit(h, M, r, x) {
   // slowly with extras (slam interest), jump to game with a minimum (fast arrival).
   if (SYS.twoOne && r[0] === '2' && x !== '3N' && x !== B(3, M) && x !== B(4, M) && bv(x) < bv(B(3, M))) {
     const k = losers(h), what = xs === M ? `rebid his ${SN[M]}` : xs === 4 ? `shows a balanced hand` : `shows his ${SN[xs]}`;
-    const sl = ltcSlam(h, M, 7, `Opener's ${plain(x)} and your ${NUM[L(h)[M]]}-card support`); if (sl) return sl;
-    if (p >= 15 || k <= 6) return R(B(3, M), `Opener's ${plain(x)} ${what}. In 2/1 that promises no extra strength: game is already forced. You have ${NUM[L(h)[M]]}-card support, so agree ${SN[M]} now (the fit comes first), and with ${p} HCP and ${k} losers you have slam interest: bid slowly, ${plain(B(3, M))}. Partner starts control bids with extras, or signs off in 4${SY[M]}. Don't show side suits here: they come later as controls.`, 'D.21-slow');
+    const sl = ltcSlam(h, M, 7, `Opener's ${plain(x)} and your ${NUM[L(h)[M]]}-card support`), bS = B(cheapest(M, x), M);
+    if (sl) return R(bS, `Opener's ${plain(x)} ${what}. You have ${NUM[L(h)[M]]}-card support and ${k} losers: opposite about 7 that's ${24 - k - 7} tricks, so slam is in view. But agree ${SN[M]} first, at the cheapest level, ${plain(bS)}: ask for key cards only once trumps are agreed, or partner can't tell which suit 4NT is about. Game is already forced, so the slow raise shows the extras.`, 'D.21-slow');
+    if (p >= 15 || k <= 6) return R(bS, `Opener's ${plain(x)} ${what}. In 2/1 that promises no extra strength: game is already forced. You have ${NUM[L(h)[M]]}-card support, so agree ${SN[M]} now (the fit comes first), and with ${p} HCP and ${k} losers you have slam interest: bid slowly, ${plain(bS)}. Partner starts control bids with extras, or signs off in 4${SY[M]}. Don't show side suits here: they come later as controls.`, 'D.21-slow');
     return R(B(4, M), `Opener's ${plain(x)} ${what}. In 2/1 that promises no extra strength. With ${NUM[L(h)[M]]}-card support and a minimum (${k} losers), jump to game: 4${SY[M]} (fast arrival says "nothing more to say").`, 'B.support-after-new-suit');
   }
   if (x === B(3, M) && r[0] === '1') return slamTry(h, M, 15, `Opener's jump to ${plain(x)} (15-19)`) || R(B(4, M), `Opener's jump to ${plain(x)} shows 15-19 with six ${SN[M]}. With three-card support and ${p}, bid game: 4${SY[M]}.`, 'D.after-jump-rebid');
@@ -538,7 +539,7 @@ function gameChoice(h, x, used, fitM, why, id, noNewSuit, rl) {
 function openerAfterCue21(h, seq) {
   if (!SYS.twoOne || seq.length !== 6) return undefined;
   const o = ST.indexOf(seq[0][1]), r = seq[1], a = seq[3], z = seq[4], c = seq[5];
-  const T = a && /^3[HS]$/.test(a) && (a[1] === seq[0][1] || a[1] === r[1]) ? ST.indexOf(a[1]) : -1;
+  const T = a && (/^3[HS]$/.test(a) || (/^2[HS]$/.test(a) && a[1] === seq[0][1])) && (a[1] === seq[0][1] || a[1] === r[1]) ? ST.indexOf(a[1]) : -1;
   if (!(+r[0] === 2 && T >= 2 && isCue(z, T) && isCue(c, T) && bv(c) < bv(B(4, T)))) return undefined;
   const k = losers(h), t = 24 - k - 6, shown = [ST.indexOf(z[1]), ST.indexOf(c[1])];
   const open = [0, 1, 2, 3].filter(u => u !== T && !shown.includes(u) && !firstCtl(h, u) && !secondCtl(h, u));
@@ -564,14 +565,15 @@ function openerAfterChoice(h, seq) {
     const b = B(cheapest(o, a), o);
     return R(b, `Partner's ${plain(a)} shows a ${SN[as].replace(/s$/, '')} stopper, but you have nothing in ${rest.filter(u => !stop(h, u)).map(u => SN[u]).join(' or ')}. Go back to your ${SN[o]}: ${plain(b)} says "no stopper", and partner picks 5${SY[o]}.`, 'D.game-choice');
   }
-  if (!/^\d[CDHS]$/.test(r) || !/^3[CDHS]$/.test(a)) return undefined;
+  if (!/^\d[CDHS]$/.test(r) || !(/^3[CDHS]$/.test(a) || (SYS.twoOne && /^2[HS]$/.test(a || '') && a[1] === seq[0][1]))) return undefined;
   const rs = ST.indexOf(r[1]), xs = /^\d[CDHS]$/.test(x) ? ST.indexOf(x[1]) : -1, as = ST.indexOf(a[1]);
   // 2/1: partner's slow 3M after our minimum rebid shows slam interest.
-  if (SYS.twoOne && +r[0] === 2 && as === o && o >= 2 && xs !== o && bv(x) < bv(a) && a === B(3, o)) {
+  if (SYS.twoOne && +r[0] === 2 && as === o && o >= 2 && xs !== o && bv(x) < bv(a) && a === B(cheapest(o, x), o)) {
     const c = cheapestCue(h, o, a);
-    if (c && (p >= 13 || kcList(h, o).length >= 2)) return R(c[1], `Partner's slow 3${SY[o]} agrees your ${SN[o]} with slam interest. Show your cheapest ace or void: ${plain(c[1])} (a control bid).`, 'G.cue-bid-answer');
-    return R(B(4, o), `Partner's 3${SY[o]} agrees your ${SN[o]} with slam interest. With a minimum and nothing to show, sign off: 4${SY[o]}.`, 'G.cue-bid-answer');
+    if (c && (p >= 13 || kcList(h, o).length >= 2)) return R(c[1], `Partner's slow ${plain(a)} agrees your ${SN[o]} with slam interest. Show your cheapest ace or void: ${plain(c[1])} (a control bid).`, 'G.cue-bid-answer');
+    return R(B(4, o), `Partner's ${plain(a)} agrees your ${SN[o]} with slam interest. With a minimum and nothing to show, sign off: 4${SY[o]}.`, 'G.cue-bid-answer');
   }
+  if (!/^3/.test(a)) return undefined;
   if (SYS.twoOne && +r[0] === 2 && xs === o && as === rs && rs >= 2 && +x[0] === 2) {
     if (l[rs] >= 2) {
       // Control bids start in a new suit: a bid of our own suit here would read as natural (more length, no fit).
@@ -628,7 +630,7 @@ function respAfterChoice(h, seq) {
     if (z && z[1] === ST[o]) return R(B(5, o), `Partner went back to ${SN[o]}: no stopper in the open suit. Play the minor game, 5${SY[o]}.`, 'D.game-choice');
     return R(B(5, o), `No sure stopper in every suit: play 5${SY[o]}.`, 'D.game-choice');
   }
-  if (!/^\d[CDHS]$/.test(r) || !/^3[CDHS]$/.test(a || '')) return undefined;
+  if (!/^\d[CDHS]$/.test(r) || !(/^3[CDHS]$/.test(a || '') || (SYS.twoOne && +r[0] === 2 && /^2[HS]$/.test(a || '') && a[1] === seq[0][1]))) return undefined;
   // We raised opener's new minor slowly; he answered. Slam, 5m or 3NT.
   const xs2 = /^\d[CDHS]$/.test(seq[2]) ? ST.indexOf(seq[2][1]) : -1;
   if (+r[0] === 2 && xs2 >= 0 && xs2 < 2 && xs2 !== o && a === B(3, xs2)) {
@@ -639,13 +641,15 @@ function respAfterChoice(h, seq) {
     return R(B(5, T), `${t >= 12 ? `Slam is possible on the losers, but ${open.map(u => SN[u]).join(' and ')} may be open` : `Your ${k} losers opposite about 7 say ${t} tricks`}: play 5${SY[T]}.`, 'G.cue-bid-decide');
   }
   // 2/1 slam try (3M): opener answered with a control bid.
-  const slowT = a === B(3, ST.indexOf(r[1])) ? ST.indexOf(r[1]) : a === B(3, o) && o >= 2 && /^[23][CDHSN]$/.test(seq[2]) && seq[2][1] !== seq[0][1] && bv(seq[2]) < bv(a) ? o : -1;
+  const slowT = a === B(3, ST.indexOf(r[1])) ? ST.indexOf(r[1]) : o >= 2 && /^[23][CDHSN]$/.test(seq[2]) && seq[2][1] !== seq[0][1] && (a === B(3, o) || a === B(cheapest(o, seq[2]), o)) && bv(seq[2]) < bv(a) ? o : -1;
+  if (SYS.twoOne && +r[0] === 2 && slowT >= 2 && z === B(4, slowT)) { const sl = ltcSlam(h, slowT, 7, `Partner signed off in ${plain(z)} (a minimum), but ${SN[slowT]} are agreed`); if (sl) return sl; }
   if (SYS.twoOne && +r[0] === 2 && slowT >= 2 && isCue(z, slowT)) {
     const T = slowT, zs = ST.indexOf(z[1]), k = losers(h);
     const open = [0, 1, 2, 3].filter(u => u !== T && u !== zs && u !== o && !firstCtl(h, u) && !secondCtl(h, u));
     // Not enough on our own: show our own cheapest control below game, and let partner decide.
     const myc = [0, 1, 2, 3].filter(u => u !== T && firstCtl(h, u) && bv(B(cheapest(u, z), u)) < bv(B(4, T))).sort((u, v) => bv(B(cheapest(u, z), u)) - bv(B(cheapest(v, z), v)))[0];
     if (!(!open.length && 24 - k - 7 >= 12) && 24 - k - 7 >= 11 && myc !== undefined) { const b = B(cheapest(myc, z), myc); return R(b, `Partner's ${plain(z)} shows first-round control of ${SN[zs]} and some interest. Keep the conversation going below game: ${plain(b)} shows your ${SN[myc]} control (the place to show a good side suit). Partner bids the slam with extras, or signs off in 4${SY[T]}.`, 'G.cue-bid-answer'); }
+    if (!open.length && 24 - k - 7 >= 12 && ltcSlam(h, T, 7, `Partner's ${plain(z)} shows ${SN[zs]} control, and ${SN[T]} are agreed`)) return ltcSlam(h, T, 7, `Partner's ${plain(z)} shows ${SN[zs]} control, and ${SN[T]} are agreed`);
     if (!open.length && 24 - k - 7 >= 12) return R(B(6, T), `Partner's ${plain(z)} shows first-round control of ${SN[zs]}. Every suit is now covered and your ${k} losers opposite about 7 say 12 tricks: bid the small slam, 6${SY[T]}.`, 'G.cue-bid-decide');
     return R(B(4, T), `Partner's ${plain(z)} shows ${SN[zs]} control, but ${open.length ? `${open.map(u => SN[u]).join(' and ')} may be open` : 'the losers don\'t quite reach 12 tricks'}: sign off in 4${SY[T]}.`, 'G.cue-bid-decide');
   }
@@ -799,7 +803,7 @@ function respAfterRebid(h, seq) {
         if (rl === 1 && u6 !== undefined) return R(B(3, u6), `Opener's ${plain(x)} shows a minimum (11-14). With ${p} (11-12) and ${NUM[l[u6]]} ${SN[u6]} of your own, invite with 3${SY[u6]}: natural, not forcing. It describes your hand better than 2NT${l[o] === 0 ? ', which is awkward with a void in partner\'s suit' : ''}.`, 'D.after-minimum');
         return R('2N', `Opener's ${plain(x)} shows a minimum (11-14). With ${p} (11-12), invite with 2NT.`, 'D.after-minimum');
       }
-      if (o >= 2 && l[o] >= 3 && SYS.twoOne && rl === 2 && (p >= 15 || losers(h) <= 6) && !ltcSlam(h, o, 7, '')) return R(B(3, o), `Opener's ${plain(x)} shows a minimum, but game is already forced. With ${l[o]} ${SN[o]}, ${p} HCP and ${losers(h)} losers you have slam interest: raise slowly, 3${SY[o]}. Jumping to 4${SY[o]} would show a minimum.`, 'D.21-slow');
+      if (o >= 2 && l[o] >= 3 && SYS.twoOne && rl === 2 && (p >= 15 || losers(h) <= 6)) { const b = B(cheapest(o, x), o), big = !!ltcSlam(h, o, 7, ''); return R(b, `Opener's ${plain(x)} shows a minimum, but game is already forced. With ${l[o]} ${SN[o]}, ${p} HCP and ${losers(h)} losers you have slam interest: agree ${SN[o]} first, slowly, ${plain(b)}. ${big ? `The losers say slam, but ask for key cards only once trumps are agreed, or partner can't tell which suit 4NT is about.` : `Jumping to 4${SY[o]} would show a minimum.`}`, 'D.21-slow'); }
       if (o >= 2 && l[o] >= 3) return ltcSlam(h, o, 7, `Opener's ${plain(x)}`) || R(B(4, o), `Opener's ${plain(x)} shows a minimum. With ${p} (13+) and ${l[o]} ${SN[o]}, bid 4${SY[o]}.`, 'D.after-minimum');
       if (xs >= 2 && l[xs] >= 4) return ltcSlam(h, xs, 7, `Opener's ${plain(x)} shows four ${SN[xs]}`) || R(B(4, xs), `Opener's ${plain(x)} shows ${SN[xs]}. With ${p} (13+) and ${l[xs]} of them, bid 4${SY[xs]}.`, 'D.after-minimum');
       if (xs < 2 && l[xs] >= 4) {

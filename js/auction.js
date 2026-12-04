@@ -156,6 +156,8 @@ function after2C(seq, h) {
   if (n === 4 && /^[234][CDHS]$/.test(seq[3]) && bv(seq[3]) > bv(x)) {   // opener after the weak hand's raise or suit
     const a = seq[3], as = ST.indexOf(a[1]), s = ST.indexOf(x[1]), k = losers(h);
     if (as === s) { const t = 24 - k - 10; return t >= 12 ? R(B(6, s), `Partner raised your ${SN[s]}. Your ${k} losers opposite a weak hand (about 10): 24 − ${k + 10} = ${t} tricks: 6${SY[s]}.`, 'GUIDE.2c-rebid-answer') : R(B(5, s), `Partner raised your ${SN[s]}. Your ${k} losers opposite a weak hand (about 10): ${24 - k - 10} tricks: 5${SY[s]}.`, 'GUIDE.2c-rebid-answer'); }
+    // A doubleton opposite partner's five-card suit is only a 7-card fit: with the other suits held, 3NT (partner corrects to 4M with six).
+    if (as >= 2 && l[as] === 2 && bv('3N') > bv(a) && [0, 1, 2, 3].filter(u => u !== as && u !== s).every(u => stop(h, u))) return R('3N', `Partner shows five or more ${SN[as]}. With only two, that's a 7-card fit, and you hold every other suit: 3NT. You declare, so your tenaces are protected, and partner can correct to 4${SY[as]} with six.`, 'GUIDE.2c-rebid-answer');
     if (as >= 2) return l[as] >= 2 ? R(B(4, as), `Partner shows five or more ${SN[as]}. With ${l[as]} of them: 4${SY[as]}.`, 'GUIDE.2c-rebid-answer') : R(s >= 2 ? B(4, s) : '3N', `Partner shows ${SN[as]}, but you have ${cardsOf(l[as], as)}: ${s >= 2 ? plain(B(4, s)) : '3NT'}.`, 'GUIDE.2c-rebid-answer');
   }
   if (n >= 5 && (gameBid(seq[n - 1]) || /^[67]/.test(seq[n - 1]))) return AP('Partner chose the game.');

@@ -833,6 +833,18 @@ test('review fixes (4 Dec): 6-5 shows the second suit, splinter accepted, 5-5 ru
   } finally { Object.assign(SYS, was); }
 });
 
+test('agree trumps before 4NT (2/1); a doubleton opposite a five-card suit after 2♣ plays 3NT', () => {
+  const was = { ...SYS };
+  try {
+    SYS.acol = false; SYS.twoOne = true;
+    same(callFor('1S 2C 2H', 'AKJT5.A5.9.AKQ62'), '2S', 'agree spades first, cheapest level');
+    same(callFor('1S 2C 2H 2S 4S', 'AKJT5.A5.9.AKQ62'), '4N', 'then ask, even over a sign-off');
+    same(callFor('1S 2C 2H 2S 3D', 'AKJT5.A5.9.AKQ62'), '4N', 'or after a control bid');
+    SYS.twoOne = false;
+    same(callFor('2C 2D 3C 3S', 'AJ.AK.A53.AQJ863'), '3N', 'only two spades and every suit held: 3NT');
+  } finally { Object.assign(SYS, was); }
+});
+
 test('mixed: hands come from the drills, one per drill per set, and rules do not repeat before the round is done', () => {
   const was = { ...SYS };
   try {

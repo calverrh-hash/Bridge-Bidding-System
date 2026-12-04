@@ -2,6 +2,8 @@
 
 ## 2026-12-04
 
+- **Agree trumps before 4NT (2/1).** With a fit for opener's first suit after his new-suit rebid, responder agrees it at the cheapest level (1♠ – 2♣ – 2♥ – 2♠), even when the losers already say slam, and asks with 4NT next turn (over a control bid or over opener's sign-off). Opener answers the cheap agreement with a new-suit control or 4M. Checked every 4NT ask in all drills: none now asks before trumps are agreed in 2/1.
+- **After 2♣ – 2♦, a doubleton opposite partner's five-card suit is not a fit:** with every other suit held, opener bids 3NT (2♣ – 2♦ – 3♣ – 3♠ – 3NT with ♠AJ ♥AK ♦A53 ♣AQJ863); partner corrects with six.
 - **"Right too" answers.** Where two calls are both good, the trainer now accepts either (the chart's first choice still drives the auction): a 4♦ splinter alongside 2♣-then-support (1♥ – ? with ♠98 ♥A1083 ♦2 ♣AQ10872); 3♦ alongside 3♥ when 5-5 after 1NT X (2♠); in 2/1, a four-card minor alongside 3M with a 6-4 slam hand; 1♠ alongside 2♦ after 1♣ – 1♦ – 1♥ with 6-5.
 - **Don't pass a misfit with 6-5:** after 1♣ – 1♦ – 1♥ with ♠KQ1032 ♥4 ♦A87653 ♣8, rebid 2♦ (or 1♠). The "more hearts than clubs" text no longer appears when the lengths are equal.
 - **No fit yet, 6-5: show the second suit** before inviting in your own: 1♥ – 1♠ – 2♥ – 3♣ with ♠A106542 ♥— ♦Q8 ♣AJ973.
