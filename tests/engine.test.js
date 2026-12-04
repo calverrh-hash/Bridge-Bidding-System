@@ -814,6 +814,25 @@ test('competitive fixes: raise by losers after an overcall; 5-5 minors escape in
   same(ntDoubledResp(parseHand('87.7.K9643.K8752'), false).bid, '2C', '5-5 minors: the lower first, 2♣');
 });
 
+test('review fixes (4 Dec): 6-5 shows the second suit, splinter accepted, 5-5 runout, poor-suit pre-empts pass, 2/1 control bids', () => {
+  const was = { ...SYS };
+  try {
+    SYS.acol = false; SYS.twoOne = false;
+    const a1 = sysCall('1C 1D 1H'.split(' '), parseHand('KQT32.4.A87653.8'));
+    same(a1.bid, '2D', '6-5, singleton in opener\'s hearts: rebid the six diamonds, not pass');
+    check((a1.also || []).includes('1S'), '1♠ (6-5, come alive) is right too');
+    same(callFor('1H 1S 2H', 'AT6542.-.Q8.AJ973'), '3C', '6-5 with no fit yet: show the clubs');
+    same(overcall(parseHand('95.Q5.T86543.A87'), 2).bid, 'P', 'poor six-card suit: no weak jump overcall');
+    same(overcall(parseHand('95.85.KQT543.A87'), 2).bid, '3D', 'good suit: weak jump overcall');
+    const r = ntDblAdvance(parseHand('-.T9874.AJT82.972'), ['1N', 'X', '2S']);
+    check(r.bid === '3H' && (r.also || []).includes('3D'), '5-5 runout: 3♥, and 3♦ right too');
+    SYS.twoOne = true;
+    const a3 = sysCall(['1H'], parseHand('98.AT83.2.AQT872'));
+    check(a3.bid === '2C' && (a3.also || []).includes('4D'), '2♣ then support, or a 4♦ splinter');
+    same(callFor('1S 2H 2S 3H', 'AKJ74.Q3.K42.A85'), '4C', 'opener with a heart fit shows a new-suit control, not 3♠');
+  } finally { Object.assign(SYS, was); }
+});
+
 test('mixed: hands come from the drills, one per drill per set, and rules do not repeat before the round is done', () => {
   const was = { ...SYS };
   try {

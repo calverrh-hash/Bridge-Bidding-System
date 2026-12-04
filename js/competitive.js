@@ -27,11 +27,13 @@ function overcall(h, x) {
   if (five.length === 1) {
     const s = five[0], n = l[s], lv = s > x ? 1 : 2;
     if (lv === 1) {
+      if (n >= 6 && p >= 6 && p <= 7 && !wjoSuit(h, s)) return R('P', `${Num(n)} ${SN[s]} but a poor suit (${h[s].map(c => RANK[c] || c).join('')}): a weak jump overcall needs two of the top five honours, so partner can lead it and judge the fit. Pass.`, 'F.overcall-pass');
       if (n >= 6 && p >= 6 && p <= 7) return R(B(2, s), `${Num(n)} ${SN[s]} and ${p} HCP: weak jump overcall 2${SY[s]} (6+ suit, 6-10).`, 'F.weak-jump-overcall');
       if (n >= 6 && p >= 8 && p <= 10) return amb('A six-card suit with 8-10 could make a simple or a jump overcall.');
       if (p >= 8 && p <= 15 && good(h, s)) return R(B(1, s), `${n} good ${SN[s]} and ${p} HCP: 1${SY[s]} overcall (5+ good suit, 8+).`, 'F.overcall');
       return gap('The chart has no overcall for this hand.');
     }
+    if (n >= 6 && p >= 6 && p <= 9 && !wjoSuit(h, s)) return R('P', `${Num(n)} ${SN[s]} but a poor suit (${h[s].map(c => RANK[c] || c).join('')}): a weak jump overcall needs two of the top five honours, so partner can lead it and judge the fit. Pass.`, 'F.overcall-pass');
     if (n >= 6 && p >= 6 && p <= 9) return R(B(3, s), `${Num(n)} ${SN[s]} and ${p} HCP: weak jump overcall 3${SY[s]} (6+ suit, 6-10).`, 'F.weak-jump-overcall');
     if (n >= 6 && p >= 11 && p <= 15 && good(h, s)) return R(B(2, s), `${Num(n)} good ${SN[s]}, ${p} HCP: 2-level overcall 2${SY[s]} (6+ suit, 10+).`, 'F.overcall');
     return gap('The chart has no overcall for this hand.');
@@ -243,6 +245,8 @@ function ntDblAdvance(h, calls) {
   const y = ST.indexOf(calls[2][1]);
   if (h[y].length >= 4) return R('X', `They ran to ${plain(calls[2])}. With ${h[y].length} ${SN[y]}, double for penalties.`, 'H.nt-double-advance');
   const s = longest(h, [y]), b = B(cheapIn(s, calls), s);
+  const s2 = [0, 1, 2, 3].filter(u => u !== y && u !== s && h[u].length >= 5 && h[u].length === h[s].length)[0], b2 = s2 !== undefined ? B(cheapIn(s2, calls), s2) : null;
+  if (p <= 7 && h[s].length >= 5 && b2) return RA(b, [b2], `They ran to ${plain(calls[2])}. Weak and 5-5 in ${SN[s]} and ${SN[s2]}: bid one, to play. ${s >= 2 ? `${plain(b)} is a major, which scores more and makes game easier if partner (16+) has a fit` : `${plain(b)}`}; ${plain(b2)} is right too, especially with the better suit.`, 'H.nt-double-advance');
   if (p <= 7 && h[s].length >= 5) return R(b, `They ran to ${plain(calls[2])}. Weak with ${h[s].length} ${SN[s]}: bid ${plain(b)}, to play.`, 'H.nt-double-advance');
   return R('P', `They ran to ${plain(calls[2])}. Not enough ${SN[y]} to double and no long suit: pass. Your pass is forcing, because partner has 16+.`, 'H.nt-double-advance');
 }
@@ -375,6 +379,9 @@ function ltcGame(h, pl, who) {
   const k = losers(h), t = 24 - k - pl;
   return t >= 10 ? `Count losers: yours ${k} (${loserBreak(h)}), ${who} about ${pl}. 24 − (${k} + ${pl}) = ${t} tricks, so game` : null;
 }
+
+// A weak jump overcall needs a decent suit: two of the top five honours (A K Q J 10).
+const wjoSuit = (h, s) => h[s].filter(r => r >= 10).length >= 2;
 
 // ---------- H: support doubles ----------
 // 1♣/♦/♥ – 1♥/♠ – (overcall up to 2 of responder's suit) – X = exactly 3-card support;

@@ -49,6 +49,8 @@ const bv = b => (+b[0] - 1) * 5 + ST.indexOf(b[1]);    // bid rank: 1C = 0 ... 7
 // buildSet sets these for the set it deals and puts them back afterwards.
 const SYS = { acol: false, ogust: false, helvic: false, transfers: false, jacoby: false, twoOne: false };
 const R = (bid, why, id) => ({ bid, why, id, ref: id.split('.')[0] });
+// A chart answer that also accepts other calls as right (shown as "right too").
+const RA = (bid, also, why, id) => ({ ...R(bid, why, id), also });
 // When the chart gives no single call, a rule returns one of these instead, saying why:
 //   amb(why)  the chart allows more than one call here (ambiguous)
 //   gap(why)  the chart has no call here at all

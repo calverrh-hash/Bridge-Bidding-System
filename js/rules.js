@@ -60,6 +60,8 @@ function openingBid(h) {
   if (mx >= 6 && longs.length > 1) return gap('The chart has no opening for a weak hand with two long suits.');
   if (mx >= 9) return gap('The chart has no opening for a nine-card suit.');
   const s = longs[0];
+  // A pre-empt needs a decent suit (two of the top five honours): partner leads it and judges the fit from it.
+  if (mx >= 6 && (mx >= 7 || s > 0) && h[s].filter(r => r >= 10).length < 2) return R('P', `${p} HCP with ${NUM[mx]} ${SN[s]}, but a poor suit (${h[s].map(c => RANK[c] || c).join('')}). A weak two or pre-empt needs two of the top five honours (A K Q J 10), so partner can trust the suit. Pass.`, 'OB.pass');
   if (mx === 8) return R(B(4, s), `${p} HCP with eight ${SN[s]}: pre-empt at the 4-level (8-card suit, 0-10 HCP).`, 'E.preempt');
   if (mx === 7) return R(B(3, s), `${p} HCP with seven ${SN[s]}: pre-empt at the 3-level (7-card suit, 0-10 HCP).`, 'E.preempt');
   if (mx === 6 && s > 0 && p >= 5) return R(B(2, s), `${p} HCP with six ${SN[s]}: weak two (5-10 HCP, 6-card suit).`, 'E.weak-two');
@@ -210,7 +212,8 @@ function r1M(h, M) {
       const side = [0, 1, 2, 3].filter(s => s !== M && l[s] >= 5 && [14, 13, 12].filter(r => has(h, s, r)).length >= 2).sort((a, b) => l[b] - l[a] || b - a);
       if (side.length) {
         const s = side[0], b = B(s > M ? 1 : 2, s);
-        return R(b, `${t}-card support and ${why}. With a good ${l[s]}-card ${SN[s].replace(/s$/, '')} suit, show it first (${plain(b)}, forcing), then support ${SN[M]} strongly: partner learns where your tricks come from.`, 'B.new-suit-then-support');
+        const spl = splinterSuit(h, M), alt = spl !== undefined && p <= 15 ? [splinterBid(M, spl)] : [];
+        return RA(b, alt, `${t}-card support and ${why}. With a good ${l[s]}-card ${SN[s].replace(/s$/, '')} suit, show it first (${plain(b)}, forcing), then support ${SN[M]} strongly: partner learns where your tricks come from.${alt.length ? ` A splinter, ${plain(alt[0])}, is right too: it shows the support, game values and your short ${SN[spl].replace(/s$/, '')}.` : ''}`, 'B.new-suit-then-support');
       }
       // Splinter: game values up to 15 with a singleton (not the A or K) or a void: a double jump in the short suit.
       const sp = splinterSuit(h, M);
@@ -535,13 +538,14 @@ function gameChoice(h, x, used, fitM, why, id, noNewSuit, rl) {
 function openerAfterCue21(h, seq) {
   if (!SYS.twoOne || seq.length !== 6) return undefined;
   const o = ST.indexOf(seq[0][1]), r = seq[1], a = seq[3], z = seq[4], c = seq[5];
-  if (!(+r[0] === 2 && o >= 2 && a === B(3, o) && isCue(z, o) && isCue(c, o) && bv(c) < bv(B(4, o)))) return undefined;
+  const T = a && /^3[HS]$/.test(a) && (a[1] === seq[0][1] || a[1] === r[1]) ? ST.indexOf(a[1]) : -1;
+  if (!(+r[0] === 2 && T >= 2 && isCue(z, T) && isCue(c, T) && bv(c) < bv(B(4, T)))) return undefined;
   const k = losers(h), t = 24 - k - 6, shown = [ST.indexOf(z[1]), ST.indexOf(c[1])];
-  const open = [0, 1, 2, 3].filter(u => u !== o && !shown.includes(u) && !firstCtl(h, u) && !secondCtl(h, u));
-  if (t >= 12 && !open.length) return kcList(h, o).length + 1 >= 3 && !L(h).some(n => n === 0)
+  const open = [0, 1, 2, 3].filter(u => u !== T && !shown.includes(u) && !firstCtl(h, u) && !secondCtl(h, u));
+  if (t >= 12 && !open.length) return kcList(h, T).length + 1 >= 3 && !L(h).some(n => n === 0)
     ? R('4N', `Partner's ${plain(c)} shows ${SN[ST.indexOf(c[1])]} control. Every suit is covered and your ${k} losers opposite his slam try (about 6) say ${t} tricks: ask for key cards, 4NT.`, 'G.rkcb-ask')
-    : R(B(6, o), `Partner's ${plain(c)} shows ${SN[ST.indexOf(c[1])]} control. Every suit is covered and your ${k} losers opposite about 6 say ${t} tricks: 6${SY[o]}.`, 'G.cue-bid-decide');
-  return R(B(4, o), `Partner's ${plain(c)} shows ${SN[ST.indexOf(c[1])]} control, but ${open.length ? `${open.map(u => SN[u]).join(' and ')} may be open` : `your ${k} losers opposite about 6 give only ${t} tricks`}: sign off in 4${SY[o]}.`, 'G.cue-bid-decide');
+    : R(B(6, T), `Partner's ${plain(c)} shows ${SN[ST.indexOf(c[1])]} control. Every suit is covered and your ${k} losers opposite about 6 say ${t} tricks: 6${SY[T]}.`, 'G.cue-bid-decide');
+  return R(B(4, T), `Partner's ${plain(c)} shows ${SN[ST.indexOf(c[1])]} control, but ${open.length ? `${open.map(u => SN[u]).join(' and ')} may be open` : `your ${k} losers opposite about 6 give only ${t} tricks`}: sign off in 4${SY[T]}.`, 'G.cue-bid-decide');
 }
 function openerAfterChoice(h, seq) {
   const p = hcp(h), l = L(h), o = ST.indexOf(seq[0][1]), r = seq[1], x = seq[2], a = seq[3];
@@ -570,7 +574,8 @@ function openerAfterChoice(h, seq) {
   }
   if (SYS.twoOne && +r[0] === 2 && xs === o && as === rs && rs >= 2 && +x[0] === 2) {
     if (l[rs] >= 2) {
-      const c = cheapestCue(h, rs, a);
+      // Control bids start in a new suit: a bid of our own suit here would read as natural (more length, no fit).
+      const c = [0, 1, 2, 3].filter(u => u !== rs && u !== o && firstCtl(h, u)).map(u => [u, B(cheapest(u, a), u)]).filter(([, b]) => bv(b) < bv(B(4, rs))).sort((u, v) => bv(u[1]) - bv(v[1]))[0];
       if (c && (p >= 13 || kcList(h, rs).length >= 2)) return R(c[1], `Partner's slow 3${SY[rs]} shows a good suit and slam interest. With ${l[rs]} ${SN[rs]} you have a fit; show your cheapest ace or void: ${plain(c[1])} (a control bid).`, 'G.cue-bid-answer');
       return R(B(4, rs), `Partner's 3${SY[rs]} shows slam interest. With ${l[rs]} ${SN[rs]} but a minimum and nothing to show, sign off: 4${SY[rs]}.`, 'G.cue-bid-answer');
     }
@@ -640,7 +645,7 @@ function respAfterChoice(h, seq) {
     const open = [0, 1, 2, 3].filter(u => u !== T && u !== zs && u !== o && !firstCtl(h, u) && !secondCtl(h, u));
     // Not enough on our own: show our own cheapest control below game, and let partner decide.
     const myc = [0, 1, 2, 3].filter(u => u !== T && firstCtl(h, u) && bv(B(cheapest(u, z), u)) < bv(B(4, T))).sort((u, v) => bv(B(cheapest(u, z), u)) - bv(B(cheapest(v, z), v)))[0];
-    if (T === o && !(!open.length && 24 - k - 7 >= 12) && 24 - k - 7 >= 11 && myc !== undefined) { const b = B(cheapest(myc, z), myc); return R(b, `Partner's ${plain(z)} shows first-round control of ${SN[zs]} and some interest. Keep the conversation going below game: ${plain(b)} shows your ${SN[myc]} control (the place to show a good side suit). Partner bids the slam with extras, or signs off in 4${SY[T]}.`, 'G.cue-bid-answer'); }
+    if (!(!open.length && 24 - k - 7 >= 12) && 24 - k - 7 >= 11 && myc !== undefined) { const b = B(cheapest(myc, z), myc); return R(b, `Partner's ${plain(z)} shows first-round control of ${SN[zs]} and some interest. Keep the conversation going below game: ${plain(b)} shows your ${SN[myc]} control (the place to show a good side suit). Partner bids the slam with extras, or signs off in 4${SY[T]}.`, 'G.cue-bid-answer'); }
     if (!open.length && 24 - k - 7 >= 12) return R(B(6, T), `Partner's ${plain(z)} shows first-round control of ${SN[zs]}. Every suit is now covered and your ${k} losers opposite about 7 say 12 tricks: bid the small slam, 6${SY[T]}.`, 'G.cue-bid-decide');
     return R(B(4, T), `Partner's ${plain(z)} shows ${SN[zs]} control, but ${open.length ? `${open.map(u => SN[u]).join(' and ')} may be open` : 'the losers don\'t quite reach 12 tricks'}: sign off in 4${SY[T]}.`, 'G.cue-bid-decide');
   }
@@ -728,11 +733,13 @@ function respAfterRebid(h, seq) {
       const own6 = l[rs] >= 6 && rs !== o;
       if (p <= 12) {
         if (l[o] >= 3) return R(B(3, o), `Opener's ${plain(x)} is a minimum (11-14). With ${p} (11-12) and ${l[o]} ${SN[o]}, invite with 3${SY[o]}.`, 'D.after-minimum');
+        const sec5 = [0, 1, 2, 3].filter(u => u !== o && u !== rs && l[u] >= 5 && l[rs] >= 5 && bv(B(cheapest(u, x), u)) < bv('3N'))[0];
+        if (sec5 !== undefined && l[o] <= 1) { const b = B(cheapest(sec5, x), sec5); return R(b, `Opener's ${plain(x)} is a minimum (11-14), and you have ${cardsOf(l[o], o)}: no fit yet. With ${l[rs]}-${l[sec5]} shape, show your second suit before settling: ${plain(b)}, forcing. If a fit turns up your losers (${losers(h)}) make the hand far better than ${p} points.`, 'D.after-minimum'); }
         if (own6) return R(B(3, rs), `Opener's ${plain(x)} is a minimum (11-14). With ${p} (11-12) and ${NUM[l[rs]]} ${SN[rs]}, invite with 3${SY[rs]}.`, 'D.after-minimum');
         return R('2N', `Opener's ${plain(x)} is a minimum (11-14). With ${p} (11-12), invite with 2NT.`, 'D.after-minimum');
       }
       if (o >= 2 && l[o] >= 2) return R(B(4, o), `Opener's ${plain(x)} shows six ${SN[o]}. With ${p} (13+) and ${l[o]} of them, bid 4${SY[o]}.`, 'D.after-minimum');
-      if (own6 && rs >= 2 && SYS.twoOne && rl === 2 && (p >= 16 || losers(h) <= 5)) return R(B(3, rs), `Opener's ${plain(x)} is a minimum, but game is already forced. With ${p} HCP and ${losers(h)} losers you have slam interest: bid slowly, 3${SY[rs]} (a good six-card suit, forcing). Jumping to 4${SY[rs]} would show a minimum (fast arrival).`, 'D.21-slow');
+      if (own6 && rs >= 2 && SYS.twoOne && rl === 2 && (p >= 16 || losers(h) <= 5)) return RA(B(3, rs), [0, 1].filter(u => u !== o && l[u] >= 4 && bv(B(cheapest(u, x), u)) < bv('3N')).map(u => B(cheapest(u, x), u)), `Opener's ${plain(x)} is a minimum, but game is already forced. With ${p} HCP and ${losers(h)} losers you have slam interest: bid slowly, 3${SY[rs]} (a good six-card suit, forcing). Jumping to 4${SY[rs]} would show a minimum (fast arrival).`, 'D.21-slow');
       if (own6 && rs >= 2) return R(B(4, rs), `Opener's ${plain(x)} is a minimum. With ${p} (13+) and ${NUM[l[rs]]} ${SN[rs]}, bid 4${SY[rs]}.`, 'D.after-minimum');
       if (o < 2 && l[o] >= 3) { const sl = minorSlamTry(h, o, 7, `Opener rebid his ${SN[o]} and you hold ${l[o]}`); if (sl) return sl; }
       return gameChoice(h, x, [o, rs], o < 2 && l[o] >= 3 ? o : -1, `Opener's ${plain(x)} is a minimum (11-14) and you have game values (${p})`, 'D.after-minimum', rl === 1, rl) || R('3N', `Opener's ${plain(x)} is a minimum (11-14). With ${p} (13+), bid 3NT.`, 'D.after-minimum');
@@ -802,11 +809,16 @@ function respAfterRebid(h, seq) {
       }
       return gameChoice(h, x, [o, rs, xs], -1, `Opener's ${plain(x)} shows a minimum (11-14) and you have game values (${p})`, 'D.after-minimum', rl === 1, rl) || R('3N', `Opener's ${plain(x)} shows a minimum (11-14). With ${p} (13+), bid 3NT.`, 'D.after-minimum');
     }
+    // 6-5 (or a six-card suit) with a singleton in opener's second suit: don't pass, rebid your six (a second five-card suit at the one-level is right too).
+    if (rs < 4 && l[rs] >= 6 && l[xs] <= 1 && l[o] <= 2 && bv(B(cheapest(rs, x), rs)) <= bv('2S')) {
+      const b = B(cheapest(rs, x), rs), alt = [0, 1, 2, 3].filter(u => u !== o && u !== rs && u !== xs && l[u] >= 5 && cheapest(u, x) === 1).map(u => B(1, u));
+      return RA(b, alt, `Opener's ${plain(x)} shows a minimum with ${SN[xs]}, and you have ${cardsOf(l[xs], xs)}: passing leaves you in a misfit. With ${NUM[l[rs]]} ${SN[rs]}, rebid them, ${plain(b)}: weak and to play.${alt.length ? ` ${plain(alt[0])}, showing your five ${SN[ST.indexOf(alt[0][1])]} (6-5, come alive), is right too: it's natural and forcing for one round.` : ''}`, 'D.after-minimum');
+    }
     if (l[o] >= l[xs] && l[o] >= 2) {
       const b = B(cheapest(o, x), o);
       return R(b, `Opener's ${plain(x)} shows a minimum (11-14) with a second suit. With ${p} (10 or less), give preference to the first suit: you hold ${l[o]} ${SN[o]} and ${l[xs]} ${SN[xs]}, so ${plain(b)}.`, 'D.preference');
     }
-    return R('P', `Opener's ${plain(x)} shows a minimum (11-14) with a second suit. With ${p} (10 or less) and more ${SN[xs]} than ${SN[o]}, pass.`, 'D.after-minimum');
+    return R('P', `Opener's ${plain(x)} shows a minimum (11-14) with a second suit. With ${p} (10 or less) and ${l[xs] > l[o] ? `more ${SN[xs]} than ${SN[o]}` : `no better spot (${cardsOf(l[o], o)}, ${cardsOf(l[xs], xs)})`}, pass.`, 'D.after-minimum');
   }
   return gap('The chart has no continuation after this rebid.');
 }

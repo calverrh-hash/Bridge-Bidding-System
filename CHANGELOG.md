@@ -2,6 +2,11 @@
 
 ## 2026-12-04
 
+- **"Right too" answers.** Where two calls are both good, the trainer now accepts either (the chart's first choice still drives the auction): a 4♦ splinter alongside 2♣-then-support (1♥ – ? with ♠98 ♥A1083 ♦2 ♣AQ10872); 3♦ alongside 3♥ when 5-5 after 1NT X (2♠); in 2/1, a four-card minor alongside 3M with a 6-4 slam hand; 1♠ alongside 2♦ after 1♣ – 1♦ – 1♥ with 6-5.
+- **Don't pass a misfit with 6-5:** after 1♣ – 1♦ – 1♥ with ♠KQ1032 ♥4 ♦A87653 ♣8, rebid 2♦ (or 1♠). The "more hearts than clubs" text no longer appears when the lengths are equal.
+- **No fit yet, 6-5: show the second suit** before inviting in your own: 1♥ – 1♠ – 2♥ – 3♣ with ♠A106542 ♥— ♦Q8 ♣AJ973.
+- **Pre-empts need a decent suit:** weak twos, 3- and 4-level openings and weak jump overcalls need two of the top five honours (A K Q J 10); otherwise pass.
+- **2/1 control bids:** after responder's slow 3M (his own suit), opener's rebid of his own suit is natural; with a fit, controls start in a new suit. When the losers reach 12 tricks but a suit is still uncovered, show your own control below game rather than signing off (also when the trumps are responder's suit).
 - **Opener's direct raise after an overcall goes by losers** (partner's one-level response ≈ 9 losers): 9 tricks → jump to 3M, 10 → 4M, else 2M. 1♣ – 1♠ – (2♦) – 3♠ with ♠A743 ♥— ♦J75 ♣AQJ852 (6 losers). Responder passes opener's raise to game.
 - **Unassuming cue bid by losers too:** advancer with 6-9 but 7 losers or fewer (9+ tricks opposite an overcall) cue-bids as a limit raise.
 - **Our 1NT doubled: 2♣ is a natural escape**, and with 5-5 the lower suit comes first (2♣ with both minors), so a double of 2♣ can still run to 2♦.

@@ -227,12 +227,12 @@ function play() {
     return `<button class="dot ${cls}" data-jump="${j}" title="${label}" aria-label="${label}"${j === i ? ' aria-current="true"' : ''}></button>`;
   }).join('')}</div>`;
   const word = q.steps.some(x => x.kind === 'num') ? 'Step' : 'Call';
-  const pips = q.steps.length > 1 ? `<div class="pips">${q.steps.map((_, k) => `<i class="${k < S.step ? (S.cur[k] === q.steps[k].ans.bid ? 'ok' : 'no') : k === S.step ? (S.answered ? (S.answered === st.ans.bid ? 'ok' : 'no') : 'cur') : ''}"></i>`).join('')}<span>${word} ${S.step + 1} of ${q.steps.length}</span></div>` : '';
-  const prevWrong = S.step > 0 && q.steps[S.step - 1].kind !== 'num' && S.cur[S.step - 1] !== q.steps[S.step - 1].ans.bid;
+  const pips = q.steps.length > 1 ? `<div class="pips">${q.steps.map((_, k) => `<i class="${k < S.step ? (okA(q.steps[k], S.cur[k]) ? 'ok' : 'no') : k === S.step ? (S.answered ? (okA(st, S.answered) ? 'ok' : 'no') : 'cur') : ''}"></i>`).join('')}<span>${word} ${S.step + 1} of ${q.steps.length}</span></div>` : '';
+  const prevWrong = S.step > 0 && q.steps[S.step - 1].kind !== 'num' && !okA(q.steps[S.step - 1], S.cur[S.step - 1]);
   let lower, top = '';   // top: the Continue button, shown above the table so you needn't scroll
   if (S.answered) {
     // Feedback on the answer just given, and on the last step the whole hand.
-    const a = st.ans, good = S.answered === a.bid;
+    const a = st.ans, good = okA(st, S.answered), alsoOk = good && S.answered !== a.bid;
     let fin = '';
     if (last) {
       const pc = q.pn.filter(x => !x.auto), oc = (q.on || []).map(x => ({ ...x, who: x.seat === 'W' ? 'LHO' : 'RHO' }));
@@ -242,6 +242,7 @@ function play() {
     }
     const nextLabel = !last ? (num ? 'Next step →' : 'Continue the auction →') : nextUnplayed() < 0 ? 'See results' : 'Next hand →';
     lower = `<div class="fb ${good ? 'ok' : 'no'}" role="status"><div class="verdict">${good ? 'Correct' : num ? `It's ${a.bid}` : `Chart says ${fmt(a.bid)}`}</div>
+      ${alsoOk ? `<p>Your ${fmt(S.answered)} is right too. The chart's first choice is ${fmt(a.bid)}, and the auction continues with it.</p>` : ''}
       ${good ? '' : `<p>You ${num ? 'said' : 'bid'} ${showA(st, S.answered)}.${last || num ? '' : ' The auction continues with the chart call.'}</p>`}<p>${rich(a.why)}</p><span class="ref">${rich(refOf(a.ref, a.id))}</span></div>
       ${fin}`;
     top = `<div class="actions"><button class="primary" id="next">${nextLabel}</button></div>`;
@@ -273,6 +274,8 @@ function play() {
   if (nx) { nx.onclick = next; nx.focus({ preventScroll: true }); }
 }
 
+// A call is right if it is the chart's answer or one it also accepts (ans.also).
+function okA(st, b) { return !!b && (b === st.ans.bid || (st.ans.also || []).includes(b)); }
 function answer(b) {
   const i = S.order[S.pos], q = S.qs[i];
   S.answered = b;
@@ -281,7 +284,7 @@ function answer(b) {
   // practice: you see the feedback, but the first result stands, so the score and best
   // score cannot be raised after seeing the answers.
   if (S.step === q.steps.length - 1 && !S.practice) {
-    const n = q.steps.filter((st, k) => S.cur[k] === st.ans.bid).length;
+    const n = q.steps.filter((st, k) => okA(st, S.cur[k])).length;
     S.res[i] = { bids: S.cur.slice(), n, ok: n === q.steps.length };
     if (!S.retry) {
       // Record the best score as soon as the last hand is answered, even if the
@@ -333,7 +336,7 @@ function done() {
   const rows = S.order.map(j => {
     const q = S.qs[j], r = S.res[j], good = ok(r);
     const stepRows = q.steps.map((st, k) => {
-      const yb = r && r.bids[k], g = yb === st.ans.bid, lbl = st.kind === 'num' ? (st.opts[0] === '0' ? 'Losers: ' : 'Tricks: ') : '';
+      const yb = r && r.bids[k], g = okA(st, yb), lbl = st.kind === 'num' ? (st.opts[0] === '0' ? 'Losers: ' : 'Tricks: ') : '';
       return `<div class="srow"><span class="mk ${g ? 'ok' : 'no'}">${g ? '✓' : '✗'}</span><div><b>${lbl}${showA(st, st.ans.bid)}</b>${g ? '' : ` <span class="muted">(you: ${yb ? showA(st, yb) : '—'})</span>`} ${rich(st.ans.why)}</div></div>`;
     }).join('');
     return `<details><summary><span class="mk ${good ? 'ok' : 'no'}">${good ? '✓' : '✗'}</span><span class="sm">${rich(q.steps[0].note)}</span><span class="cmp">${r ? r.n : 0}/${q.steps.length}</span></summary>
