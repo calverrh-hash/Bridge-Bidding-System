@@ -94,6 +94,7 @@ function r1NT(h) {
     if (p >= 8) return R('2C', `${p} HCP with a 4-card major: 2♣ Stayman (8+).`, 'A.stayman');
     if (l[0] >= 6 || l[1] >= 6) {
       const m = l[0] >= 6 ? 0 : 1;
+      if (SYS.fourWay) return fourWayXfer(h, m);
       return R('2S', `Weak with six ${SN[m]}: 2♠, then 3${SY[m]} to play.`, 'A.weak-minor');
     }
     return R('P', `${p} HCP: Stayman needs 8+. With 0-7, pass 1NT.`, 'A.pass');
@@ -101,16 +102,29 @@ function r1NT(h) {
   if (p <= 7) {
     if (l[0] >= 6 || l[1] >= 6) {
       const m = l[0] >= 6 ? 0 : 1;
+      if (SYS.fourWay) return fourWayXfer(h, m);
       return R('2S', `Weak (${p}) with six ${SN[m]}: 2♠ (range-ask or weak long minor). Over opener's reply, ${m === 0 ? 'pass 3♣ or bid 3♣ over 2NT' : 'bid 3♦'} to play.`, 'A.weak-minor');
     }
     return R('P', `${p} HCP with no long suit: 0-7 passes 1NT.`, 'A.pass');
   }
   if (Math.min(...l) <= 1) return gap('The chart has no call opposite 1NT for an unbalanced hand with no major and 8+.');
+  if (SYS.fourWay && p <= 9) return R('2C', `${p} HCP, no 4-card major: invite through Stayman. With four-way transfers 2NT is a transfer to diamonds, so bid 2♣, then 2NT over any answer (8-9).`, 'A.4way-invite');
   if (p === 8) return R('2S', '8 HCP, no 4-card major: 2♠ McKendrick range-ask. Opener shows 15-16 (2NT) or 17 (3♣).', 'A.range-ask');
   if (p === 9) return R('2N', '9 HCP, no major: 2NT invites. Opener passes with 15, bids 3NT with 16-17.', 'A.invite-2nt');
   if (p <= 15) return R('3N', `${p} HCP balanced, no 4-card major: 3NT (10-15).`, 'A.game-3nt');
   if (p <= 17) return R('4N', `${p} HCP balanced: 4NT quantitative (16-17). Opener passes with 15, bids 6NT with 16-17.`, 'A.quantitative');
   return gap('The chart has no call for 18+ opposite 1NT.');
+}
+// Four-way transfers (option): 2♠ = clubs, 2NT = diamonds, weak (to play). Opener bids the step in
+// between (2NT over 2♠, 3♣ over 2NT) with a good fit (three or more with the A, K or Q), else completes.
+function fourWayXfer(h, m) {
+  const b = m === 0 ? '2S' : '2N';
+  return R(b, `Weak (${hcp(h)}) with six ${SN[m]}: four-way transfer, ${plain(b)} = ${SN[m]}. Opener completes to 3${SY[m]}, or bids ${m === 0 ? '2NT' : '3♣'} (the step in between) with a good fit; then you bid 3${SY[m]} to play.`, 'A.4way-transfer');
+}
+function fourWayAns(h, m) {
+  const l = L(h), good = l[m] >= 3 && h[m].some(c => c >= 12), step = m === 0 ? '2N' : '3C', done = B(3, m);
+  return good ? R(step, `Partner's ${m === 0 ? '2♠' : '2NT'} is a transfer to ${SN[m]}. With ${l[m]} including an honour, show the good fit: ${plain(step)}, the step in between.`, 'A.4way-answer')
+    : R(done, `Partner's ${m === 0 ? '2♠' : '2NT'} is a transfer to ${SN[m]}. No good fit: complete it, ${plain(done)}.`, 'A.4way-answer');
 }
 // Opener answers Stayman.
 function stayAns(h) {
@@ -337,6 +351,11 @@ const shapeResp = h => { const p = hcp(h); return p >= 4 && p <= 5 && losers(h) 
 const shapeWhy = h => `${hcp(h)} HCP, but only ${losers(h)} losers (${loserBreak(h)}): with that shape the hand is worth a response, so treat it as 6. `;
 function r1m(h, m) {
   const p = hcp(h), l = L(h), bal = isBal(h), maj = l[2] >= 4 || l[3] >= 4;
+  // Inverted minors (option): with support and no 4-card major, 2m = 10+ forcing, 3m = weak and pre-emptive.
+  if (SYS.inverted && !maj && !(bal && p >= 6 && p <= 15) && l[m] >= (m === 1 ? 4 : 5) && l[m] >= l[1 - m]) {
+    if (p >= 10 && p <= 16) return R(B(2, m), `${p} HCP with ${NUM[l[m]]} ${SN[m]} and no 4-card major: inverted raise, 2${SY[m]}. It shows 10+ and is forcing (the strong raise is the cheap one). Opener shows a balanced minimum with 2NT, an unbalanced minimum with 3${SY[m]}, or extras with a new suit.`, 'C.inverted-raise');
+    if (p >= 3 && p <= 9 && l[m] >= 5) return R(B(3, m), `${p} HCP with ${NUM[l[m]]} ${SN[m]} and no 4-card major: inverted minors make the jump raise weak, 3${SY[m]}, to take away the opponents' bidding room.`, 'C.inverted-preempt');
+  }
   if (p <= 5 && !shapeResp(h)) return R('P', `${p} HCP: a response needs 6+ (or 4-5 with 9 losers or fewer). Pass.`, 'C.pass');
   let pre = p <= 5 ? shapeWhy(h) : '';
   if (bal && !maj) {
@@ -377,6 +396,31 @@ function r1m(h, m) {
   const tie = c.filter(s => l[s] === l[b]).length > 1;
   const tieWhy = !tie ? '' : l[b] >= 5 ? ' (two 5-card suits: bid the higher-ranking first)' : ' (equal length: bid the lower, up the line)';
   return R(B(lv, b), `${pre}${pre ? '' : `${p} HCP: `}new suit, longest first${tieWhy}: ${plain(B(lv, b))}. ${lv === 1 ? '1-level needs 6+' : '2-level needs 9+'}; forcing.`, 'C.new-suit');
+}
+
+// Inverted minors (option): opener after 1m – 2m (10+, forcing) or 1m – 3m (weak).
+function invRebid(h, m) {
+  const p = hcp(h), l = L(h);
+  if (isBal(h)) return p <= 14 ? R('2N', `Partner's 2${SY[m]} is an inverted raise (10+, forcing). Balanced ${p} (12-14): 2NT. Partner bids 3NT with 13+ or passes with 10-12.`, 'C.inverted-rebid')
+    : R('3N', `Partner's inverted raise shows 10+. Balanced ${p} (15+): 3NT.`, 'C.inverted-rebid');
+  if (p <= 14) return R(B(3, m), `Partner's 2${SY[m]} is an inverted raise (10+). Unbalanced and a minimum (${p}): 3${SY[m]}, not forcing.`, 'C.inverted-rebid');
+  const s = [0, 1, 2, 3].filter(u => u !== m && l[u] >= 4).sort((a, b) => a - b)[0];
+  if (s !== undefined) { const b = B(cheapest(s, B(2, m)), s); return R(b, `Partner's inverted raise shows 10+, and you have ${p}: game values together. Show your ${NUM[l[s]]} ${SN[s]}, ${plain(b)} (forcing): partner learns where your strength is for 3NT or the minor game.`, 'C.inverted-rebid'); }
+  return R(p >= 18 ? '3N' : B(3, m), p >= 18 ? `Partner's inverted raise and your ${p}: 3NT.` : `Partner's inverted raise shows 10+. No second suit to show: 3${SY[m]}.`, 'C.inverted-rebid');
+}
+function invNext(h, m, x) {
+  const p = hcp(h), l = L(h), xs = /^\d[CDHS]$/.test(x) ? ST.indexOf(x[1]) : -1;
+  const held = u => stop(h, u), others = [0, 1, 2, 3].filter(u => u !== m && u !== xs);
+  if (x === '2N') return p >= 13 ? R('3N', `Opener's 2NT shows a balanced 12-14. With ${p} (13+): 3NT.`, 'C.inverted-next') : R('P', `Opener's 2NT shows a balanced 12-14. With ${p} (10-12), pass: no game.`, 'C.inverted-next');
+  if (x === B(3, m)) {
+    if (p <= 12) return R('P', `Opener's 3${SY[m]} shows an unbalanced minimum. With ${p} (10-12), pass.`, 'C.inverted-next');
+    return others.every(held) ? R('3N', `Opener's 3${SY[m]} is a minimum, but with ${p} you have game values, and you hold every other suit: 3NT.`, 'C.inverted-next') : R(B(5, m), `Opener's 3${SY[m]} is a minimum, but with ${p} you have game values. Not every suit is stopped, so play the minor game: 5${SY[m]}.`, 'C.inverted-next');
+  }
+  if (xs >= 0) {
+    if (xs >= 2 && l[xs] >= 4) return R(B(4, xs), `Opener's ${plain(x)} shows extras and four ${SN[xs]}. You have four too: 4${SY[xs]}.`, 'C.inverted-next');
+    return others.every(held) ? R('3N', `Opener's ${plain(x)} shows extras (15+), so you have game values. You hold the other suits: 3NT.`, 'C.inverted-next') : R(B(5, m), `Opener's ${plain(x)} shows extras (15+), but ${others.filter(u => !held(u)).map(u => SN[u]).join(' and ')} may be open: 5${SY[m]}.`, 'C.inverted-next');
+  }
+  return undefined;
 }
 
 // ---------- D: opener's rebid ----------
@@ -524,6 +568,11 @@ function gameChoice(h, x, used, fitM, why, id, noNewSuit, rl) {
   // No fit yet: a second five-card suit is shown before 3NT (length first, while looking for a fit).
   const sec = unbid.filter(u => l[u] >= 5 && bv(B(cheapest(u, x), u)) < bv('4C')).sort((a, b) => l[b] - l[a] || b - a)[0];
   if (sec !== undefined && !noNewSuit && fitM < 0) { const b = B(Math.max(3, cheapest(sec, x)), sec); return R(b, `${why}. No fit has been found yet, so show your length before settling for no-trumps: your ${NUM[l[sec]]} ${SN[sec]}, ${plain(b)}, forcing. Partner raises with support, or picks the game.`, 'D.game-choice'); }
+  // Fourth suit forcing (option): no fit, and the last suit is unguarded. Bid it, artificial and game forcing.
+  if (SYS.fsf && fitM < 0 && unbid.length === 1 && open.includes(unbid[0])) {
+    const u = unbid[0], lv = cheapest(u, x), b = B(lv, u);
+    if (lv >= 2 && bv(b) < bv('3N')) return R(b, `${why}, but there's no fit and nothing in ${SN[u]}, so 3NT may not be safe. Fourth suit forcing: ${plain(b)}. It's artificial and forces to game. Opener bids no-trumps with a ${SN[u].replace(/s$/, '')} stopper, raises your suit with three, or describes his hand further.`, 'D.fsf');
+  }
   if (!open.length && !short) return null;
   if (fitM >= 0) {
     // Stoppers are shown only in suits nobody has bid, at the cheapest level (the 2-level is fine after a 2-level response: game is in view and a new suit is forcing).
@@ -548,7 +597,36 @@ function openerAfterCue21(h, seq) {
     : R(B(6, T), `Partner's ${plain(c)} shows ${SN[ST.indexOf(c[1])]} control. Every suit is covered and your ${k} losers opposite about 6 say ${t} tricks: 6${SY[T]}.`, 'G.cue-bid-decide');
   return R(B(4, T), `Partner's ${plain(c)} shows ${SN[ST.indexOf(c[1])]} control, but ${open.length ? `${open.map(u => SN[u]).join(' and ')} may be open` : `your ${k} losers opposite about 6 give only ${t} tricks`}: sign off in 4${SY[T]}.`, 'G.cue-bid-decide');
 }
+// Fourth suit forcing (option): seq = 1x, 1y/2y, (new suit), fourth suit.
+function isFSF(seq) {
+  if (!SYS.fsf || seq.length < 4 || !seq.slice(0, 4).every(c => /^\d[CDHS]$/.test(c))) return false;
+  const su = seq.slice(0, 4).map(c => c[1]);
+  return new Set(su).size === 4 && +seq[3][0] >= 2;
+}
+function fsfAnswer(h, seq) {
+  const l = L(h), p = hcp(h), o = ST.indexOf(seq[0][1]), rs = ST.indexOf(seq[1][1]), xs = ST.indexOf(seq[2][1]), u = ST.indexOf(seq[3][1]), a = seq[3];
+  const at = s => B(cheapest(s, a), s), nt = +a[0] === 2 ? '2N' : '3N';
+  if (l[rs] >= 3) return R(at(rs), `Partner's ${plain(a)} is fourth suit forcing: game forcing, asking you to describe. First priority: three-card support for his ${SN[rs]}, ${plain(at(rs))}.`, 'D.fsf-answer');
+  if (stop(h, u)) return R(nt, `Partner's ${plain(a)} is fourth suit forcing (game forcing). You hold ${SN[u]} stopped: ${nt === '2N' ? '2NT' : '3NT'}.`, 'D.fsf-answer');
+  if (l[o] >= 6) return R(at(o), `Partner's ${plain(a)} is fourth suit forcing. No stopper in ${SN[u]} and no three-card support, but six ${SN[o]}: ${plain(at(o))}.`, 'D.fsf-answer');
+  if (l[xs] >= 5) return R(at(xs), `Partner's ${plain(a)} is fourth suit forcing. No stopper in ${SN[u]}; show the fifth ${SN[xs].replace(/s$/, '')}: ${plain(at(xs))} (5-5).`, 'D.fsf-answer');
+  return R(at(o), `Partner's ${plain(a)} is fourth suit forcing. No stopper in ${SN[u]}: rebid your ${SN[o]}, ${plain(at(o))}.`, 'D.fsf-answer');
+}
+function fsfNext(h, seq) {
+  const l = L(h), o = ST.indexOf(seq[0][1]), rs = ST.indexOf(seq[1][1]), xs = ST.indexOf(seq[2][1]), u = ST.indexOf(seq[3][1]), z = seq[4];
+  if (!z || z === 'P') return undefined;
+  if (z === '3N' || gameBid(z)) return AP('Partner chose the game.');
+  if (z === '2N') return R('3N', `Opener's 2NT shows a ${SN[u].replace(/s$/, '')} stopper: 3NT.`, 'D.fsf-next');
+  const zs = ST.indexOf(z[1]), above = b => bv(b) > bv(z);
+  if (zs === rs) { const g = rs >= 2 ? B(4, rs) : B(5, rs); return R(g, `Opener has three ${SN[rs]}: an 8-card fit. Game: ${plain(g)}.`, 'D.fsf-next'); }
+  if (zs === o && o >= 2 && l[o] >= 2 && above(B(4, o))) return R(B(4, o), `Opener rebids his ${SN[o]} (no ${SN[u].replace(/s$/, '')} stopper). With ${l[o]}, play the major game: 4${SY[o]}.`, 'D.fsf-next');
+  if (zs === xs && xs >= 2 && l[xs] >= 3 && above(B(4, xs))) return R(B(4, xs), `Opener shows five ${SN[xs]}. With ${l[xs]}: 4${SY[xs]}.`, 'D.fsf-next');
+  const minor = [zs, o].find(s => s < 2 && l[s] >= 3);
+  if (minor !== undefined && !stop(h, u)) return R(B(5, minor), `Neither of you holds ${SN[u]}, so 3NT is risky: the minor game, 5${SY[minor]}.`, 'D.fsf-next');
+  return above('3N') ? R('3N', `No fit has turned up: 3NT.`, 'D.fsf-next') : R(B(5, zs < 2 ? zs : o), `No fit and no room for 3NT: 5 of the minor.`, 'D.fsf-next');
+}
 function openerAfterChoice(h, seq) {
+  if (isFSF(seq) && seq.length === 4) return fsfAnswer(h, seq);
   const p = hcp(h), l = L(h), o = ST.indexOf(seq[0][1]), r = seq[1], x = seq[2], a = seq[3];
   // After our jump shift, partner rebids his major: raise with three, else 3NT.
   if (/^\d[CDHS]$/.test(r) && /^\d[CDHS]$/.test(x) && x[1] !== r[1] && x[1] !== seq[0][1] && +x[0] === cheapest(ST.indexOf(x[1]), r) + 1 && a && a[1] === r[1] && +a[0] === 3 && ST.indexOf(r[1]) >= 2) {
@@ -622,6 +700,7 @@ function openerAfterChoice(h, seq) {
 }
 // Responder's third call after his game-choice bid: pick the game.
 function respAfterChoice(h, seq) {
+  if (isFSF(seq) && seq.length === 5) return fsfNext(h, seq);
   const l = L(h), o = ST.indexOf(seq[0][1]), r = seq[1], a = seq[3], z = seq[4];
   // Our stopper show (fit for opener's rebid minor); opener went back to the minor: no stopper, so 5m.
   if (o < 2 && /^\d[CDHS]$/.test(r) && +r[0] === 2 && seq[2] === B(cheapest(o, r), o) && /^2[CDHS]$/.test(a || '') && a[1] !== ST[o] && a[1] !== r[1]) {

@@ -69,6 +69,7 @@ function afterRKCB(seq, h, T, strong) {
 // ---------- One function per opening bid ----------
 function after1NT(seq, h) {
   const n = seq.length, p = hcp(h), l = L(h), r = seq[1];
+  if (n === 6 && SYS.fourWay && r === '2C' && seq[3] === '2N' && seq[4] === '3S') return AP('Partner chose the contract.');
   if (n === 1) return r1NT(h);
   if (n === 2) {
     switch (r) {
@@ -77,8 +78,8 @@ function after1NT(seq, h) {
       case '2H': return R('2S', '2♥ is a transfer: complete it with 2♠.', 'A.transfer-complete');
       case '4D': return R('4H', 'Texas: complete to 4♥.', 'A.texas-complete');
       case '4H': return R('4S', 'Texas: complete to 4♠.', 'A.texas-complete');
-      case '2S': return rangeAns(h);
-      case '2N': return inv(h);
+      case '2S': return SYS.fourWay ? fourWayAns(h, 0) : rangeAns(h);
+      case '2N': return SYS.fourWay ? fourWayAns(h, 1) : inv(h);
       case '4N': return p <= 15 ? R('P', '15 HCP is a minimum: pass the quantitative 4NT.', 'A.quantitative-answer') : R('6N', `${p} HCP is a maximum (16-17): bid 6NT.`, 'A.quantitative-answer');
       case '3N': return AP('Partner bid game.');
     }
@@ -86,6 +87,11 @@ function after1NT(seq, h) {
   }
   if (n === 3) {
     const a = seq[2];
+    if (SYS.fourWay && (r === '2S' || r === '2N')) {
+      const m = r === '2S' ? 0 : 1;
+      return a === B(3, m) ? R('P', `Opener completed the transfer: pass, 3${SY[m]} is your contract.`, 'A.4way-sign-off')
+        : R(B(3, m), `Opener's ${plain(a)} shows a good ${SN[m].replace(/s$/, '')} fit, but you're weak: 3${SY[m]} to play.`, 'A.4way-sign-off');
+    }
     if (r === '2C') return afterStay(h, a);
     if (r === '2D') return afterXfer(h, 2);
     if (r === '2H') return afterXfer(h, 3);
@@ -106,6 +112,7 @@ function after1NT(seq, h) {
       }
       if (rep === '2H') {
         if (a === '3H') return inv4(h, 2);
+        if (a === '2N' && l[3] >= 4 && SYS.fourWay) return p >= 16 ? R('3S', `Partner's 2NT invites, and with four-way transfers he may not hold spades. With a maximum and four spades too, show them: 3♠. He bids 4♠ with four, else 3NT.`, 'A.4way-both-majors') : inv(h);
         if (a === '2N') return l[3] >= 4 ? gap('With four spades as well, the chart gives opener no answer to the 2NT invitation.') : inv(h);
         if (a === '2S') return l[3] >= 4 ? R('4S', 'Partner\'s 2♠ shows four spades, game forcing. You have four: 4♠.', 'A.stayman-2s-answer') : R('3N', 'Partner\'s 2♠ shows four spades, game forcing. You have fewer than four: 3NT.', 'A.stayman-2s-answer');
         if (a === '4H' || a === '3N') return AP('Partner bid game.');
@@ -126,11 +133,13 @@ function after1NT(seq, h) {
       return gap('The chart has no answer to this call after the transfer.');
     }
     if (r === '2S' && (a === '3N' || a === '3C' || a === '3D')) return AP('Partner chose the contract.');
+    if (SYS.fourWay && r === '2N' && a === '3D') return AP('Partner chose the contract.');
     return gap('The chart has no further calls in this 1NT auction.');
   }
   if (n === 5) {
     const b = seq[4];
     if ((r === '2D' || r === '2H') && seq[3] === '2N' && b === B(3, r === '2D' ? 2 : 3)) return R('P', `Partner's ${plain(b)} shows a minimum (15) with three ${SN[r === '2D' ? 2 : 3]}: a part-score in the 5-3 fit. Pass.`, 'A.transfer-invite-answer');
+    if (SYS.fourWay && r === '2C' && seq[2] === '2H' && seq[3] === '2N' && b === '3S') return L(h)[3] >= 4 ? R('4S', `Opener shows four spades as well, with a maximum. You have four: 4♠.`, 'A.4way-both-majors') : R('3N', `Opener shows four spades as well, with a maximum. You have no four-card major: 3NT.`, 'A.4way-both-majors');
     if (b === '3N' || /^4[HS]$/.test(b)) return AP('Partner chose the contract.');
   }
   return gap('The chart has no further calls in this 1NT auction.');
@@ -376,6 +385,7 @@ function after1Major(seq, h) {
   if (r === '2N' && n === 5 && isCue(seq[3], M)) return cueDecide(h, M, seq[3], seq[4], seq[2]);
   if (r === '2N' && n === 6 && isCue(seq[3], M)) return AP('Partner signed off.');
   if (n >= 4 && /^[67][CDHSN]$/.test(seq[n - 1]) && !seq.includes('4N')) return AP('Partner bid the slam.');
+  if (n === 6 && isFSF(seq) && (seq[5] === '3N' || gameBid(seq[5]) || /^[56]/.test(seq[5]))) return AP('Partner chose the game.');
   if (n === 6 && openerAfterCue21(h, seq)) return openerAfterCue21(h, seq);
   if (n === 4 && openerAfterChoice(h, seq)) return openerAfterChoice(h, seq);
   if (n === 5 && respAfterChoice(h, seq)) return respAfterChoice(h, seq);
@@ -506,8 +516,16 @@ function after1Minor(seq, h) {
       return p <= 12 ? R('P', `Partner's 2NT shows 11-12. With ${p} (a minimum), pass.`, 'C.after-2nt') : R('3N', `Partner's 2NT shows 11-12. With ${p} (13+), bid 3NT.`, 'C.after-2nt');
     }
     if (r === '3N') return AP('Partner bid game.');
+    if (SYS.inverted && r === B(2, m)) return invRebid(h, m);
+    if (SYS.inverted && r === B(3, m)) return p >= 19 ? R('3N', `Partner's 3${SY[seq[0][1] === 'C' ? 0 : 1]} is a weak, pre-emptive raise. With ${p} (19+): 3NT.`, 'C.inverted-preempt-answer') : R('P', `Partner's jump raise is weak (inverted minors): pass.`, 'C.inverted-preempt-answer');
     return rebid(h, m, ST.indexOf(r[1]), +r[0]);
   }
+  if (n === 3 && SYS.inverted && (r === B(2, m) || r === B(3, m))) {
+    if (seq[2] === 'P' || seq[2] === '3N' || gameBid(seq[2]) || /^[56]/.test(seq[2])) return AP('Opener chose the contract.');
+    const c = r === B(2, m) ? invNext(h, m, seq[2]) : undefined;
+    if (c) return c;
+  }
+  if (n >= 4 && SYS.inverted && (r === B(2, m) || r === B(3, m)) && (gameBid(seq[n - 1]) || seq[n - 1] === 'P' || /^5/.test(seq[n - 1]))) return AP('Partner chose the contract.');
   if (n === 3) {   // responder's second call
     const x = seq[2];
     // Same threshold as after 1m – 1M – 2NT: 18 + 7 = 25, enough for game.
@@ -517,6 +535,7 @@ function after1Minor(seq, h) {
     return respAfterRebid(h, seq);
   }
   if (n >= 4 && /^[67][CDHSN]$/.test(seq[n - 1]) && !seq.includes('4N')) return AP('Partner bid the slam.');
+  if (n === 6 && isFSF(seq) && (seq[5] === '3N' || gameBid(seq[5]) || /^[56]/.test(seq[5]))) return AP('Partner chose the game.');
   if (n === 4 && openerAfterChoice(h, seq)) return openerAfterChoice(h, seq);
   if (n === 5 && respAfterChoice(h, seq)) return respAfterChoice(h, seq);
   if (n === 4) {
@@ -594,6 +613,10 @@ function fitGame(seq, h, c) {
   if (/^(G\.|B\.jacoby|B\.bergen|B\.new-suit-then-support|LTC\.|D\.game-choice)/.test(c.id || '') || c.bid === '4N') return c;
   const last = seq[seq.length - 1];
   if (last === 'P' || /^(3N|4[HS]|5[CD])$/.test(last) || /^[67]/.test(last)) return c;
+  // Inverted minors: the raises have their own continuations (the jump raise is weak).
+  if (SYS.inverted && /^1[CD]$/.test(seq[0]) && (seq[1] === '2' + seq[0][1] || seq[1] === '3' + seq[0][1])) return c;
+  // Fourth suit forcing has its own continuations.
+  if (SYS.fsf && /^D\.fsf/.test(c.id || '')) return c;
   // 2/1: once a 2-over-1 has forced game, bid slowly; don't jump to game on the losers.
   if (SYS.twoOne && ((/^1[HS]$/.test(seq[0]) && /^2[CDH]$/.test(seq[1]) && seq[1][1] !== seq[0][1]) || (seq[0] === '1D' && seq[1] === '2C'))) return c;
   const b = c.bid;

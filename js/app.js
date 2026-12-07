@@ -22,13 +22,15 @@ function loadDB() {
   return { seed: o('seed'), best: o('best'), prog: o('prog'), opts: { helvic: o('opts').helvic === true, acol: o('opts').acol === true, ogust: o('opts').ogust === true,
     acolHelvic: o('opts').acolHelvic === true, acolOgust: o('opts').acolOgust !== false, acolTransfers: o('opts').acolTransfers !== false, acolJacoby: o('opts').acolJacoby !== false,
     // 2/1 game forcing is the default (from 12 Nov 2026); a later choice of the standard chart is kept.
-    twoOne: o('opts').v21 === true ? o('opts').twoOne !== false : true, v21: true } };
+    twoOne: o('opts').v21 === true ? o('opts').twoOne !== false : true, v21: true,
+    // Optional conventions (5CM / strong NT): off until switched on.
+    ...Object.fromEntries(Object.keys(OPTIONS).map(k => [k, o('opts')[k] === true])) } };
 }
 let DB = loadDB();
 const save = () => store.set(DB);
 // The drills for the system being practised: 5-card majors / strong NT, or Acol / weak NT.
 const ALL_SETS = () => SETS.concat(ACOL_SETS);
-const sets = () => DB.opts.acol ? ACOL_SETS : SETS.filter(d => !d.twoOne || DB.opts.twoOne);
+const sets = () => DB.opts.acol ? ACOL_SETS : SETS.filter(d => (!d.twoOne || DB.opts.twoOne) && (!d.opt || DB.opts[d.opt]));
 const setDef = id => ALL_SETS().find(x => x.id === id);
 // Each system keeps its own Helvic and Ogust switches. Acol starts on Ogust (its chart), 5CM on features.
 const optKey = (ac, k) => ac ? 'acol' + k[0].toUpperCase() + k.slice(1) : k;
@@ -38,7 +40,9 @@ const helvicOn = d => !!(d && d.helvic) && optOn(d, 'helvic');
 const transfersOn = d => !!(d && d.acol) && DB.opts.acolTransfers !== false;
 const jacobyOn = d => !!(d && d.acol) && DB.opts.acolJacoby !== false;
 const twoOneOn = d => !!d && !d.acol && DB.opts.twoOne === true;
-const keyOf = id => { const d = setDef(id); return id + (helvicOn(d) ? '~helvic' : '') + (ogustOn(d) ? '~ogust' : '') + (d && d.acol && !transfersOn(d) ? '~natural' : '') + (d && d.acol && !jacobyOn(d) ? '~nojacoby' : '') + (twoOneOn(d) ? '~21' : ''); };
+// The optional conventions in force for a drill (5CM only), and their key suffix.
+const optsOn = d => Object.keys(OPTIONS).filter(k => !!d && !d.acol && DB.opts[k] === true);
+const keyOf = id => { const d = setDef(id); return id + (helvicOn(d) ? '~helvic' : '') + (ogustOn(d) ? '~ogust' : '') + (d && d.acol && !transfersOn(d) ? '~natural' : '') + (d && d.acol && !jacobyOn(d) ? '~nojacoby' : '') + (twoOneOn(d) ? '~21' : '') + optsOn(d).map(k => '~' + k).join(''); };
 const seedOf = key => Number.isInteger(DB.seed[key]) && DB.seed[key] > 0 ? DB.seed[key] : 1;
 const bestOf = key => Number.isInteger(DB.best[key]) ? DB.best[key] : null;
 
@@ -46,7 +50,7 @@ const bestOf = key => Number.isInteger(DB.best[key]) ? DB.best[key] : null;
 const cache = {};
 function getSet(id) {
   const key = keyOf(id), seed = seedOf(key), k = key + '#' + seed;
-  if (!cache[k]) cache[k] = buildSet(setDef(id), seed, { helvic: helvicOn(setDef(id)), ogust: ogustOn(setDef(id)), transfers: transfersOn(setDef(id)), jacoby: jacobyOn(setDef(id)), twoOne: twoOneOn(setDef(id)) });
+  if (!cache[k]) cache[k] = buildSet(setDef(id), seed, { helvic: helvicOn(setDef(id)), ogust: ogustOn(setDef(id)), transfers: transfersOn(setDef(id)), jacoby: jacobyOn(setDef(id)), twoOne: twoOneOn(setDef(id)), ...Object.fromEntries(optsOn(setDef(id)).map(k => [k, true])) });
   return cache[k];
 }
 // A fingerprint of the dealt hands and answers. If the drills change, so does this,
@@ -76,7 +80,9 @@ const REF_ACOL = {
   OB: 'Acol chart · Opening bids', LTC: 'Acol chart G · Losing trick count', GUIDE: 'Trainer guide (the chart is silent here)',
 };
 // Options played in Acol that its chart doesn't have are labelled as such.
+const OPT_REF = [[/^A\.4way-/, 'Options sheet · Four-way transfers'], [/^C\.inverted-/, 'Options sheet · Inverted minors'], [/^D\.fsf/, 'Options sheet · Fourth suit forcing'], [/^F\.leb-/, 'Options sheet · Lebensohl']];
 const refOf = (id, rule) => {
+  for (const [re, t] of OPT_REF) if (re.test(rule || '')) return t;
   if (DB.opts.acol && rule === 'A.acol-open-1nt') return 'Acol chart · Opening bids';
   if (DB.opts.acol && /helvic/.test(rule || '')) return 'Acol chart H · Helvic Wriggle (option)';
   if (DB.opts.acol && /^(E\.weak-two-answer|GUIDE\.weak-two-after-ask)$/.test(rule || '')) return 'Acol chart E · Weak-two features (option)';
@@ -160,7 +166,7 @@ function home() {
   const ac = DB.opts.acol, hv = DB.opts[optKey(ac, 'helvic')], og = DB.opts[optKey(ac, 'ogust')];
   const seg = (id1, l1, id2, l2, on2, label) => `<div class="seg" role="group" aria-label="${label}"><button id="${id1}" class="${on2 ? '' : 'on'}" aria-pressed="${!on2}">${l1}</button><button id="${id2}" class="${on2 ? 'on' : ''}" aria-pressed="${on2}">${l2}</button></div>`;
   const sysBox = `<div class="sys"><div><span class="eyebrow">System</span><p>${ac ? 'Acol: weak 1NT (12-14), four-card suits, RKCB. Follows the Acol chart.' : '5-card majors, strong 1NT (15-17), RKCB. Follows the 5CM / strong NT chart.'}</p></div>${seg('m-5cm', '5CM · strong NT', 'm-acol', 'Acol · weak NT', ac, 'Bidding system')}</div>`;
-  const helvicBox = `<div class="sys"><div><span class="eyebrow">When our 1NT is doubled</span><p>${hv ? `Helvic Wriggle: pass = values (${ac ? 9 : 7}+) or a wriggle (partner redoubles), XX = weak one-suiter (partner bids 2♣), 2♣/2♦/2♥ = that suit and the next one up.` : ac ? 'Chart: with a 5+ card ♦/♥/♠ suit sign off in it, otherwise pass.' : 'Chart: 2♦/2♥/2♠ natural sign-off (transfers off), redouble with 7+.'}</p></div>
+  const helvicBox = `<div class="sys"><div><span class="eyebrow">When our 1NT is doubled</span><p>${hv ? `Helvic Wriggle: pass = values (${ac ? 9 : 7}+) or a wriggle (partner redoubles), XX = weak one-suiter (partner bids 2♣), 2♣/2♦/2♥ = that suit and the next one up.` : ac ? 'Chart: with a 5+ card ♦/♥/♠ suit sign off in it, otherwise pass.' : 'Chart: 2♣/2♦/2♥/2♠ natural sign-off (transfers off; 5-5: the lower), redouble with 7+.'}</p></div>
     ${seg('m-chart', 'Chart', 'm-helvic', 'Helvic', hv, 'System when our 1NT is doubled')}</div>`;
   const ogustBox = `<div class="sys"><div><span class="eyebrow">Weak two: the 2NT ask</span><p>${og ? 'Ogust: 3♣ minimum, poor suit · 3♦ minimum, good suit · 3♥ maximum, poor suit · 3♠ maximum, good suit · 3NT AKQ.' : 'Features: 3M minimum or no feature · 3 of a new suit = an outside A or K with a maximum · 3NT AKQ.'}</p></div>
     ${seg('m-feature', 'Features', 'm-ogust', 'Ogust', og, 'Answer to the weak-two 2NT ask')}</div>`;
@@ -173,9 +179,17 @@ function home() {
   const t21 = DB.opts.twoOne === true;
   const twoOneBox = ac ? '' : `<div class="sys"><div><span class="eyebrow">Responses to 1♥/1♠</span><p>${t21 ? '2/1 game forcing: 1NT is forcing (6-12; opener must bid, a minimum with no second suit bids his longer minor). A new suit at the 2-level, and 1♦ – 2♣, forces to game (13+). See the 2/1 chart.' : 'Chart: 1NT 6-10, not forcing. A new suit at the 2-level shows 9+, forcing for one round.'}</p></div>
     ${seg('m-std', 'Chart', 'm-21', '2/1 GF', t21, 'Responses to 1♥/1♠')}</div>`;
+  const OPT_TEXT = {
+    fsf: 'After three suits, the fourth suit (at the 2-level or higher) is artificial and game forcing: opener shows a stopper, three-card support or more length.',
+    fourWay: 'Over 1NT: 2♠ = clubs, 2NT = diamonds (weak, to play). Opener completes, or bids the step in between with a good fit. Invitations go through 2♣.',
+    inverted: 'Over 1♣/1♦ with support and no major: 2m = 10+ forcing; 3m = weak. Opener: 2NT balanced 12-14, 3m minimum, a new suit with extras.',
+    leb: 'They overcall our 1NT at the 2-level: 2-level suit to play · 2NT relay to 3♣ · 3-level suit forcing · cue bid = Stayman · fast denies a stopper, slow shows one · X = penalty.',
+  };
+  const optBox = ac ? '' : `<div class="sys"><div><span class="eyebrow">Optional conventions</span><p>Switch on any you want to practise. Each adds its own drill, joins Mixed, and changes the answers in the other drills. The chart is unchanged; see the Options sheet.</p>
+    ${Object.keys(OPTIONS).map(k => `<p><b>${OPTIONS[k].name}.</b> ${OPT_TEXT[k]}</p>${seg('o-' + k + '-off', 'Off', 'o-' + k + '-on', 'On', DB.opts[k] === true, OPTIONS[k].name)}`).join('')}</div></div>`;
   app.innerHTML = `<div class="intro"><span class="eyebrow">${ac ? 'Acol · weak NT' : '5-card majors · strong NT'}</span><h1>Bidding drills</h1><p class="muted">You sit South and bid the whole auction. After each call, partner bids on from a real hand by the same chart, and you make your next call. A hand counts as correct only when every call matches the chart. ${ac ? 'In the overcalls drill the opponents have opened or come in.' : 'In the doubling and cue-bid drills all four hands are dealt and the opponents bid too.'}</p>
     <div class="actions" style="margin-top:4px"><button class="ghost" id="newall">New hands for every drill</button></div></div>
-    ${sysBox}${twoOneBox}${xferBox}${jacBox}${helvicBox}${ogustBox}
+    ${sysBox}${twoOneBox}${xferBox}${jacBox}${helvicBox}${ogustBox}${optBox}
     <div class="sets">${cards}</div>`;
   app.querySelectorAll('.set').forEach(b => b.onclick = () => {
     const id = b.dataset.set, d = setDef(id), k = keyOf(id) + '#' + seedOf(keyOf(id));
@@ -192,13 +206,18 @@ function home() {
   on('m-natural', opt('acolTransfers', false)); on('m-transfers', opt('acolTransfers', true));
   on('m-2nt-nat', opt('acolJacoby', false)); on('m-jacoby', opt('acolJacoby', true));
   on('m-std', opt('twoOne', false)); on('m-21', opt('twoOne', true));
+  for (const k of Object.keys(OPTIONS)) { on('o-' + k + '-off', opt(k, false)); on('o-' + k + '-on', opt(k, true)); }
   document.getElementById('newall').onclick = newHandsEverywhere;
 }
 // Move every drill (chart and Helvic versions) to its next seed and clear unfinished progress.
 // Best scores are kept.
 function newHandsEverywhere() {
   const vs = ['', '~helvic', '~ogust', '~helvic~ogust'].flatMap(v => [v, v + '~natural']).flatMap(v => [v, v + '~nojacoby']).flatMap(v => [v, v + '~21']);
-  ALL_SETS().forEach(d => vs.forEach(v => { const k = d.id + v; DB.seed[k] = seedOf(k) + 1; }));
+  const bumped = new Set();
+  ALL_SETS().forEach(d => vs.forEach(v => { const k = d.id + v; DB.seed[k] = seedOf(k) + 1; bumped.add(k); }));
+  // Keys with optional conventions in them, and the ones in force now.
+  Object.keys(DB.seed).forEach(k => { if (!bumped.has(k)) { DB.seed[k] = seedOf(k) + 1; bumped.add(k); } });
+  ALL_SETS().forEach(d => { const k = keyOf(d.id); if (!bumped.has(k)) DB.seed[k] = seedOf(k) + 1; });
   DB.prog = {};
   save();
   render();
@@ -362,7 +381,7 @@ function crashed(e) {
     <div class="actions"><button class="primary" id="home">Back to the drills</button><button class="ghost" id="reset">Reset saved progress</button></div>
     <p class="muted"><small>${String(e && e.message || e).replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;')}</small></p>`;
   document.getElementById('home').onclick = goHome;
-  document.getElementById('reset').onclick = () => { DB = { seed: {}, best: {}, prog: {}, opts: { helvic: false, acol: DB.opts.acol, ogust: false, acolHelvic: false, acolOgust: true, acolTransfers: true, acolJacoby: true, twoOne: DB.opts.twoOne !== false, v21: true } }; save(); goHome(); };
+  document.getElementById('reset').onclick = () => { DB = { seed: {}, best: {}, prog: {}, opts: { helvic: false, acol: DB.opts.acol, ogust: false, acolHelvic: false, acolOgust: true, acolTransfers: true, acolJacoby: true, twoOne: DB.opts.twoOne !== false, v21: true, ...Object.fromEntries(Object.keys(OPTIONS).map(k => [k, DB.opts[k] === true])) } }; save(); goHome(); };
 }
 
 function render() {

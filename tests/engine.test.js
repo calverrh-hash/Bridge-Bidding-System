@@ -381,13 +381,16 @@ for (const d of SETS.concat(ACOL_SETS)) for (const helvic of d.helvic ? [false, 
   if (['open-unbal', 'big', 'mixed', 'a-big', 'a-mixed'].includes(d.id) && !helvic) VARIANTS.push({ d, helvic, ogust: true });
   if (['a-nt-resp', 'a-nt-open', 'a-open', 'a-resp', 'a-rebid', 'a-slam', 'a-comp', 'a-mixed'].includes(d.id) && !helvic) VARIANTS.push({ d, helvic, ogust: false, transfers: false, jacoby: false });
   if (['major-resp', 'open-unbal', 'open-bal', 'minor-resp', 'slam', 'mixed', '21'].includes(d.id) && !helvic) VARIANTS.push({ d, helvic, ogust: false, twoOne: true });
+  // The optional conventions all on, in the drills they touch (and Mixed).
+  if (['nt-resp', 'nt-open', 'minor-resp', 'major-resp', 'open-unbal', 'mixed'].includes(d.id) && !helvic) VARIANTS.push({ d, helvic, ogust: false, twoOne: true, all: true });
 }
-for (const { d, helvic, ogust, transfers, jacoby, twoOne } of VARIANTS) {
-  const name = d.id + (helvic ? ' (Helvic)' : '') + (ogust ? ' (Ogust)' : '') + (transfers === false ? ' (natural)' : '') + (twoOne ? ' (2/1)' : '');
+for (const { d, helvic, ogust, transfers, jacoby, twoOne, all } of VARIANTS) {
+  const name = d.id + (helvic ? ' (Helvic)' : '') + (ogust ? ' (Ogust)' : '') + (transfers === false ? ' (natural)' : '') + (twoOne ? ' (2/1)' : '') + (all ? ' (all options)' : '');
+  const optAll = all ? { fsf: true, fourWay: true, inverted: true, leb: true } : {};
   test(`set "${name}": ${setSize(d)} good hands for seeds 1-${SEEDS}, built quickly`, () => {
     for (let seed = 1; seed <= SEEDS; seed++) {
-      const t0 = performance.now(), qs = buildSet(d, seed, { helvic, ogust, transfers, jacoby, twoOne }), ms = performance.now() - t0;
-      const was = { ...SYS }; SYS.acol = !!d.acol; SYS.ogust = ogust; SYS.transfers = !!d.acol && transfers !== false; SYS.jacoby = !!d.acol && jacoby !== false; SYS.twoOne = !d.acol && !!twoOne;
+      const t0 = performance.now(), qs = buildSet(d, seed, { helvic, ogust, transfers, jacoby, twoOne, ...optAll }), ms = performance.now() - t0;
+      const was = { ...SYS }; SYS.acol = !!d.acol; SYS.ogust = ogust; SYS.transfers = !!d.acol && transfers !== false; SYS.jacoby = !!d.acol && jacoby !== false; SYS.twoOne = !d.acol && !!twoOne; for (const k of Object.keys(OPTIONS)) SYS[k] = !d.acol && (!!optAll[k] || d.opt === k);
       try {
       same(qs.length, setSize(d), `seed ${seed} size`);
       check(ms < (d.mixed && seed === 1 ? 4000 : 1000), `seed ${seed} took ${ms.toFixed(0)} ms`);   // Mixed deals every drill once, on first use
@@ -842,6 +845,30 @@ test('agree trumps before 4NT (2/1); a doubleton opposite a five-card suit after
     same(callFor('1S 2C 2H 2S 3D', 'AKJT5.A5.9.AKQ62'), '4N', 'or after a control bid');
     SYS.twoOne = false;
     same(callFor('2C 2D 3C 3S', 'AJ.AK.A53.AQJ863'), '3N', 'only two spades and every suit held: 3NT');
+  } finally { Object.assign(SYS, was); }
+});
+
+test('optional conventions: FSF, four-way transfers, inverted minors, Lebensohl', () => {
+  const was = { ...SYS };
+  try {
+    SYS.acol = false; SYS.twoOne = false; SYS.fsf = SYS.fourWay = SYS.inverted = SYS.leb = true;
+    same(callFor('1N', '764.Q.A72.T875322'.replace('T875322', 'T87532')), '2S', 'weak six clubs: 2♠ transfer');
+    same(callFor('1N', '873.K3.J87532.T8'), '2N', 'weak six diamonds: 2NT transfer');
+    same(callFor('1N', '54.AJ.T9532.K863'), '2C', '8 HCP, no major: invite through 2♣');
+    same(callFor('1N 2S', 'AJT9.AT.QT84.AQ4'), '2N', 'good club fit: the step in between');
+    same(callFor('1N 2S', 'AQ83.K65.A652.Q2'.replace('Q2', '52')), '3C', 'no good club fit: complete');
+    same(callFor('1D', 'A.Q86.95432.KQ53'), '2D', 'inverted raise, 10+');
+    same(callFor('1D', '862.97.AK7653.J5'), '3D', 'weak jump raise');
+    same(callFor('1D 2D', 'KQ5.K53.AJ852.84'), '2N', 'balanced minimum after the inverted raise');
+    same(callFor('1C 1H 1S', 'Q93.AK632.976.A5'), '2D', 'no fit, diamonds unguarded: fourth suit forcing');
+    same(callFor('1C 1H 1S 2D', 'KJ72.QJ.K5.KJ1096'), '2N', 'opener shows the diamond stopper');
+    same(lebCall(parseHand('KQ6.J98642.84.42'), ['1N'], 1).bid, '2H', 'Lebensohl: weak six hearts over 2♦, to play');
+    same(lebCall(parseHand('Q2.1043.AQJ5.K765'), ['1N'], 2).bid, '3N', 'game, no heart stopper: 3NT at once (fast denies)');
+    same(lebCall(parseHand('A85.Q84.8642.A94'), ['1N'], 3).bid, '2N', 'game with a spade stopper: 2NT first (slow shows)');
+    same(lebCall(parseHand('T974.A932.KQ.A96'), ['1N'], 1).bid, '2N', 'game, four spades and a diamond stopper: 2NT then cue');
+    same(lebCall(parseHand('AK2.K765.A97.K83'), ['1N', '2N'], 1).bid, '3C', 'opener must bid 3♣ over 2NT');
+    SYS.fsf = SYS.fourWay = SYS.inverted = SYS.leb = false;
+    same(callFor('1N', '873.K3.J87532.T8'), '2S', 'option off: the chart\'s 2♠ for a weak minor');
   } finally { Object.assign(SYS, was); }
 });
 

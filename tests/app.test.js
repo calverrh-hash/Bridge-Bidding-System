@@ -38,7 +38,7 @@ function playOut(missHands = []) {
 
 test('app: home lists every drill set', () => {
   resetApp();
-  same(document.querySelectorAll('#app .set').length, SETS.length);
+  same(document.querySelectorAll('#app .set').length, SETS.filter(d => !d.opt).length);
 });
 test('app: a level button greys out strains below the last bid', () => {
   resetApp();
@@ -154,13 +154,13 @@ test('app: retry replays only the missed hands, then a fresh deal resets', () =>
 });
 test('app: damaged saved data is ignored, not fatal', () => {
   localStorage.setItem(KEY, '{not json');
-  same(loadDB(), { seed: {}, best: {}, prog: {}, opts: { helvic: false, acol: false, ogust: false, acolHelvic: false, acolOgust: true, acolTransfers: true, acolJacoby: true, twoOne: true, v21: true } });
+  same(loadDB(), { seed: {}, best: {}, prog: {}, opts: { helvic: false, acol: false, ogust: false, acolHelvic: false, acolOgust: true, acolTransfers: true, acolJacoby: true, twoOne: true, v21: true, fsf: false, fourWay: false, inverted: false, leb: false } });
   localStorage.setItem(KEY, JSON.stringify({ seed: 'x', best: [1], prog: { comp: { seed: 1, res: 'oops' } }, opts: 'bad' }));
   DB = loadDB();
   same(seedOf('comp'), 1);
   same(progressFor('comp'), null);
   goHome();
-  same(document.querySelectorAll('#app .set').length, SETS.length);
+  same(document.querySelectorAll('#app .set').length, SETS.filter(d => !d.opt).length);
   resetApp();
 });
 test('app: progress saved for different hands is discarded', () => {
@@ -176,10 +176,10 @@ test('app: an error shows a recovery screen instead of a blank page', () => {
   check(/Something went wrong/.test($('h1').textContent));
   check(!$('b'), 'error message is escaped');
   click('#home');
-  same(document.querySelectorAll('#app .set').length, SETS.length);
+  same(document.querySelectorAll('#app .set').length, SETS.filter(d => !d.opt).length);
 });
 test('app: every set opens and renders its first hand', () => {
-  for (const d of SETS) {
+  for (const d of SETS.filter(d => !d.opt)) {
     resetApp();
     if (d.mixed) { click(`[data-set="${d.id}"]`); check(/Dealing/.test($(`[data-set="${d.id}"]`).textContent), 'Mixed says it is dealing'); start(d.id); }
     else click(`[data-set="${d.id}"]`);
@@ -196,6 +196,16 @@ test('app: the home screen does not deal the sets (so it opens quickly)', () => 
   try { goHome(); } finally { window.getSet = real; }
   same(calls, 0);
 });
+test('app: an optional convention switch shows its drill and changes the key', () => {
+  resetApp();
+  check(!document.querySelector('[data-set="opt-leb"]'), 'hidden while off');
+  click('#o-leb-on');
+  check(!!document.querySelector('[data-set="opt-leb"]'), 'shown when on');
+  check(/~leb/.test(keyOf('nt-resp')), 'keys carry the option');
+  start('opt-leb'); same(S.view, 'play', 'the Lebensohl drill opens');
+  DB.opts.leb = false; save();
+});
+
 test('app: Mixed is listed first, and 2/1 is on by default (switchable)', () => {
   resetApp();
   const ids = [...document.querySelectorAll('#app .set')].map(b => b.dataset.set);

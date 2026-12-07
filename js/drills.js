@@ -485,12 +485,53 @@ SETS.push({
   recipes: [LTO('3', 13, 14), LTO('3', 13, 14), LTO('3', 13, 14), LTO('3', 13, 14), LTO('2', 11, 18), LTO('3D', 11, 16), LTO('3C', 11, 16), LTR([3, 3], 5, 12), LTR([4, 5], 4, 12)],
 });
 
+// ---------- Optional conventions (each shown only when its switch is on) ----------
+SETS.push(
+  {
+    id: 'opt-4way', name: 'Four-way transfers', refs: 'Options', opt: 'fourWay',
+    blurb: 'Over 1NT: 2♠ = clubs, 2NT = diamonds (weak). Opener completes or shows a good fit with the step in between. Invitations go through 2♣.',
+    recipes: (() => {
+      const weakMinor = m => r => sp({ [m]: [6, 7], 2: [0, 3], 3: [0, 3] }, [0, 3]);
+      const pw = m => PO({ setup: r => ({ ...NT1, south: { lens: rl(r, weakMinor(m)(r)), hcp: [0, 7] } }) });
+      const sw = m => SO({ south: { lens: balL, hcp: [15, 17], ok: h => { const o = openingBid(h); return isCall(o) && o.bid === '1N'; } }, north: { lens: weakMinor(m), hcp: [0, 7] } });
+      return [
+        pw(0), pw(1), pw(0), pw(1),
+        PO({ setup: r => ({ ...NT1, south: { lens: nmaj(r), hcp: [8, 9] } }) }),                    // invite through 2♣
+        sw(0), sw(1), sw(0), sw(1),
+        want(SO({ south: { lens: r => rl(r, sp({ 2: [4, 4], 3: [4, 4] }, [2, 3])), hcp: [16, 17] }, north: { lens: () => sp({ 2: [2, 3], 3: [2, 3] }, [2, 5]), hcp: [8, 9] } }), 'A.4way-both-majors', 60),
+      ];
+    })(),
+  },
+  {
+    id: 'opt-inv', name: 'Inverted minors', refs: 'Options', opt: 'inverted',
+    blurb: 'Over 1♣/1♦ with support and no major: 2m = 10+ forcing, 3m = weak. Then opener describes and you place the contract.',
+    recipes: (() => {
+      const sup = (m, lo) => sp({ [m]: [m === 1 ? 4 : 5, 6], 2: [0, 3], 3: [0, 3] }, [0, 4]);
+      const ub = h => !isBal(h);
+      const pr = (lo, hi) => PO({ calls: hi <= 9 ? 1 : 2, setup: r => { const m = ri(r, 0, 1); return { south: { lens: rl(r, sup(m)), hcp: [lo, hi] }, north: { lens: sp({ [m]: [4, 6] }, [0, 5]), hcp: [11, 19], opens: B(1, m) }, note: `Partner opened 1${SY[m]}.` }; } });
+      const so = (lo, hi) => SO({ south: { lens: r => { const m = ri(r, 0, 1); return rl(r, sp({ [m]: [4, 6], 2: [0, 3], 3: [0, 3] }, [1, 5])); }, hcp: [11, 19], ok: opensAs(/^1[CD]$/) }, north: { lens: (r, h) => { const m = ST.indexOf(openingBid(h).bid[1]); return sup(m); }, hcp: [lo, hi], ok: ub } });
+      return [pr(10, 15), pr(10, 15), pr(10, 15), want(pr(4, 9), 'C.inverted-preempt', 60), want(pr(4, 9), 'C.inverted-preempt', 60), so(10, 15), so(10, 15), so(10, 15), want(so(4, 9), 'C.inverted-preempt-answer', 60)];
+    })(),
+  },
+  {
+    id: 'opt-fsf', name: 'Fourth suit forcing', refs: 'Options', opt: 'fsf',
+    blurb: 'Three suits bid, no fit, and the fourth suit unguarded: bid it, artificial and game forcing. Then opener describes and you choose the game.',
+    recipes: (() => {
+      // Opener 5-4 in a and b; responder 4-5 cards in c, short in a, weak in the fourth suit d.
+      const suits = r => { const a = ri(r, 0, 3); let b; do b = ri(r, 0, 3); while (b === a); const rest = [0, 1, 2, 3].filter(x => x !== a && x !== b); const c = rest[ri(r, 0, 1)], d = rest.find(x => x !== c); return { a, b, c, d }; };
+      const pr = () => want(PO({ setup: r => { const { a, b, c, d } = suits(r); return { south: { lens: rl(r, sp({ [c]: [4, 5], [a]: [0, 2], [b]: [2, 3], [d]: [2, 4] }, [0, 5])), hcp: [13, 16] }, north: { lens: sp({ [a]: [5, 5], [b]: [4, 4] }, [1, 3]), hcp: [11, 14], opens: B(1, a) }, note: `Partner opened 1${SY[a]}.` }; } }), 'D.fsf', 60);
+      const so = () => want(SO({ south: { lens: r => { const { a, b } = suits(r); return rl(r, sp({ [a]: [5, 6], [b]: [4, 5] }, [0, 3])); }, hcp: [11, 14], ok: opensAs(/^1[CDHS]$/) }, north: { lens: (r, h) => sp({ [ST.indexOf(openingBid(h).bid[1])]: [0, 2] }, [1, 5]), hcp: [13, 16] } }), 'D.fsf-answer', 60);
+      return [pr(), pr(), pr(), pr(), so(), so(), so(), so()];
+    })(),
+  },
+);
+
 // ---------- Mixed ----------
 // Hands taken from every drill except LTC, ordered so every rule comes up before any repeats. See mixSequence.
 const MIXED = {
   id: 'mixed', name: 'Mixed auctions', refs: 'All', last: true, slam: true, helvic: true, mixed: true,
   blurb: 'Hands from every drill, one per drill in each set. Every bid on the chart comes up once before similar hands repeat.',
-  get sources() { return SETS.filter(d => d !== MIXED && d.id !== 'ltc' && (!d.twoOne || SYS.twoOne)); },
+  get sources() { return SETS.filter(d => d !== MIXED && d.id !== 'ltc' && (!d.twoOne || SYS.twoOne) && (!d.opt || SYS[d.opt])); },
   get recipes() { return this.sources.map(d => (rng, opts) => pick(rng, d.recipes)(rng, opts)); },
 };
 SETS.push(MIXED);
@@ -535,6 +576,7 @@ function buildSet(def, seed, opts) {
   opts = opts || {};
   const was = { ...SYS };
   SYS.acol = !!def.acol; SYS.ogust = !!opts.ogust; SYS.helvic = !!(opts.helvic && def.helvic); SYS.transfers = !!def.acol && opts.transfers !== false; SYS.jacoby = !!def.acol && opts.jacoby !== false; SYS.twoOne = !def.acol && (!!opts.twoOne || !!def.twoOne);
+  for (const k of Object.keys(OPTIONS)) SYS[k] = !def.acol && (!!opts[k] || def.opt === k);
   try { return def.mixed ? buildMixed(def, seed, opts) : buildPlain(def, seed, opts); }
   finally { Object.assign(SYS, was); }
 }

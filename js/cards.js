@@ -47,7 +47,16 @@ const bv = b => (+b[0] - 1) * 5 + ST.indexOf(b[1]);    // bid rank: 1C = 0 ... 7
 // Which system the rules follow while a set is dealt: 5-card majors / strong NT (the default)
 // or Acol / weak NT; and whether the weak-two 2NT ask is answered with Ogust instead of features.
 // buildSet sets these for the set it deals and puts them back afterwards.
-const SYS = { acol: false, ogust: false, helvic: false, transfers: false, jacoby: false, twoOne: false };
+const SYS = { acol: false, ogust: false, helvic: false, transfers: false, jacoby: false, twoOne: false,
+  // Optional conventions for the 5CM / strong NT system (each a switch in the app):
+  fsf: false, fourWay: false, inverted: false, leb: false };
+// The optional conventions, by SYS key: name and a one-line summary (shown in the app).
+const OPTIONS = {
+  fsf: { name: 'Fourth suit forcing', short: 'FSF' },
+  fourWay: { name: 'Four-way transfers', short: '4-way' },
+  inverted: { name: 'Inverted minors', short: 'Inverted' },
+  leb: { name: 'Lebensohl', short: 'Lebensohl' },
+};
 const R = (bid, why, id) => ({ bid, why, id, ref: id.split('.')[0] });
 // A chart answer that also accepts other calls as right (shown as "right too").
 const RA = (bid, also, why, id) => ({ ...R(bid, why, id), also });

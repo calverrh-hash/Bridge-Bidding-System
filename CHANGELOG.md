@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-07
+
+- **Optional conventions (5CM / strong NT, and 2/1), each a switch on the home screen, off by default:** fourth suit forcing, four-way transfers, inverted minors and Lebensohl. Switching one on adds its own drill, puts it into Mixed, and changes the answers in the other drills (e.g. Responding to 1NT with four-way transfers on). Progress is kept separately for each combination. A one-page Options sheet (docs/Options_Conventions_A4.pdf) sets out what each convention does in the trainer.
+- Home screen: "our 1NT doubled" text now includes the natural 2♣ escape.
+
 ## 2026-12-04
 
 - **Agree trumps before 4NT (2/1).** With a fit for opener's first suit after his new-suit rebid, responder agrees it at the cheapest level (1♠ – 2♣ – 2♥ – 2♠), even when the losers already say slam, and asks with 4NT next turn (over a control bid or over opener's sign-off). Opener answers the cheap agreement with a new-suit control or 4M. Checked every 4NT ask in all drills: none now asks before trumps are agreed in 2/1.

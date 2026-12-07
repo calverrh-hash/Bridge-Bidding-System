@@ -329,3 +329,44 @@ SETS.push(
       supDeal('resp', 3), supDeal('resp', 3), supDeal('resp', 3, true), supDeal('resp', 4)],
   },
 );
+
+// ---------- Lebensohl (option): one of us opens 1NT, they overcall at the 2-level ----------
+const lebDeal = (role, sSpec, lo, hi) => rng => {
+  const y = ri(rng, 1, 3);
+  const opener = deal(rng, balL(rng), 15, 17);
+  if (!opener || !opens1NT(opener) || stop(opener, y) && rng() < .3) return null;
+  const resp = dealOther(rng, opener, sSpec(rng, y), lo, hi);
+  if (!resp) return null;
+  const E = dealOther(rng, merge(opener, resp), sp({ [y]: [5, 6] }, [0, 4]), 8, 14);
+  if (!E) return null;
+  const S = role === 'resp' ? resp : opener, N = role === 'resp' ? opener : resp, dealer = role === 'resp' ? 'N' : 'S';
+  const H = { N, S, E, W: restHand(N, S, E) };
+  const F = (seat, c, h, n) => {
+    if (n === 0) return R('1N', '1NT: 15-17 balanced.', 'A.open-1nt');
+    if (n === 1) return OC(B(2, y), `Natural overcall: five or more ${SN[y]}.`);
+    if (seat === 'E' || seat === 'W') return AP('');
+    return lebCall(h, c.filter((x, i) => i % 2 === 0), y);
+  };
+  // East overcalls after our opening, so the opener must be the dealer and East on his left.
+  const H2 = dealer === 'N' ? H : { N, S, W: E, E: restHand(N, S, E) };
+  return sim4(H2, dealer, F, role === 'resp' ? `Partner opened 1NT (15-17); RHO overcalled.` : `You opened 1NT (15-17); LHO overcalled.`);
+};
+
+SETS.push({
+  id: 'opt-leb', name: 'Lebensohl', refs: 'Options', opt: 'leb',
+  blurb: 'They overcall our 1NT at the 2-level: 2-level suits to play, 2NT relay to 3♣, 3-level suits forcing, cue bid = Stayman, fast denies a stopper.',
+  recipes: (() => {
+    const other = (r, y) => pick(r, [0, 1, 2, 3].filter(s => s !== y));
+    const oMaj = (r, y) => y === 3 ? 2 : y === 2 ? 3 : ri(r, 2, 3);
+    const weak = (r, y) => sp({ [other(r, y)]: [6, 6], [y]: [0, 2] }, [0, 4]);
+    const bal = (r, y) => sp({ [y]: [2, 4], 2: [2, 3], 3: [2, 3] }, [2, 4]);
+    const major4 = (r, y) => sp({ [oMaj(r, y)]: [4, 4], [y]: [1, 4] }, [2, 4]);
+    const major5 = (r, y) => sp({ [oMaj(r, y)]: [5, 5], [y]: [0, 3] }, [1, 4]);
+    const pen = (r, y) => sp({ [y]: [4, 5] }, [1, 4]);
+    return [
+      lebDeal('resp', weak, 0, 7), lebDeal('resp', weak, 0, 7), lebDeal('resp', bal, 10, 15), lebDeal('resp', bal, 10, 15),
+      lebDeal('resp', major4, 10, 15), lebDeal('resp', major4, 10, 15), lebDeal('resp', major5, 10, 15), lebDeal('resp', pen, 8, 13),
+      lebDeal('open', bal, 10, 15), lebDeal('open', major4, 10, 15), lebDeal('open', weak, 0, 7),
+    ];
+  })(),
+});

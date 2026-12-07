@@ -582,3 +582,63 @@ function contCall(st, h) {
   if (p + pMin >= 25 && allStopped && bv('3N') > bv(cur) && l.every(n => n >= 2)) return G('3N', `No fit has turned up, but ${p} HCP opposite partner's ${pMin}+ is enough for game, and you have the opponents' suit stopped: 3NT.`);
   return pass(`No fit has turned up and there's no game in sight: pass.`);
 }
+
+// ---------- Lebensohl (option): they overcall our 1NT at the 2-level ----------
+// ours = our side's calls so far (opener's 1NT first); y = their suit. Double = penalty.
+// Responder: 2-level suit = to play; 2NT = relay to 3♣ (a weak hand with a lower suit, or the slow
+// route to show a stopper); 3-level suit = game forcing; cue bid = Stayman; 3NT direct = no stopper.
+function lebCall(h, ours, y) {
+  const p = hcp(h), l = L(h), n = ours.length, Y = SN[y], held = stop(h, y);
+  const r1 = ours[1], o2 = ours[2], r2 = ours[3], cue3 = B(3, y);
+  const maj4 = [3, 2].find(M => M !== y && l[M] === 4), five = [3, 2, 1, 0].filter(s => s !== y && l[s] >= 5).sort((a, b) => l[b] - l[a])[0];
+  if (n === 1) {   // responder's first call
+    if (p >= 8 && l[y] >= 4 && h[y].filter(c => c >= 10).length >= 2 && !(five >= 2)) return R('X', `They overcalled 2${SY[y]}, and you have ${l[y]} good ${Y} with ${p} HCP: double for penalties.`, 'F.leb-double');
+    if (p <= 9) {
+      if (five !== undefined && five > y) return R(B(2, five), `Weak (${p}) with ${NUM[l[five]]} ${SN[five]}: bid 2${SY[five]}. A two-level suit is to play.`, 'F.leb-weak');
+      if (five !== undefined && l[five] >= 6) return R('2N', `Weak (${p}) with six ${SN[five]}, a suit below theirs: Lebensohl 2NT. Opener must bid 3♣; you ${five === 0 ? 'pass' : `bid 3${SY[five]}`} to play.`, 'F.leb-relay');
+      return R('P', `${p} HCP and no long suit to show over their 2${SY[y]}: pass.`, 'F.leb-pass');
+    }
+    if (five >= 2 && five !== y) return R(B(3, five), `Game values (${p}) and ${NUM[l[five]]} ${SN[five]}: 3${SY[five]}, game forcing. (A two-level bid would be weak.)`, 'F.leb-forcing');
+    if (maj4 !== undefined) return held ? R('2N', `Game values with four ${SN[maj4]}, and you hold ${Y}: 2NT first (opener bids 3♣), then cue-bid 3${SY[y]}. Slow shows a stopper.`, 'F.leb-relay')
+      : R(cue3, `Game values with four ${SN[maj4]}, but no ${Y.replace(/s$/, '')} stopper: cue-bid 3${SY[y]} at once (Stayman). Fast denies a stopper.`, 'F.leb-stayman');
+    if (five !== undefined && l[five] >= 6) return R(B(3, five), `Game values and six ${SN[five]}: 3${SY[five]}, game forcing.`, 'F.leb-forcing');
+    return held ? R('2N', `Game values (${p}), no major, and you hold ${Y}: 2NT first, then 3NT. Slow shows a stopper.`, 'F.leb-relay')
+      : R('3N', `Game values (${p}), no major, but no ${Y.replace(/s$/, '')} stopper: 3NT at once. Fast denies a stopper, so opener pulls without one.`, 'F.leb-3nt');
+  }
+  if (n === 2) {   // opener's second call
+    if (r1 === 'P' || r1 === 'X' || /^2[CDHS]$/.test(r1)) return AP(r1 === 'X' ? 'Partner doubled for penalties: leave it in.' : 'Partner signed off.');
+    if (r1 === '2N') return R('3C', `Partner's 2NT is Lebensohl: you must bid 3♣.`, 'F.leb-relay-answer');
+    if (r1 === cue3) {
+      const M = [2, 3].find(s => s !== y && l[s] >= 4);
+      if (M !== undefined) { const b = B(cheapest(M, r1), M); return R(b, `Partner's 3${SY[y]} is Stayman with no stopper. You have four ${SN[M]}: ${plain(b)}.`, 'F.leb-opener'); }
+      if (held) return R('3N', `Partner's cue bid is Stayman with no stopper. No four-card major, but you hold ${Y}: 3NT.`, 'F.leb-opener');
+      const m = l[0] >= l[1] ? 0 : 1;
+      return R(B(4, m), `Partner's cue bid is Stayman without a stopper, and you have no major and no ${Y.replace(/s$/, '')} stopper either: 4${SY[m]}, your longer minor.`, 'F.leb-opener');
+    }
+    if (r1 === '3N') { if (held) return R('P', `Partner's direct 3NT denies a ${Y.replace(/s$/, '')} stopper. You hold one: pass.`, 'F.leb-opener'); const m = l[0] >= l[1] ? 0 : 1; return R(B(4, m), `Partner's direct 3NT denies a ${Y.replace(/s$/, '')} stopper, and you have none either: pull to 4${SY[m]}.`, 'F.leb-opener'); }
+    if (/^3[CDHS]$/.test(r1)) {
+      const s = ST.indexOf(r1[1]);
+      if (s >= 2 && l[s] >= 3) return R(B(4, s), `Partner's ${plain(r1)} is game forcing with five+. With ${l[s]}: 4${SY[s]}.`, 'F.leb-opener');
+      if (held) return R('3N', `Partner's ${plain(r1)} is game forcing. No fit, but you hold ${Y}: 3NT.`, 'F.leb-opener');
+      return R(s >= 2 ? B(4, s) : B(5, s), `Partner's ${plain(r1)} is game forcing. No ${Y.replace(/s$/, '')} stopper, so play his suit: ${s >= 2 ? `4${SY[s]}` : `5${SY[s]}`}.`, 'F.leb-opener');
+    }
+    return AP('Partner chose the contract.');
+  }
+  if (n === 3) {   // responder's second call
+    if (r1 === '2N' && o2 === '3C') {
+      if (p <= 9) return five === 0 ? R('P', `You bid 2NT to sign off in clubs: pass 3♣.`, 'F.leb-after-relay') : R(B(3, five), `You bid 2NT to sign off: now 3${SY[five]}, to play.`, 'F.leb-after-relay');
+      if (maj4 !== undefined) return R(cue3, `Now the cue bid, 3${SY[y]}: Stayman, and the slow route shows a ${Y.replace(/s$/, '')} stopper.`, 'F.leb-after-relay');
+      return R('3N', `Now 3NT: the slow route shows a ${Y.replace(/s$/, '')} stopper.`, 'F.leb-after-relay');
+    }
+    if (o2 === 'P' || gameBid(o2) || /^[56]/.test(o2)) return AP('Opener chose the contract.');
+    if (/^4[CD]$/.test(o2)) return R(B(5, ST.indexOf(o2[1])), `Neither of you holds ${Y}: play the minor game, ${plain(B(5, ST.indexOf(o2[1])))}.`, 'F.leb-after-relay');
+    if (/^3[HS]$/.test(o2)) { const M = ST.indexOf(o2[1]); return l[M] >= 4 ? R(B(4, M), `Opener has four ${SN[M]} too: 4${SY[M]}.`, 'F.leb-after-relay') : R('3N', `No fit: 3NT.`, 'F.leb-after-relay'); }
+    return AP('Opener chose the contract.');
+  }
+  if (n === 4) {   // opener's third call
+    if (r1 === '2N' && r2 === cue3) { const M = [2, 3].find(s => s !== y && l[s] >= 4); return M !== undefined ? R(B(4, M), `Partner's slow cue bid is Stayman with a ${Y.replace(/s$/, '')} stopper. You have four ${SN[M]}: 4${SY[M]}.`, 'F.leb-opener') : R('3N', `Partner's slow cue bid is Stayman with a stopper. No four-card major: 3NT.`, 'F.leb-opener'); }
+    return AP('Partner chose the contract.');
+  }
+  if (n === 5 && /^4[HS]$/.test(ours[4]) && ours[3] === cue3) return AP('Opener chose the contract.');
+  return AP('The auction is over for us.');
+}
