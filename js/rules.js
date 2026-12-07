@@ -253,8 +253,8 @@ function r1M(h, M) {
   if (p <= 5 && !shapeResp(h)) return R('P', `${p} HCP is too weak to respond. Pass.`, 'B.pass');
   const sw = p <= 5 ? shapeWhy(h) : '';
   if (M === 2 && l[3] >= 4) return R('1S', `${sw}Fewer than 3 hearts and ${l[3]} spades: 1♠ (4+ spades, 6+, forcing).`, 'B.one-spade');
-  if (SYS.twoOne) {   // 2/1 game forcing: 1NT is forcing (6-12); a new suit at the 2-level is game forcing (13+)
-    if (p <= 12) return R('1N', `${sw}Fewer than 3 ${SN[M]} and ${p} HCP: 1NT, forcing for one round (6-12). In 2/1 a new suit at the 2-level would be game forcing, so with ${p} you start with 1NT and show a long suit next.`, 'B.21-1nt-forcing');
+  if (SYS.twoOne) {   // 2/1 game forcing: 1NT is semi-forcing (6-12); a new suit at the 2-level is game forcing (13+)
+    if (p <= 12) return R('1N', `${sw}Fewer than 3 ${SN[M]} and ${p} HCP: 1NT, semi-forcing (6-12): opener passes only with a poor balanced 11-12. In 2/1 a new suit at the 2-level would be game forcing, so with ${p} you start with 1NT and show a long suit next.`, 'B.21-1nt-forcing');
     const n = newSuitM(h, M);
     return R(n, `Fewer than 3 ${SN[M]} and ${p} HCP (13+): ${plain(n)}, a 2-over-1. It forces to game, so neither of you can stop below game; now you can both bid naturally and slowly.`, 'B.21-gf');
   }

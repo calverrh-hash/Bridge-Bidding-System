@@ -18,7 +18,7 @@ def auction(rows, note):
 
 # ---------------- A: WHAT CHANGES ----------------
 A = f'''{box('note','<b>2/1 game forcing</b> is an option on the strong NT chart. <b>Everything else stays</b>: openings, 1NT and its responses, raises with 4+ trumps (Bergen 3♣/3♦, Jacoby 2NT, splinters), RKCB and control bids.')}
-{box('cnv','<b>Only two things change:</b><br>① Over 1♥/1♠, <b>1NT is forcing</b> for one round (6-12, fewer than 3 trumps).<br>② A <b>new suit at the 2-level</b> (1♥–2♣/2♦, 1♠–2♣/2♦/2♥, and 1♦–2♣) is <b>game forcing, 13+</b>.')}
+{box('cnv','<b>Only two things change:</b><br>① Over 1♥/1♠, <b>1NT is semi-forcing</b> (6-12, fewer than 3 trumps): opener passes only with a poor balanced 11-12.<br>② A <b>new suit at the 2-level</b> (1♥–2♣/2♦, 1♠–2♣/2♦/2♥, and 1♦–2♣) is <b>game forcing, 13+</b>.')}
 {box('note','<b>Why play it?</b> Once a 2-over-1 has set up game, neither of you has to jump to show strength. You can bid slowly and naturally, find the right game, and look for slam with plenty of room.')}'''
 
 # ---------------- B: RESPONDING ----------------
@@ -27,14 +27,14 @@ B = f'''{box('obk','Partner opens <b>1♥</b> or <b>1♠</b>')}
 <div class="g3">
 <div>{lab('4+ trumps')}{box('rsp','<b>As the chart:</b> 2M up to 6 · 3♦ 7-9 · 3♣ 10-12 · 2NT Jacoby 13+ · splinter · 4M weak.')}</div>
 <div>{lab('3 trumps')}{box('rsp','2M 6-9 · 3M 10-12 · 3NT 13-15 balanced · 13+: <b>2-over-1 first</b>, then support.')}</div>
-<div>{lab('0-2 trumps')}{box('rsp','1♠ over 1♥ with 4+ ♠ (6+) · <b>6-12: 1NT forcing</b> · <b>13+: new suit at the 2-level (GF)</b>.')}</div>
+<div>{lab('0-2 trumps')}{box('rsp','1♠ over 1♥ with 4+ ♠ (6+) · <b>6-12: 1NT semi-forcing</b> · <b>13+: new suit at the 2-level (GF)</b>.')}</div>
 </div>
 {box('note','With 6-12 and a long suit of your own, bid <b>1NT first</b> and show the suit next (to play with 6-9, a jump with 10-12). A 2-level new suit would promise game.')}'''
 
-# ---------------- C: 1M – 1NT FORCING ----------------
-C = f'''{box('obk','1M – <b>1NT forcing</b> (6-12)')}
+# ---------------- C: 1M – 1NT SEMI-FORCING ----------------
+C = f'''{box('obk','1M – <b>1NT semi-forcing</b> (6-12)')}
 {arrow}
-{box('reb','<b>Opener must not pass:</b><br>• 6-card major: <b>2M</b> (11-15) · <b>3M</b> (16-18)<br>• a second 4+ suit below your major: <b>bid it</b> (2♣, 2♦, or 2♥ after 1♠)<br>• reverse (2♠ after 1♥): 16+<br>• 19+: jump shift with a second suit, else 4M with six<br>• balanced 18-19: <b>2NT</b> · 20+: <b>3NT</b><br>• nothing else: <b>your longer minor</b>, even with only three (3-3: 2♣)')}
+{box('reb','<b>Poor balanced 11-12, no lower 4-card suit: pass.</b> Else:<br>• 6-card major: <b>2M</b> (11-15) · <b>3M</b> (16-18)<br>• a second 4+ suit below your major: <b>bid it</b> (2♣, 2♦, or 2♥ after 1♠)<br>• reverse (2♠ after 1♥): 16+<br>• 19+: jump shift with a 2nd suit, else 4M with six<br>• balanced 18-19: <b>2NT</b> · 20+: <b>3NT</b><br>• else: <b>longer minor</b>, even with three (3-3: 2♣)')}
 {arrow}
 {box('rsp','<b>Responder, 6-9:</b> pass a minor with 5+ (4+ of 2♥) · <b>2M with two</b> (his minor may be three) · own six-card suit at the 2-level, to play.<br><b>Responder, 10-12</b> (invitational): raise his new suit to 3 · 3 of your own six-card suit · else <b>2NT</b>.<br><b>After 2M:</b> 11-12 with two trumps: 3M, else pass. <b>After 3M:</b> 8+ game. <b>After 2NT:</b> 7+ 3NT.')}
 {arrow}
@@ -53,9 +53,9 @@ E = f'''{box('obk','Partner opens <b>1♦</b>')}
 {box('reb','Opener then bids naturally, as after any 2-over-1 (panel 4).')}'''
 
 # ---------------- F: EXAMPLES ----------------
-F = f'''{lab('① 1NT forcing, then opener’s three-card minor')}
+F = f'''{lab('① 1NT semi-forcing, then opener’s three-card minor')}
 {box('note','Responder ♠52 ♥K84 ♦Q976 ♣K652 (8). Opener ♠AQJ84 ♥A62 ♦K4 ♣J73 (14).')}
-{auction([['1♠','1NT'],['2♣','2♠'],['Pass','']], 'Opener can’t pass 1NT and has no second suit, so he bids his longer minor, 2♣, with only three. Responder prefers the known five-card suit with two: 2♠.')}
+{auction([['1♠','1NT'],['2♣','2♠'],['Pass','']], 'With 14 opener doesn’t pass 1NT (he would with a poor balanced 11-12) and has no second suit, so he bids his longer minor, 2♣, with only three. Responder prefers the known five-card suit with two: 2♠.')}
 {lab('② 1NT first, then the long suit')}
 {box('note','Responder ♠7 ♥Q4 ♦KJ9853 ♣Q962 (8). Opener ♠KQ1063 ♥AJ5 ♦7 ♣AK84 (17).')}
 {auction([['1♠','1NT'],['2♣','2♦'],['Pass','']], 'With 8 HCP responder can’t bid 2♦ at once: that would force to game. 1NT first, then 2♦ shows six diamonds and a weak hand, to play.')}
@@ -93,11 +93,11 @@ body{{width:1190.55pt;height:841.89pt;position:relative;font-family:"DejaVu Sans
 .foot{{position:absolute;right:16pt;bottom:8pt;font-size:7.5pt;color:#444}}
 </style></head><body>
 <div class="top"><h1>2/1 GAME FORCING · AN OPTION ON THE 5-CARD MAJOR, STRONG NT SYSTEM</h1>
-<p>Over 1♥/1♠: 1NT is forcing (6-12) and a new suit at the 2-level forces to game (13+). Over 1♦, 2♣ is game forcing too. Everything not shown here is as on the strong NT chart. Points are HCP.</p><span class="ver">Option · {sys.argv[2] if len(sys.argv) > 2 else ''}</span></div>
+<p>Over 1♥/1♠: 1NT is semi-forcing (6-12; opener passes a poor balanced 11-12) and a new suit at the 2-level forces to game (13+). Over 1♦, 2♣ is game forcing too. Everything not shown here is as on the strong NT chart. Points are HCP.</p><span class="ver">Option · {sys.argv[2] if len(sys.argv) > 2 else ''}</span></div>
 {panel(16,62,390,324,'pA','1','WHAT 2/1 CHANGES',A)}
 {panel(16,330,390,598,'pB','2','RESPONDING TO 1♥/1♠',B)}
 {panel(16,604,390,800,'pE','5','OVER 1♦: 2♣ IS GAME FORCING',E)}
-{panel(398,62,782,474,'pC','3','1M – 1NT FORCING',C)}
+{panel(398,62,782,474,'pC','3','1M – 1NT SEMI-FORCING',C)}
 {panel(398,480,782,800,'pD','4','AFTER A 2-OVER-1 (GAME FORCING)',D)}
 {panel(790,62,1175,800,'pF','6','EXAMPLES',F)}
 <div class="legend">{''.join(f'<span class="lg"><i class="sw {c}"></i>{t}</span>' for c, t in [('obk','Auction so far'),('rsp','Responder'),('reb','Opener'),('cnv','Convention'),('note','Note')])}</div>

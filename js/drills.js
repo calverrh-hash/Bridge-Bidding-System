@@ -212,14 +212,15 @@ const SETS = [
   },
   {
     id: '21', name: '2/1 game forcing', refs: 'B · 2/1', twoOne: true,
-    blurb: 'Playing 2/1: over 1♥/1♠, 1NT is forcing (6-12) and a new suit at the 2-level forces to game (13+). Respond, rebid after 1NT forcing, and bid on to game.',
+    blurb: 'Playing 2/1: over 1♥/1♠, 1NT is semi-forcing (6-12: opener passes only with a poor balanced 11-12) and a new suit at the 2-level forces to game (13+). Respond, rebid after 1NT, and bid on to game.',
     recipes: (() => {
       const PM = (t, lo, hi) => PO({ setup: r => { const M = anyMajor(r); return { south: { lens: rl(r, sp({ [M]: t }, [0, 6])), hcp: [lo, hi] }, north: { lens: sp({ [M]: [5, 6] }, [0, 5]), hcp: [11, 18], opens: B(1, M) }, note: `Partner opened 1${SY[M]}.` }; } });
       const SM = (t, lo, hi) => SO({ south: { lens: r => { const M = anyMajor(r); return rl(r, sp({ [M]: [5, 6] }, [0, 5])); }, hcp: [11, 18], ok: opensAs(/^1[HS]$/) }, north: { lens: (r, h) => { const M = ST.indexOf(openingBid(h).bid[1]); return sp({ [M]: t }, [0, 6]); }, hcp: [lo, hi] } });
       return [
         PM([0, 2], 6, 12), PM([0, 2], 6, 12), PM([0, 2], 9, 12),   // 1NT forcing, then your next call
         PM([0, 2], 13, 17), PM([0, 2], 13, 17),                     // 2-over-1, game forcing
-        SM([0, 2], 6, 12), SM([0, 2], 6, 12),                       // you opened: rebid after 1NT forcing
+        SM([0, 2], 6, 12), SM([0, 2], 6, 12),                       // you opened: rebid after 1NT semi-forcing
+        want(SO({ south: { lens: r => { const M = anyMajor(r); return rl(r, sp({ [M]: [5, 5] }, [2, 3])); }, hcp: [11, 12], ok: opensAs(/^1[HS]$/) }, north: { lens: (r, h) => { const M = ST.indexOf(openingBid(h).bid[1]); return sp({ [M]: [0, 2] }, [0, 6]); }, hcp: [6, 12] } }), 'B.21-1nt-pass', 60),   // a poor balanced 11-12: pass 1NT
         SM([0, 2], 13, 17),                                         // you opened: partner's 2-over-1
         want(PO({ setup: r => ({ south: { lens: rl(r, sp({ 3: [0, 1], 2: [6, 6] }, [1, 4])), hcp: [16, 18] }, north: { lens: sp({ 3: [6, 6], 2: [0, 2] }, [1, 4]), hcp: [11, 13], opens: '1S' }, note: 'Partner opened 1♠.' }) }), 'D.21-slow', 60),   // extras: rebid your major slowly
         PO({ setup: r => ({ south: { lens: rl(r, sp({ 0: [5, 6], 2: [0, 3], 3: [0, 3] }, [0, 4])), hcp: [13, 16] }, north: { lens: sp({ 1: [4, 6] }, [0, 4]), hcp: [11, 18], opens: '1D' }, note: 'Partner opened 1♦.' }) }),   // 1♦ – 2♣ game forcing

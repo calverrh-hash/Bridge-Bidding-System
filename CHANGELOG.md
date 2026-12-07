@@ -2,6 +2,7 @@
 
 ## 2026-12-07
 
+- **2/1: 1NT is now semi-forcing.** Opener passes 1M – 1NT with a poor balanced 11-12 and no lower 4-card suit to show (a 5-3-3-2, or 5-4 with spades after 1♥); with 13+ he still bids, a minimum with no second suit bidding his longer minor. New 2/1 drill hand for it; 2/1 chart, guide and home-screen text updated.
 - **Jacoby 2NT: 3NT is now 14-15 flat** (both systems). Opener's flat rebids: 4M = 11-13 (Acol: up to 13), 3NT = 14-15, 3M = 16+; 18+ with 2+ key cards still asks 4NT at once. Responder's next call works from the new ranges. Charts and the Jacoby flowchart updated.
 - Jacoby 2NT flowchart with worked examples: docs/Jacoby_2NT_Flowchart.pdf (when to use it and what not to, opener's answers, responder's next call). The examples are checked against the trainer in the tests.
 - One-page flowcharts for each optional convention: docs/FourWay_Transfers_Flowchart.pdf, Inverted_Minors_Flowchart.pdf, Fourth_Suit_Forcing_Flowchart.pdf, Lebensohl_Flowchart.pdf (built by docs/build_option_flowcharts.py).

@@ -58,7 +58,7 @@ header p { margin: 0; color: var(--muted); max-width: 60ch }
   <section class="key">
     <h3>The two rules to remember</h3>
     <ul>
-      <li>Over 1♥/1♠, <b>1NT is forcing</b> for one round: 6-12 HCP, fewer than three trumps. Opener must bid again.</li>
+      <li>Over 1♥/1♠, <b>1NT is semi-forcing</b>: 6-12 HCP, fewer than three trumps. Opener passes only with a poor balanced 11-12; otherwise he bids again.</li>
       <li>A <b>new suit at the 2-level</b> (1♥–2♣/2♦, 1♠–2♣/2♦/2♥, and 1♦–2♣) shows 13+ and <b>forces to game</b>. Nobody needs to jump after that.</li>
     </ul>
   </section>
@@ -69,8 +69,8 @@ header p { margin: 0; color: var(--muted); max-width: 60ch }
 const N = {
   start: { q: 'Where are you in the auction?', opts: [
     { t: 'Partner opened 1♥ or 1♠', s: 'You are responder', go: 'r1' },
-    { t: 'I opened 1♥/1♠ and partner bid 1NT', s: 'Opener: 1NT is forcing, you must bid', go: 'o1' },
-    { t: 'I bid 1NT forcing and opener rebid', s: 'Responder’s second call', go: 'r2' },
+    { t: 'I opened 1♥/1♠ and partner bid 1NT', s: 'Opener: 1NT is semi-forcing', go: 'o1' },
+    { t: 'I bid 1NT and opener rebid', s: 'Responder’s second call', go: 'r2' },
     { t: 'I opened 1♥/1♠ and partner bid a new suit at the 2-level', s: 'Game forcing', go: 'o2' },
     { t: 'I bid a 2-over-1 and opener rebid', s: 'Placing the game', go: 'r3' },
     { t: 'Partner opened 1♦', s: '2♣ is game forcing too', go: 'd1' },
@@ -92,16 +92,17 @@ const N = {
   r1_pts: { q: 'How many points?', opts: [
     { t: 'Fewer than 6', s: 'Or 4-5 without real shape', go: 'r1_p' }, { t: '6-12', go: 'r1_nt' }, { t: '13 or more', go: 'r1_gf' } ] },
   r1_p: { bid: 'Pass', why: 'Too weak to respond.' },
-  r1_nt: { bid: '1NT', why: '1NT forcing: 6-12 HCP with fewer than three trumps. Opener must bid again. With a long suit of your own, bid 1NT first and show the suit next.', next: '<b>Why not 2 of your suit?</b> In 2/1 a new suit at the 2-level promises 13+ and forces to game.' },
+  r1_nt: { bid: '1NT', why: '1NT semi-forcing: 6-12 HCP with fewer than three trumps. Opener passes only with a poor balanced 11-12, otherwise bids again. With a long suit of your own, bid 1NT first and show the suit next.', next: '<b>Why not 2 of your suit?</b> In 2/1 a new suit at the 2-level promises 13+ and forces to game.' },
   r1_gf: { bid: 'New suit at the 2-level', why: 'A 2-over-1: 13+, game forcing. Bid your longest suit (equal length: the lower). Over 1♠ that can be 2♥ with five or more hearts.', next: 'Neither of you may now stop below game. Bid naturally and slowly.' },
 
-  // ---- Opener after 1M – 1NT forcing ----
+  // ---- Opener after 1M – 1NT semi-forcing ----
   o1: { q: 'Which describes your hand best?', opts: [
     { t: 'Six or more cards in my major', go: 'o1_6' },
     { t: 'A second suit of 4+ cards, ranking below my major', s: 'Clubs, diamonds, or hearts after 1♠', go: 'o1_2' },
     { t: 'Four spades after opening 1♥', go: 'o1_rev' },
     { t: 'Balanced, 18-19', go: 'o1_bal' },
-    { t: 'None of these', s: 'A minimum 5-3-3-2 and similar', go: 'o1_min' } ] },
+    { t: 'Balanced 11-12, no lower 4-card suit', s: 'A poor 5-3-3-2 and similar', go: 'o1_pass' },
+    { t: 'None of these', s: 'A 13-17 5-3-3-2 and similar', go: 'o1_min' } ] },
   o1_6: { q: 'How many points?', opts: [ { t: '11-15', go: 'o1_6a' }, { t: '16-18', go: 'o1_6b' }, { t: '19 or more', s: 'With a second 4+ suit, jump in that suit instead', go: 'o1_6c' } ] },
   o1_6c: { bid: '4M', why: '19+ with six cards in your major and no second suit: bid game.' },
   o1_6a: { bid: '2M', why: 'Rebid your six-card major: a minimum.' },
@@ -111,8 +112,9 @@ const N = {
   o1_2b: { bid: 'Jump in your second suit', why: 'A jump shift to the 3-level: 19+, game forcing, even with six cards in your major.' },
   o1_rev: { q: 'How many points?', opts: [ { t: '16 or more', go: 'o1_reva' }, { t: 'Fewer than 16', go: 'o1_min' } ] },
   o1_reva: { bid: '2♠', why: 'A reverse: four spades and 16+. Forcing.' },
+  o1_pass: { bid: 'Pass', why: 'A poor balanced 11-12 with no lower suit to show: pass. Partner has at most 12, so game is out, and 1NT is usually as good as 2 of a three-card minor.' },
   o1_bal: { bid: '2NT', why: 'Balanced 18-19. With 20+ balanced, bid 3NT.' },
-  o1_min: { bid: '2 of your longer minor', why: 'You can’t pass 1NT, and you have nothing else to show. Bid your longer minor, even with only three cards. With 3-3 in the minors, bid 2♣.', next: 'Partner knows this may be only three cards, so with two of your major he usually goes back to it.' },
+  o1_min: { bid: '2 of your longer minor', why: 'With 13+ don’t pass 1NT (with a poor balanced 11-12, pass), and you have nothing else to show. Bid your longer minor, even with only three cards. With 3-3 in the minors, bid 2♣.', next: 'Partner knows this may be only three cards, so with two of your major he usually goes back to it.' },
 
   // ---- Responder after 1M – 1NT – rebid ----
   r2: { q: 'What did opener rebid?', opts: [

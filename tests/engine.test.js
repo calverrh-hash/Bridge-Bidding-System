@@ -944,3 +944,14 @@ test('minor fits are not skipped for 3NT: raise slowly in 2/1, then slam with th
     same(callFor('1S 1N 3D', '-.5.J98432.AK9765'), '6D', 'jump shift opposite a big diamond fit');
   } finally { Object.assign(SYS, was); }
 });
+
+test('2/1: 1NT is semi-forcing: opener passes a poor balanced 11-12', () => {
+  const was = { ...SYS };
+  try {
+    SYS.acol = false; SYS.twoOne = true;
+    same(callFor('1S 1N', 'KJ984.Q62.K4.Q73'), 'P', 'balanced 11, no lower suit: pass');
+    same(callFor('1S 1N', 'KJ984.Q62.K43.Q7'), 'P', 'balanced 12: pass');
+    same(callFor('1S 1N', 'KJ984.Q62.K432.7'), '2D', 'unbalanced: show the diamonds');
+    same(callFor('1S 1N', 'AQJ84.A62.K4.J73'), '2C', '14 balanced: longer minor, even with three');
+  } finally { Object.assign(SYS, was); }
+});

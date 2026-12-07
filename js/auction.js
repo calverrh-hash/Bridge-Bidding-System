@@ -361,6 +361,7 @@ function after1Major(seq, h) {
     }
     return rebid(h, M, ST.indexOf(r[1]), +r[0]);
   }
+  if (n === 3 && r === '1N' && SYS.twoOne && seq[2] === 'P') return AP('Opener passed 1NT.');
   if (n === 3 && r === '1N') return SYS.twoOne ? respAfter1NTF(h, M, seq[2]) : respOver1NTRebid(h, M, seq[2]);
   if (n === 4 && r === '1N' && SYS.twoOne) return opener1NTF(h, M, seq[2], seq[3]);
   if (n === 4 && r === '1N') {
@@ -408,12 +409,15 @@ function after1Major(seq, h) {
 }
 
 // 1♥/1♠ – 1NT (6-10, fewer than three trumps): opener's rebid.
-// ---------- 2/1 game forcing (option): 1M – 1NT forcing ----------
-// Opener never passes 1NT: balanced minimum bids his longer minor, even with three.
+// ---------- 2/1 game forcing (option): 1M – 1NT semi-forcing ----------
+// Opener passes 1NT with a poor balanced 11-12 and no lower 4-card suit to show;
+// otherwise a balanced minimum bids his longer minor, even with three.
 function rebid1NTF(h, M) {
   const p = hcp(h), l = L(h);
-  const why = t => `Partner's 1NT is forcing (6-12, fewer than three ${SN[M]}). ${t}`;
+  const why = t => `Partner's 1NT is semi-forcing (6-12, fewer than three ${SN[M]}). ${t}`;
   const second = [0, 1, 2, 3].filter(s => s !== M && l[s] >= 4).sort((a, b) => l[b] - l[a] || a - b)[0];
+  if (isBal(h) && p <= 12 && !(second !== undefined && second < M))
+    return R('P', why(`Balanced with a poor ${p} and no second suit to show: pass. Partner has at most 12, so there's no game (at most ${p + 12} between you), and 1NT is as good a spot as any.`), 'B.21-1nt-pass');
   if (isBal(h)) {
     if (p >= 20) return R('3N', why(`Balanced ${p}: 3NT.`), 'B.21-1nt-rebid');
     if (p >= 18) return R('2N', why(`Balanced ${p} (18-19): 2NT.`), 'B.21-1nt-rebid');
@@ -423,7 +427,7 @@ function rebid1NTF(h, M) {
   if (l[M] >= 6) return p >= 16 ? R(B(3, M), why(`${p} (16-18) with ${NUM[l[M]]} ${SN[M]}: jump to 3${SY[M]}.`), 'B.21-1nt-rebid') : R(B(2, M), why(`${p} with ${NUM[l[M]]} ${SN[M]}: rebid 2${SY[M]}.`), 'B.21-1nt-rebid');
   if (second !== undefined && (second < M || p >= 16)) return R(B(2, second), why(`Show your second suit: 2${SY[second]}${second > M ? ' (a reverse, 16+)' : ''}.`), 'B.21-1nt-rebid');
   const m = l[1] > l[0] ? 1 : 0;
-  return R(B(2, m), why(`You can't pass, and you have no second suit to show: bid your longer minor, 2${SY[m]}${l[m] === 3 ? ', even with only three' : ''}.`), 'B.21-1nt-rebid');
+  return R(B(2, m), why(`With ${p} (13+, or unbalanced) you don't pass, and you have no second suit to show: bid your longer minor, 2${SY[m]}${l[m] === 3 ? ', even with only three' : ''}.`), 'B.21-1nt-rebid');
 }
 function respAfter1NTF(h, M, x) {
   const p = hcp(h), l = L(h), xs = /^\d[CDHS]$/.test(x) ? ST.indexOf(x[1]) : -1;

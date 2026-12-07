@@ -177,7 +177,7 @@ function home() {
   const jacBox = !ac ? '' : `<div class="sys"><div><span class="eyebrow">2NT over 1♥/1♠</span><p>${jc ? 'Jacoby: 4+ trumps, 13+ (or 10+ with 6 losers or fewer), game forcing. Opener shows a short suit, else 4M (up to 13), 3NT (14-15) or 3M (16+). Balanced 10-12 bids a new suit, then 2NT.' : 'Natural (the old Acol chart): 10-12 balanced. Game raises: 4M with 13-15, a new suit then support with 16+.'}</p></div>
     ${seg('m-2nt-nat', 'Natural', 'm-jacoby', 'Jacoby', jc, '2NT response to a major')}</div>`;
   const t21 = DB.opts.twoOne === true;
-  const twoOneBox = ac ? '' : `<div class="sys"><div><span class="eyebrow">Responses to 1♥/1♠</span><p>${t21 ? '2/1 game forcing: 1NT is forcing (6-12; opener must bid, a minimum with no second suit bids his longer minor). A new suit at the 2-level, and 1♦ – 2♣, forces to game (13+). See the 2/1 chart.' : 'Chart: 1NT 6-10, not forcing. A new suit at the 2-level shows 9+, forcing for one round.'}</p></div>
+  const twoOneBox = ac ? '' : `<div class="sys"><div><span class="eyebrow">Responses to 1♥/1♠</span><p>${t21 ? '2/1 game forcing: 1NT is semi-forcing (6-12; opener passes with a poor balanced 11-12, else bids, and a minimum with no second suit bids his longer minor). A new suit at the 2-level, and 1♦ – 2♣, forces to game (13+). See the 2/1 chart.' : 'Chart: 1NT 6-10, not forcing. A new suit at the 2-level shows 9+, forcing for one round.'}</p></div>
     ${seg('m-std', 'Chart', 'm-21', '2/1 GF', t21, 'Responses to 1♥/1♠')}</div>`;
   const OPT_TEXT = {
     fsf: 'After three suits, the fourth suit (at the 2-level or higher) is artificial and game forcing: opener shows a stopper, three-card support or more length.',
