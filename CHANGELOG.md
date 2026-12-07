@@ -2,6 +2,7 @@
 
 ## 2026-12-07
 
+- One-page flowcharts for each optional convention: docs/FourWay_Transfers_Flowchart.pdf, Inverted_Minors_Flowchart.pdf, Fourth_Suit_Forcing_Flowchart.pdf, Lebensohl_Flowchart.pdf (built by docs/build_option_flowcharts.py).
 - **Optional conventions (5CM / strong NT, and 2/1), each a switch on the home screen, off by default:** fourth suit forcing, four-way transfers, inverted minors and Lebensohl. Switching one on adds its own drill, puts it into Mixed, and changes the answers in the other drills (e.g. Responding to 1NT with four-way transfers on). Progress is kept separately for each combination. A one-page Options sheet (docs/Options_Conventions_A4.pdf) sets out what each convention does in the trainer.
 - Home screen: "our 1NT doubled" text now includes the natural 2♣ escape.
 
