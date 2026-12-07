@@ -88,20 +88,25 @@ table { width: 100%; border-collapse: collapse; text-align: left; } td { padding
 footer { margin-top: 10px; color: #3d4a43; font-size: 9pt; border-top: 1px solid #d8ded9; padding-top: 6px; }
 '''
 
-for name, (title, ctx, top, cols, foot) in CHARTS.items():
-    colhtml = ''
-    for col in cols:
-        parts = []
-        for i, (k, t) in enumerate(col):
-            if i:
-                parts.append('<div class="arrow">▼</div>')
-            parts.append(f'<div class="box {k}">{S(t)}</div>')
-        colhtml += f'<div class="col">{"".join(parts)}</div>'
-    widths = ' '.join('2.6fr' if any('<table>' in t for _, t in c) else '1fr' for c in cols)
-    html = f'''<!DOCTYPE html><html><head><meta charset="utf-8"><title>{title}</title><style>{CSS}
-.cols {{ grid-template-columns: {widths}; }}</style></head><body>
-<header><h1>{S(title)}</h1><span class="ctx">{S(ctx)}</span><span class="date">Optional convention · 5CM / strong NT · {date}</span></header>
-<div class="top">{S(top)}</div><div class="bar"></div><div class="cols">{colhtml}</div>
-<footer>{S(foot)}</footer></body></html>'''
-    open(f'{name}.html', 'w').write(html)
-    print(name)
+def build_all():
+  for name, (title, ctx, top, cols, foot) in CHARTS.items():
+      colhtml = ''
+      for col in cols:
+          parts = []
+          for i, (k, t) in enumerate(col):
+              if i:
+                  parts.append('<div class="arrow">▼</div>')
+              parts.append(f'<div class="box {k}">{S(t)}</div>')
+          colhtml += f'<div class="col">{"".join(parts)}</div>'
+      widths = ' '.join('2.6fr' if any('<table>' in t for _, t in c) else '1fr' for c in cols)
+      html = f'''<!DOCTYPE html><html><head><meta charset="utf-8"><title>{title}</title><style>{CSS}
+  .cols {{ grid-template-columns: {widths}; }}</style></head><body>
+  <header><h1>{S(title)}</h1><span class="ctx">{S(ctx)}</span><span class="date">Optional convention · 5CM / strong NT · {date}</span></header>
+  <div class="top">{S(top)}</div><div class="bar"></div><div class="cols">{colhtml}</div>
+  <footer>{S(foot)}</footer></body></html>'''
+      open(f'{name}.html', 'w').write(html)
+      print(name)
+
+
+if __name__ == '__main__':
+    build_all()
