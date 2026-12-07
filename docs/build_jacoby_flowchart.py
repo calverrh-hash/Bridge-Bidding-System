@@ -31,9 +31,9 @@ respond = tier('Partner opens 1♥ / 1♠. You have 4+ trumps. How strong?', [
 answer = tier('Opener answers Jacoby 2NT (in this order) — and what you do next', [
     col(('pa', '<b>4 of a new suit</b><br>a good 5-card side suit'), ('next', 'Slam with 31+ between you (or the losers say 12 tricks), else <b>4M</b>')),
     col(('pa', '<b>3 of a new suit</b><br>a singleton or void there'), ('next', 'Slam with 31+ between you (or the losers say 12 tricks), else <b>4M</b>')),
-    col(('pa', '<b>4M</b><br>flat, 11-14'), ('next', 'Pass (slam only with 20+)')),
-    col(('pa', '<b>3NT</b><br>flat, 15-17'), ('next', '13 or less: <b>4M</b><br>more: control bid or RKCB')),
-    col(('pa', '<b>3M</b><br>flat, 18+, 0-1 key cards'), ('next', 'Slam try: control bid or RKCB')),
+    col(('pa', '<b>4M</b><br>flat, 11-13'), ('next', 'Pass (slam only with 18+ and the key cards)')),
+    col(('pa', '<b>3NT</b><br>flat, 14-15'), ('next', '16 or less: <b>4M</b><br>more: control bid or RKCB')),
+    col(('pa', '<b>3M</b><br>flat, 16+ (18+ with 0-1 key cards)'), ('next', 'Slam with 31+ between you: control bid or RKCB, else <b>4M</b>')),
     col(('pa', '<b>4NT</b><br>flat 18+ with 2+ key cards'), ('next', 'Answer RKCB')),
 ])
 
@@ -48,12 +48,13 @@ EX = [
     ('1♠ – ?', '♠KJ7 ♥A62 ♦KQ54 ♣Q84', '3NT', 'Not Jacoby: only three trumps. Balanced 13-15 with three: 3NT, partner chooses.'),
     ('1♠ – 2NT – ?', '♠AQ853 ♥KJ74 ♦5 ♣AQ3', '3♦', 'Opener: singleton diamond, shown at the 3-level.'),
     ('1♠ – 2NT – ?', '♠AJ853 ♥7 ♦AKJ74 ♣Q3', '4♦', 'Opener: a good five-card diamond suit comes before the short heart.'),
-    ('1♠ – 2NT – ?', '♠KQ853 ♥K74 ♦Q53 ♣A3', '4♠', 'Opener: flat minimum (14).'),
-    ('1♠ – 2NT – ?', '♠AQ853 ♥K74 ♦K53 ♣A3', '3NT', 'Opener: flat 15-17 (16).'),
+    ('1♠ – 2NT – ?', '♠KQ853 ♥Q74 ♦Q53 ♣A3', '4♠', 'Opener: flat minimum (13).'),
+    ('1♠ – 2NT – ?', '♠KQ853 ♥K74 ♦K53 ♣A3', '3NT', 'Opener: flat 14-15 (15).'),
+    ('1♠ – 2NT – ?', '♠AQ853 ♥K74 ♦K53 ♣A3', '3♠', 'Opener: flat 16+ (16), slam interest.'),
     ('1♠ – 2NT – ?', '♠KQJ53 ♥KQ4 ♦KQ3 ♣K3', '3♠', 'Opener: flat 18+ (19) with one key card (♠K): 3♠, slam interest.'),
     ('1♠ – 2NT – ?', '♠AKJ53 ♥KQ4 ♦K53 ♣A3', '4NT', 'Opener: 20 with two aces and the ♠K: ask for key cards straight away.'),
-    ('1♠ – 2NT – 4♠ – ?', '♠KJ74 ♥A62 ♦KQ5 ♣Q84', 'Pass', 'Responder: opener is flat 11-14; 15 + 14 is under 31.'),
-    ('1♠ – 2NT – 3NT – ?', '♠KJ74 ♥A62 ♦KQ5 ♣Q84', '4♥', 'Responder: 15 + 15-17 = 30+, slam possible, but no club control: control bid 4♥ (the ♥A).'),
+    ('1♠ – 2NT – 4♠ – ?', '♠KJ74 ♥A62 ♦KQ5 ♣Q84', 'Pass', 'Responder: opener is flat 11-13; 15 + 13 is under 31.'),
+    ('1♠ – 2NT – 3NT – ?', '♠KJ74 ♥A62 ♦KQ5 ♣Q84', '4♥', 'Responder: 15 + 14-15 = 29+, slam possible, but no club control: control bid 4♥ (the ♥A).'),
 ]
 rows = ''.join(f'<tr><td>{S(a)}</td><td class="h">{S(h)}</td><td class="c">{S(c)}</td><td>{S(w)}</td></tr>' for a, h, c, w in EX)
 EXCSS = '''

@@ -304,31 +304,28 @@ function jac(h, M) {
     if (M === 2 && s === 3) return gap('The chart has no way to show a good spade suit over 1♥ – 2NT.');
     return R(B(4, s), `Good 5-card ${SN[s]} suit: 4${SY[s]}.${short.length ? ' A good side suit comes before showing your short suit.' : ''}`, 'B.jacoby-side-suit');
   }
-  if (p <= 14) return R(B(4, M), `Flat minimum (${p}): 4${SY[M]} shows 11-14 with no shortness.`, 'B.jacoby-flat');
-  if (p <= 17) return R('3N', `Flat ${p}: 3NT shows 15-17 with no shortness.`, 'B.jacoby-flat');
-  return R(B(3, M), `Flat ${p}: 3${SY[M]} shows 18+ with no shortness.`, 'B.jacoby-flat');
+  if (p <= 13) return R(B(4, M), `Flat minimum (${p}): 4${SY[M]} shows 11-13 with no shortness.`, 'B.jacoby-flat');
+  if (p <= 15) return R('3N', `Flat ${p}: 3NT shows 14-15 with no shortness.`, 'B.jacoby-flat');
+  return R(B(3, M), `Flat ${p}: 3${SY[M]} shows 16+ with no shortness (with 18+ and two key cards you'd ask at once).`, 'B.jacoby-flat');
 }
 // Jacoby responder after opener's flat answer x: settle or ask for key cards.
 function jacCont(h, M, x) {
   const p = hcp(h);
-  const [cm, cl] = x === B(4, M) ? [11, 7] : x === '3N' ? [15, 6] : x === B(3, M) ? [18, 5] : [11, 6];
+  const [cm, cl] = x === B(4, M) ? [11, 7] : x === '3N' ? [14, 6] : x === B(3, M) ? [16, 5] : [11, 6];
   const cue = cueStart(h, M, x, cm, cl, `Opener's ${plain(x)}`);
   if (cue) return cue;
   if (x === B(4, M)) {
-    if (p <= 16) return R('P', `Opener's 4${SY[M]} shows a flat 11-14. With ${p} you have at most ${p + 14} combined: pass.`, 'B.jacoby-signoff');
-    if (p >= 20) {
-      const s = slamTry(h, M, 11, `Opener's 4${SY[M]} (flat 11-14)`);
-      return s.bid === '4N' ? s : R('P', s.why.replace(/bid game, .*$/, 'stay in game: pass.'), 'G.slam-game');
-    }
-    return gap('With 17-19 opposite a minimum, the chart gives neither a pass nor RKCB.');
+    if (p <= 17) return R('P', `Opener's 4${SY[M]} shows a flat 11-13. With ${p} you have at most ${p + 13} combined: pass.`, 'B.jacoby-signoff');
+    const s = slamTry(h, M, 11, `Opener's 4${SY[M]} (flat 11-13)`);
+    if (!s) return R('P', `Opener's 4${SY[M]} shows a flat 11-13. With ${p} you have at most ${p + 13} combined, under 31: pass.`, 'B.jacoby-signoff');
+    return s.bid === '4N' ? s : R('P', s.why.replace(/bid game, .*$/, 'stay in game: pass.'), 'G.slam-game');
   }
   if (x === '3N') {
-    if (p <= 13) return R(B(4, M), `Opener's 3NT shows a flat 15-17. With ${p}, settle for 4${SY[M]}.`, 'B.jacoby-signoff');
-    if (p >= 16) return slamTry(h, M, 15, "Opener's 3NT (flat 15-17)");
-    return gap('With 14-15 opposite 15-17, the chart gives neither game nor RKCB.');
+    if (p <= 16) return R(B(4, M), `Opener's 3NT shows a flat 14-15. With ${p} (at most ${p + 15} between you), settle for 4${SY[M]}.`, 'B.jacoby-signoff');
+    return slamTry(h, M, 14, "Opener's 3NT (flat 14-15)") || R(B(4, M), `Opener's 3NT shows a flat 14-15: no slam, 4${SY[M]}.`, 'B.jacoby-signoff');
   }
-  // Opener with 18+ and 2+ key cards bids 4NT at once, so 3M is 18+ with 0-1 key cards.
-  if (x === B(3, M)) return slamTry(h, M, 18, `Opener's 3${SY[M]} (flat 18+)`);
+  // 3M = flat 16+ (with 18+ and 2+ key cards opener bids 4NT at once).
+  if (x === B(3, M)) return slamTry(h, M, 16, `Opener's 3${SY[M]} (flat 16+)`) || R(B(4, M), `Opener's 3${SY[M]} shows a flat 16+. With ${p}, under 31 between you: 4${SY[M]}.`, 'B.jacoby-signoff');
   // Opener showed shortness or a good side suit (11+): slam with 31+ (chart G), else sign off.
   const what = /^4/.test(x) ? 'a good side suit' : 'a short suit';
   return slamTry(h, M, 11, `Opener's ${plain(x)} (${what}, 11+)`) || R(B(4, M), `Opener's ${plain(x)} shows ${what}. With ${p} there's no slam (under 31 between you): sign off in 4${SY[M]}.`, 'B.jacoby-signoff');

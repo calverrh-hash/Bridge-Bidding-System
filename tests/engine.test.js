@@ -878,7 +878,7 @@ test('Jacoby flowchart examples (docs/build_jacoby_flowchart.py) are what the tr
     SYS.acol = false; SYS.twoOne = false;
     const ex = [['1S', 'KJ74.A62.KQ5.Q84', '2N'], ['1S', 'KQ74.A962.Q53.84', '2N'], ['1H', 'A2.KJ74.K853.Q84', '2N'], ['1S', 'KJ74.AQ62.4.KJ83', '4D'],
       ['1S', 'KJ74.4.AKJ85.Q42', '2D'], ['1S', 'KJ74.Q62.K53.J84', '3C'], ['1S', 'KJ7.A62.KQ54.Q84', '3N'], ['1S 2N', 'AQ853.KJ74.5.AQ3', '3D'],
-      ['1S 2N', 'AJ853.7.AKJ74.Q3', '4D'], ['1S 2N', 'KQ853.K74.Q53.A3', '4S'], ['1S 2N', 'AQ853.K74.K53.A3', '3N'], ['1S 2N', 'KQJ53.KQ4.KQ3.K3', '3S'],
+      ['1S 2N', 'AJ853.7.AKJ74.Q3', '4D'], ['1S 2N', 'KQ853.Q74.Q53.A3', '4S'], ['1S 2N', 'KQ853.K74.K53.A3', '3N'], ['1S 2N', 'AQ853.K74.K53.A3', '3S'], ['1S 2N', 'KQJ53.KQ4.KQ3.K3', '3S'],
       ['1S 2N', 'AKJ53.KQ4.K53.A3', '4N'], ['1S 2N 4S', 'KJ74.A62.KQ5.Q84', 'P'], ['1S 2N 3N', 'KJ74.A62.KQ5.Q84', '4H']];
     for (const [seq, hand, bid] of ex) same(callFor(seq, hand), bid, `${seq} with ${hand}`);
   } finally { Object.assign(SYS, was); }

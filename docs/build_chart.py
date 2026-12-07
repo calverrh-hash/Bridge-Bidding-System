@@ -32,7 +32,7 @@ fixes = '<br>'.join(H(t) for t in [
  '• NT rebids after 2-level responses: 12-14 / 18-19 (were 12-15 / 16-19).',
  '• Responder no longer capped at 15; 13+ with 3-card support bids a new suit, not 4M.',
  '• 1NT over 1M = 6-10 any shape; 4M = weak raise.',
- '• Jacoby: trump suit never shown as a singleton; 3M = 18+.',
+ '• Jacoby: trump suit never shown as a singleton; 3M = 16+.',
  '• <b>Negative and penalty doubles</b> and redouble added; 1NT overcall unified at 15-18.',
  '• Defence to 1NT (Cappelletti), Michaels / Unusual 2NT and our doubled 1NT overcall are now decided.',
  '• Weak-two ask lowered to 14+. RKCB counts key cards and flags the 5♠ problem. LTC gets an 11 row and a formula.'])
@@ -86,7 +86,7 @@ B = f'''
 {box('rsp','<b>4+ trumps: 3♦ = 7-9</b> · <b>3♣ = 10-12</b> · <b>2NT Jacoby = 13+ or ≤7 losers</b> (GF); good 5+ side suit: bid it first. <b>SPLINTER</b> (GF, ≤15): double jump in a singleton (not A/K) or void: 1♥–3♠/4♣/4♦, 1♠–4♣/4♦/4♥.')}
 <div class="g2">{arrow}{arrow}</div>
 <div class="g2">{box('reb','<b>After 3♦:</b> 11-15 sign off 3M · 16+ 4M.')}{box('reb','<b>After 3♣:</b> 11-13 sign off 3M · 14+ 4M.')}</div>
-{box('cnv','<b>JACOBY 2NT - opener bids:</b> 4 new suit = good 5-card side suit · else 3 of a singleton/void · 3NT 15-17 flat · 4M 11-14 flat · <b>18+ with 2+ key cards: 4NT at once</b> (31+ combined), else 3M 18+ flat.')}
+{box('cnv','<b>JACOBY 2NT - opener bids:</b> 4 new suit = good 5-card side suit · else 3 of a singleton/void · 4M 11-13 flat · 3NT 14-15 flat · 3M 16+ flat · <b>18+ with 2+ key cards: 4NT at once</b> (31+ combined).')}
 {lab('0-2 trumps')}
 {box('rsp','<b>0-2 trumps:</b> over 1♥: 1♠ with 4+♠ (6+, forcing) · <b>1NT 6-10, any shape, not forcing</b> · new suit at 2-level 9+ (forcing). Opener rebids: see D.')}'''
 
@@ -193,7 +193,7 @@ table.lt th{{background:#f3d98b;border:.6pt solid #b08c2f;padding:1pt 6pt}} tabl
 .foot{{position:absolute;right:16pt;top:819pt;font-size:7.4pt;color:#333}}
 </style></head><body>
 <div class="top"><h1>5-CARD MAJORS · STRONG NT  -  CORRECTED BIDDING FLOWCHART</h1>
-<p>Letters A-H link each opening bid to its response flowchart. Points are HCP. Alertable: transfers, Smolen, McKendrick, Jacoby, 3♣/3♦ raises, weak twos, 2♣, negative and support doubles, unassuming cue bid, Helvic.</p><span class="ver">Updated 4 Dec 2026</span></div>
+<p>Letters A-H link each opening bid to its response flowchart. Points are HCP. Alertable: transfers, Smolen, McKendrick, Jacoby, 3♣/3♦ raises, weak twos, 2♣, negative and support doubles, unassuming cue bid, Helvic.</p><span class="ver">Updated 7 Dec 2026</span></div>
 {panel(16,60,204,338,'pO','','OPENING BIDS','<div class="pb" style="gap:5pt;padding:0">'+op+'</div>')}
 {panel(212,60,689,375,'pA','A','RESPONSES TO 1NT (15-17)',A)}
 {panel(697,60,932,375,'pB','B','RESPONSES TO 1♥/♠',B)}

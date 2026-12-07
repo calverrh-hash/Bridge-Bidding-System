@@ -238,9 +238,9 @@ function acolRebid(h, o, r) {
   if (r === '2N' && SYS.jacoby && o >= 2) {
     const sh = [0, 1, 2, 3].find(u => u !== o && l[u] <= 1);
     if (sh !== undefined) return R(B(3, sh), `Partner's Jacoby 2NT: 4+ ${SN[o]}, game forcing. Show your short suit: 3${SY[sh]} (singleton or void).`, 'B.acol-jacoby-answer');
-    if (p >= 18) return R(B(3, o), `Partner's Jacoby 2NT. No short suit, ${p} HCP (18+): 3${SY[o]}, slam interest.`, 'B.acol-jacoby-answer');
-    if (p >= 15) return R('3N', `Partner's Jacoby 2NT. No short suit, ${p} HCP (15-17): 3NT.`, 'B.acol-jacoby-answer');
-    return R(B(4, o), `Partner's Jacoby 2NT. No short suit and a minimum (13-14): 4${SY[o]}.`, 'B.acol-jacoby-answer');
+    if (p >= 16) return R(B(3, o), `Partner's Jacoby 2NT. No short suit, ${p} HCP (16+): 3${SY[o]}, slam interest.`, 'B.acol-jacoby-answer');
+    if (p >= 14) return R('3N', `Partner's Jacoby 2NT. No short suit, ${p} HCP (14-15): 3NT.`, 'B.acol-jacoby-answer');
+    return R(B(4, o), `Partner's Jacoby 2NT. No short suit and a minimum (up to 13): 4${SY[o]}.`, 'B.acol-jacoby-answer');
   }
   if (r === '2N') {
     const two = [0, 1, 2, 3].filter(t => t !== o && l[t] >= 5).sort((a, b) => b - a)[0];
@@ -524,7 +524,7 @@ function acolAfter1Suit(seq, h) {
     // After our Jacoby 2NT: game, or Blackwood when the hands are worth slam.
     if (r === '2N' && SYS.jacoby && o >= 2) {
       const xs = /^\d[CDHS]$/.test(x) ? ST.indexOf(x[1]) : -1;
-      const [mp, pl, what] = x === B(4, o) ? [13, 7, 'a minimum (13-14)'] : x === '3N' ? [15, 6, '15-17'] : x === B(3, o) ? [18, 5, '18+'] : [13, 6, `a short ${SN[xs] ? SN[xs].replace(/s$/, '') : ''} suit`];
+      const [mp, pl, what] = x === B(4, o) ? [12, 7, 'a minimum (up to 13)'] : x === '3N' ? [14, 6, '14-15'] : x === B(3, o) ? [16, 5, '16+'] : [13, 6, `a short ${SN[xs] ? SN[xs].replace(/s$/, '') : ''} suit`];
       const cue = cueStart(h, o, x, mp, pl, `Opener's answer shows ${what}`);
       if (cue) return cue;
       const st = acolSlamTry(h, o, mp, `Opener's answer shows ${what}`, pl);
