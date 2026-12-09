@@ -591,7 +591,10 @@ function lebCall(h, ours, y) {
   const p = hcp(h), l = L(h), n = ours.length, Y = SN[y], held = stop(h, y);
   const r1 = ours[1], o2 = ours[2], r2 = ours[3], cue3 = B(3, y);
   const maj4 = [3, 2].find(M => M !== y && l[M] === 4), five = [3, 2, 1, 0].filter(s => s !== y && l[s] >= 5).sort((a, b) => l[b] - l[a])[0];
+  // Over their 2♦: 2NT then 3♦ is natural and invitational (six+ diamonds, 8-9), not Stayman.
+  const dInv = y === 1 && l[1] >= 6 && p >= 8 && p <= 9;
   if (n === 1) {   // responder's first call
+    if (dInv) return R('2N', `${p} HCP with ${NUM[l[1]]} diamonds over their 2♦: 2NT first (opener bids 3♣), then 3♦. That shows a long diamond suit and invitational values, not Stayman.`, 'F.leb-invite');
     if (p >= 8 && l[y] >= 4 && h[y].filter(c => c >= 10).length >= 2 && !(five >= 2)) return R('X', `They overcalled 2${SY[y]}, and you have ${l[y]} good ${Y} with ${p} HCP: double for penalties.`, 'F.leb-double');
     if (p <= 9) {
       if (five !== undefined && five > y) return R(B(2, five), `Weak (${p}) with ${NUM[l[five]]} ${SN[five]}: bid 2${SY[five]}. A two-level suit is to play.`, 'F.leb-weak');
@@ -599,6 +602,7 @@ function lebCall(h, ours, y) {
       return R('P', `${p} HCP and no long suit to show over their 2${SY[y]}: pass.`, 'F.leb-pass');
     }
     if (five >= 2 && five !== y) return R(B(3, five), `Game values (${p}) and ${NUM[l[five]]} ${SN[five]}: 3${SY[five]}, game forcing. (A two-level bid would be weak.)`, 'F.leb-forcing');
+    if (maj4 !== undefined && held && y === 1) return R('2N', `Game values with four ${SN[maj4]}, and you hold diamonds. Over 2♦ the slow 3♦ is not Stayman (it's a diamond invitation), so go 2NT first, then 3NT: slow shows the stopper.`, 'F.leb-relay');
     if (maj4 !== undefined) return held ? R('2N', `Game values with four ${SN[maj4]}, and you hold ${Y}: 2NT first (opener bids 3♣), then cue-bid 3${SY[y]}. Slow shows a stopper.`, 'F.leb-relay')
       : R(cue3, `Game values with four ${SN[maj4]}, but no ${Y.replace(/s$/, '')} stopper: cue-bid 3${SY[y]} at once (Stayman). Fast denies a stopper.`, 'F.leb-stayman');
     if (five !== undefined && l[five] >= 6) return R(B(3, five), `Game values and six ${SN[five]}: 3${SY[five]}, game forcing.`, 'F.leb-forcing');
@@ -626,8 +630,9 @@ function lebCall(h, ours, y) {
   }
   if (n === 3) {   // responder's second call
     if (r1 === '2N' && o2 === '3C') {
+      if (dInv) return R('3D', `Now 3♦: natural and invitational, ${NUM[l[1]]} diamonds and ${p} HCP. Opener bids 3NT with a maximum, else passes.`, 'F.leb-invite');
       if (p <= 9) return five === 0 ? R('P', `You bid 2NT to sign off in clubs: pass 3♣.`, 'F.leb-after-relay') : R(B(3, five), `You bid 2NT to sign off: now 3${SY[five]}, to play.`, 'F.leb-after-relay');
-      if (maj4 !== undefined) return R(cue3, `Now the cue bid, 3${SY[y]}: Stayman, and the slow route shows a ${Y.replace(/s$/, '')} stopper.`, 'F.leb-after-relay');
+      if (maj4 !== undefined && y !== 1) return R(cue3, `Now the cue bid, 3${SY[y]}: Stayman, and the slow route shows a ${Y.replace(/s$/, '')} stopper.`, 'F.leb-after-relay');
       return R('3N', `Now 3NT: the slow route shows a ${Y.replace(/s$/, '')} stopper.`, 'F.leb-after-relay');
     }
     if (o2 === 'P' || gameBid(o2) || /^[56]/.test(o2)) return AP('Opener chose the contract.');
@@ -636,6 +641,7 @@ function lebCall(h, ours, y) {
     return AP('Opener chose the contract.');
   }
   if (n === 4) {   // opener's third call
+    if (r1 === '2N' && r2 === '3D' && y === 1) return hcp(h) >= 16 ? R('3N', `Partner's slow 3♦ over their 2♦ is natural and invitational: long diamonds, 8-9. With ${hcp(h)} (a maximum), accept: 3NT.`, 'F.leb-invite-answer') : R('P', `Partner's slow 3♦ over their 2♦ is natural and invitational: long diamonds, 8-9. With ${hcp(h)} (a minimum), pass.`, 'F.leb-invite-answer');
     if (r1 === '2N' && r2 === cue3) { const M = [2, 3].find(s => s !== y && l[s] >= 4); return M !== undefined ? R(B(4, M), `Partner's slow cue bid is Stayman with a ${Y.replace(/s$/, '')} stopper. You have four ${SN[M]}: 4${SY[M]}.`, 'F.leb-opener') : R('3N', `Partner's slow cue bid is Stayman with a stopper. No four-card major: 3NT.`, 'F.leb-opener'); }
     return AP('Partner chose the contract.');
   }

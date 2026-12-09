@@ -865,7 +865,12 @@ test('optional conventions: FSF, four-way transfers, inverted minors, Lebensohl'
     same(lebCall(parseHand('KQ6.J98642.84.42'), ['1N'], 1).bid, '2H', 'Lebensohl: weak six hearts over 2♦, to play');
     same(lebCall(parseHand('Q2.1043.AQJ5.K765'), ['1N'], 2).bid, '3N', 'game, no heart stopper: 3NT at once (fast denies)');
     same(lebCall(parseHand('A85.Q84.8642.A94'), ['1N'], 3).bid, '2N', 'game with a spade stopper: 2NT first (slow shows)');
-    same(lebCall(parseHand('T974.A932.KQ.A96'), ['1N'], 1).bid, '2N', 'game, four spades and a diamond stopper: 2NT then cue');
+    same(lebCall(parseHand('T974.A932.KQ.A96'), ['1N'], 1).bid, '2N', 'game, four spades and a diamond stopper: 2NT first');
+    same(lebCall(parseHand('T974.A932.KQ.A96'), ['1N', '2N', '3C'], 1).bid, '3N', 'over 2♦ the slow 3♦ is not Stayman: 2NT then 3NT');
+    same(lebCall(parseHand('K4.73.KJT984.Q52'), ['1N'], 1).bid, '2N', 'over 2♦, 6+ diamonds and 8-9: 2NT first');
+    same(lebCall(parseHand('K4.73.KJT984.Q52'), ['1N', '2N', '3C'], 1).bid, '3D', 'then 3♦: natural invitation');
+    same(lebCall(parseHand('AQ5.KQ84.A2.KJ63'), ['1N', '2N', '3C', '3D'], 1).bid, '3N', 'opener with 17 accepts');
+    same(lebCall(parseHand('AQ5.J984.A2.KJ63'), ['1N', '2N', '3C', '3D'], 1).bid, 'P', 'opener with 15 passes');
     same(lebCall(parseHand('AK2.K765.A97.K83'), ['1N', '2N'], 1).bid, '3C', 'opener must bid 3♣ over 2NT');
     SYS.fsf = SYS.fourWay = SYS.inverted = SYS.leb = false;
     same(callFor('1N', '873.K3.J87532.T8'), '2S', 'option off: the chart\'s 2♠ for a weak minor');

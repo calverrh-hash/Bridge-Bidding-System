@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-09
+
+- **Lebensohl over their 2♦:** 2NT – 3♣ – 3♦ is now natural and invitational (six+ diamonds, 8-9; opener bids 3NT with 16-17, else passes), not Stayman. With game values, a four-card major and a diamond stopper, responder goes 2NT then 3NT. Over 2♥/2♠ nothing changes. New drill hands for it; Lebensohl flowchart and Options sheet updated.
+
 ## 2026-12-07
 
 - **2/1: 1NT is now semi-forcing.** Opener passes 1M – 1NT with a poor balanced 11-12 and no lower 4-card suit to show (a 5-3-3-2, or 5-4 with spades after 1♥); with 13+ he still bids, a minimum with no second suit bidding his longer minor. New 2/1 drill hand for it; 2/1 chart, guide and home-screen text updated.

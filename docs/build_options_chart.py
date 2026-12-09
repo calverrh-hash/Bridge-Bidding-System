@@ -26,7 +26,7 @@ sections = [
  ('Lebensohl', 'They overcall our 1NT at the 2-level (natural)', [
    '<b>X</b> = penalty (four+ good cards in their suit, 8+).',
    '<b>2 of a suit</b> = to play (weak, five+).',
-   '<b>2NT</b> = relay: opener must bid <b>3♣</b>. Then: pass / 3 of a lower suit = to play (weak, six+); the cue bid = Stayman <i>with</i> a stopper; 3NT = game <i>with</i> a stopper (slow shows).',
+   '<b>2NT</b> = relay: opener must bid <b>3♣</b>. Then: pass / 3 of a lower suit = to play (weak, six+); the cue bid = Stayman <i>with</i> a stopper; 3NT = game <i>with</i> a stopper (slow shows). <b>Over their 2♦:</b> 2NT then <b>3♦</b> = natural invite (6+♦, 8-9; opener 3NT with 16-17), not Stayman, so with a 4-card major and a ♦ stopper go 2NT then 3NT.',
    '<b>3 of a suit</b> = game forcing, five+ (opener raises a major with three, else 3NT with their suit held).',
    '<b>Cue bid (3 of their suit)</b> = Stayman <i>without</i> a stopper (fast denies): opener bids a four-card major, 3NT with a stopper, else 4 of his longer minor.',
    '<b>3NT direct</b> = game, no stopper: opener passes with one, else pulls to 4m.']),

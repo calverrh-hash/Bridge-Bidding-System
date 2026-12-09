@@ -331,9 +331,9 @@ SETS.push(
 );
 
 // ---------- Lebensohl (option): one of us opens 1NT, they overcall at the 2-level ----------
-const lebDeal = (role, sSpec, lo, hi) => rng => {
-  const y = ri(rng, 1, 3);
-  const opener = deal(rng, balL(rng), 15, 17);
+const lebDeal = (role, sSpec, lo, hi, yFix) => rng => {
+  const y = yFix || ri(rng, 1, 3);
+  const opener = deal(rng, yFix ? pick(rng, [[4, 2, 4, 3], [4, 2, 3, 4], [5, 2, 3, 3], [3, 2, 4, 4]]) : balL(rng), 15, 17);
   if (!opener || !opens1NT(opener) || stop(opener, y) && rng() < .3) return null;
   const resp = dealOther(rng, opener, sSpec(rng, y), lo, hi);
   if (!resp) return null;
@@ -354,7 +354,7 @@ const lebDeal = (role, sSpec, lo, hi) => rng => {
 
 SETS.push({
   id: 'opt-leb', name: 'Lebensohl', refs: 'Options', opt: 'leb',
-  blurb: 'They overcall our 1NT at the 2-level: 2-level suits to play, 2NT relay to 3♣, 3-level suits forcing, cue bid = Stayman, fast denies a stopper.',
+  blurb: 'They overcall our 1NT at the 2-level: 2-level suits to play, 2NT relay to 3♣, 3-level suits forcing, cue bid = Stayman, fast denies a stopper. Over their 2♦, 2NT then 3♦ is a natural invitation.',
   recipes: (() => {
     const other = (r, y) => pick(r, [0, 1, 2, 3].filter(s => s !== y));
     const oMaj = (r, y) => y === 3 ? 2 : y === 2 ? 3 : ri(r, 2, 3);
@@ -363,10 +363,12 @@ SETS.push({
     const major4 = (r, y) => sp({ [oMaj(r, y)]: [4, 4], [y]: [1, 4] }, [2, 4]);
     const major5 = (r, y) => sp({ [oMaj(r, y)]: [5, 5], [y]: [0, 3] }, [1, 4]);
     const pen = (r, y) => sp({ [y]: [4, 5] }, [1, 4]);
+    const dLong = () => sp({ 1: [6, 6], 2: [0, 3], 3: [0, 3] }, [0, 4]);
     return [
       lebDeal('resp', weak, 0, 7), lebDeal('resp', weak, 0, 7), lebDeal('resp', bal, 10, 15), lebDeal('resp', bal, 10, 15),
       lebDeal('resp', major4, 10, 15), lebDeal('resp', major4, 10, 15), lebDeal('resp', major5, 10, 15), lebDeal('resp', pen, 8, 13),
       lebDeal('open', bal, 10, 15), lebDeal('open', major4, 10, 15), lebDeal('open', weak, 0, 7),
+      lebDeal('resp', dLong, 8, 9, 1), lebDeal('open', dLong, 8, 9, 1),   // over their 2♦: 2NT then 3♦ invites
     ];
   })(),
 });

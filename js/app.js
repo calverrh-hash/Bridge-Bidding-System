@@ -183,7 +183,7 @@ function home() {
     fsf: 'After three suits, the fourth suit (at the 2-level or higher) is artificial and game forcing: opener shows a stopper, three-card support or more length.',
     fourWay: 'Over 1NT: 2♠ = clubs, 2NT = diamonds (weak, to play). Opener completes, or bids the step in between with a good fit. Invitations go through 2♣.',
     inverted: 'Over 1♣/1♦ with support and no major: 2m = 10+ forcing; 3m = weak. Opener: 2NT balanced 12-14, 3m minimum, a new suit with extras.',
-    leb: 'They overcall our 1NT at the 2-level: 2-level suit to play · 2NT relay to 3♣ · 3-level suit forcing · cue bid = Stayman · fast denies a stopper, slow shows one · X = penalty.',
+    leb: 'They overcall our 1NT at the 2-level: 2-level suit to play · 2NT relay to 3♣ · 3-level suit forcing · cue bid = Stayman · fast denies a stopper, slow shows one · over their 2♦, 2NT then 3♦ = natural invite (6+♦, 8-9) · X = penalty.',
   };
   const optBox = ac ? '' : `<div class="sys"><div><span class="eyebrow">Optional conventions</span><p>Switch on any you want to practise. Each adds its own drill, joins Mixed, and changes the answers in the other drills. The chart is unchanged; see the Options sheet.</p>
     ${Object.keys(OPTIONS).map(k => `<p><b>${OPTIONS[k].name}.</b> ${OPT_TEXT[k]}</p>${seg('o-' + k + '-off', 'Off', 'o-' + k + '-on', 'On', DB.opts[k] === true, OPTIONS[k].name)}`).join('')}</div></div>`;
