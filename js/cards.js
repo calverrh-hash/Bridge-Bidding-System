@@ -49,13 +49,14 @@ const bv = b => (+b[0] - 1) * 5 + ST.indexOf(b[1]);    // bid rank: 1C = 0 ... 7
 // buildSet sets these for the set it deals and puts them back afterwards.
 const SYS = { acol: false, ogust: false, helvic: false, transfers: false, jacoby: false, twoOne: false,
   // Optional conventions for the 5CM / strong NT system (each a switch in the app):
-  fsf: false, fourWay: false, inverted: false, leb: false };
+  fsf: false, fourWay: false, inverted: false, leb: false, landy: false };
 // The optional conventions, by SYS key: name and a one-line summary (shown in the app).
 const OPTIONS = {
   fsf: { name: 'Fourth suit forcing', short: 'FSF' },
   fourWay: { name: 'Four-way transfers', short: '4-way' },
   inverted: { name: 'Inverted minors', short: 'Inverted' },
   leb: { name: 'Lebensohl', short: 'Lebensohl' },
+  landy: { name: 'Landy', short: 'Landy' },
 };
 const R = (bid, why, id) => ({ bid, why, id, ref: id.split('.')[0] });
 // A chart answer that also accepts other calls as right (shown as "right too").

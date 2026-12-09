@@ -26,17 +26,23 @@ sections = [
  ('Lebensohl', 'They overcall our 1NT at the 2-level (natural)', [
    '<b>X</b> = penalty (four+ good cards in their suit, 8+).',
    '<b>2 of a suit</b> = to play (weak, five+).',
-   '<b>2NT</b> = relay: opener must bid <b>3♣</b>. Then: pass / 3 of a lower suit = to play (weak, six+); the cue bid = Stayman <i>with</i> a stopper; 3NT = game <i>with</i> a stopper (slow shows). <b>Over their 2♦:</b> 2NT then <b>3♦</b> = natural invite (6+♦, 8-9; opener 3NT with 16-17), not Stayman, so with a 4-card major and a ♦ stopper go 2NT then 3NT.',
+   '<b>2NT</b> = relay: opener must bid <b>3♣</b>. Then: pass / 3 of a lower suit = to play (weak, six+); the cue bid = Stayman <i>with</i> a stopper; 3NT = game <i>with</i> a stopper (slow shows).',
    '<b>3 of a suit</b> = game forcing, five+ (opener raises a major with three, else 3NT with their suit held).',
    '<b>Cue bid (3 of their suit)</b> = Stayman <i>without</i> a stopper (fast denies): opener bids a four-card major, 3NT with a stopper, else 4 of his longer minor.',
    '<b>3NT direct</b> = game, no stopper: opener passes with one, else pulls to 4m.']),
+ ('Landy', 'Their 1NT, we act directly over it (replaces Cappelletti)', [
+   '<b>X</b> = penalty (16+). Partner leaves it in.',
+   '<b>2♣</b> = both majors, 5-4 or better, 8+.',
+   '<b>2♦ / 2♥ / 2♠</b> natural (six+, or a good five-card major) · <b>3♣</b> natural (six+ clubs) · <b>2NT</b> = both minors, 5-5.',
+   'Over 2♣, partner bids his longer major (to play) · equal length: <b>2♦</b> asks for your longer major · 3♥/3♠ = invite (11-12, three+) · 4♥/4♠ = game (13+) · pass with long clubs and no major fit · 3NT with 13+ and no fit.',
+   'Overcaller: accept an invitation with 11+ or six losers or fewer.']),
 ]
 cards = ''.join(f'<section><h2>{S(t)}</h2><p class="when">{S(w)}</p><ul>' + ''.join(f'<li>{S(x)}</li>' for x in items) + '</ul></section>' for t, w, items in sections)
 html = f'''<!DOCTYPE html><html><head><meta charset="utf-8"><title>Optional conventions</title><style>
 @page {{ size: A4; margin: 12mm; }}
-body {{ font: 9.6pt/1.38 "Helvetica Neue", Arial, sans-serif; color: #1b2420; margin: 0; }}
+body {{ font: 8.9pt/1.32 "Helvetica Neue", Arial, sans-serif; color: #1b2420; margin: 0; }}
 h1 {{ font-size: 16pt; margin: 0 0 2px; }} .sub {{ color: #5a6a62; margin: 0 0 10px; font-size: 9pt; }}
-.grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }}
+.grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }}
 section {{ border: 1px solid #c9d3cd; border-radius: 8px; padding: 8px 10px; break-inside: avoid; }}
 h2 {{ font-size: 11.5pt; margin: 0; color: #1f6a48; }} .when {{ margin: 0 0 4px; color: #5a6a62; font-style: italic; }}
 ul {{ margin: 0; padding-left: 14px; }} li {{ margin: 2px 0; }} .r {{ color: #c0263b; }}

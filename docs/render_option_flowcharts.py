@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 here = os.path.dirname(os.path.abspath(__file__))
 import sys
-NAMES = sys.argv[1:] or ['FourWay_Transfers_Flowchart', 'Inverted_Minors_Flowchart', 'Fourth_Suit_Forcing_Flowchart', 'Lebensohl_Flowchart', 'Jacoby_2NT_Flowchart']
+NAMES = sys.argv[1:] or ['FourWay_Transfers_Flowchart', 'Inverted_Minors_Flowchart', 'Fourth_Suit_Forcing_Flowchart', 'Lebensohl_Flowchart', 'Landy_Flowchart', 'Jacoby_2NT_Flowchart']
 with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_page(viewport={'width': 1085, 'height': 760})

@@ -321,7 +321,7 @@ const SETS = [
         return oneCall('W', [B(1, x), 'X', 'P'], deal(rng, rl(rng, sp({ [x]: [0, 3] }, [0, 6])), 0, 14), `LHO opened 1${SY[x]}; partner made a takeout double.`, rng, { lens: sp({ [x]: [0, 2] }, [3, 5]), hcp: [12, 19] });
       };
       // Cappelletti: RHO opens 1NT.
-      const CAP = (lf, lo, hi) => rng => oneCall('E', ['1N'], deal(rng, lf(rng), lo, hi), 'RHO opened a strong 1NT. You play Cappelletti.', rng, { lens: sp({}, [0, 6]), hcp: [0, 12] });
+      const CAP = (lf, lo, hi) => rng => oneCall('E', ['1N'], deal(rng, lf(rng), lo, hi), `RHO opened a strong 1NT. You play ${SYS.landy ? 'Landy' : 'Cappelletti'}.`, rng, { lens: sp({}, [0, 6]), hcp: [0, 12] });
       // A 5-5 two-suiter for Michaels or the Unusual 2NT over 1x.
       const two = (r, x) => {
         const un = [0, 1, 2, 3].filter(s => s !== x);

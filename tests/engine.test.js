@@ -865,12 +865,7 @@ test('optional conventions: FSF, four-way transfers, inverted minors, Lebensohl'
     same(lebCall(parseHand('KQ6.J98642.84.42'), ['1N'], 1).bid, '2H', 'Lebensohl: weak six hearts over 2♦, to play');
     same(lebCall(parseHand('Q2.1043.AQJ5.K765'), ['1N'], 2).bid, '3N', 'game, no heart stopper: 3NT at once (fast denies)');
     same(lebCall(parseHand('A85.Q84.8642.A94'), ['1N'], 3).bid, '2N', 'game with a spade stopper: 2NT first (slow shows)');
-    same(lebCall(parseHand('T974.A932.KQ.A96'), ['1N'], 1).bid, '2N', 'game, four spades and a diamond stopper: 2NT first');
-    same(lebCall(parseHand('T974.A932.KQ.A96'), ['1N', '2N', '3C'], 1).bid, '3N', 'over 2♦ the slow 3♦ is not Stayman: 2NT then 3NT');
-    same(lebCall(parseHand('K4.73.KJT984.Q52'), ['1N'], 1).bid, '2N', 'over 2♦, 6+ diamonds and 8-9: 2NT first');
-    same(lebCall(parseHand('K4.73.KJT984.Q52'), ['1N', '2N', '3C'], 1).bid, '3D', 'then 3♦: natural invitation');
-    same(lebCall(parseHand('AQ5.KQ84.A2.KJ63'), ['1N', '2N', '3C', '3D'], 1).bid, '3N', 'opener with 17 accepts');
-    same(lebCall(parseHand('AQ5.J984.A2.KJ63'), ['1N', '2N', '3C', '3D'], 1).bid, 'P', 'opener with 15 passes');
+    same(lebCall(parseHand('T974.A932.KQ.A96'), ['1N'], 1).bid, '2N', 'game, four spades and a diamond stopper: 2NT then cue');
     same(lebCall(parseHand('AK2.K765.A97.K83'), ['1N', '2N'], 1).bid, '3C', 'opener must bid 3♣ over 2NT');
     SYS.fsf = SYS.fourWay = SYS.inverted = SYS.leb = false;
     same(callFor('1N', '873.K3.J87532.T8'), '2S', 'option off: the chart\'s 2♠ for a weak minor');
@@ -958,5 +953,20 @@ test('2/1: 1NT is semi-forcing: opener passes a poor balanced 11-12', () => {
     same(callFor('1S 1N', 'KJ984.Q62.K43.Q7'), 'P', 'balanced 12: pass');
     same(callFor('1S 1N', 'KJ984.Q62.K432.7'), '2D', 'unbalanced: show the diamonds');
     same(callFor('1S 1N', 'AQJ84.A62.K4.J73'), '2C', '14 balanced: longer minor, even with three');
+  } finally { Object.assign(SYS, was); }
+});
+
+test('Landy (option): 2♣ both majors, natural suits, advancing', () => {
+  const was = { ...SYS };
+  try {
+    SYS.acol = false; SYS.landy = true;
+    same(vs1NT(parseHand('KQ984.AJ64.72.83')).bid, '2C', '5-4 majors: 2♣ Landy');
+    same(vs1NT(parseHand('83.72.KQJ984.A64')).bid, '2D', 'six diamonds: natural 2♦');
+    same(vs1NT(parseHand('A3.72.K64.KQJ984')).bid, '3C', 'six clubs: 3♣ (2♣ is Landy)');
+    same(vs1NT(parseHand('AQ4.KJ3.KQ2.QJ54')).bid, 'X', 'balanced 16+: penalty double');
+    same(landyAdvance(parseHand('Q73.J842.K852.93')).bid, '2H', 'longer major: 2♥');
+    same(landyAdvance(parseHand('Q73.J84.K852.932')).bid, '2D', 'equal length: 2♦ asks');
+    same(landyAdvance(parseHand('K73.K842.A852.Q3')).bid, '3H', '12 with four hearts: invite');
+    same(landyCall(parseHand('KQ984.AJ64.72.83'), ['2C', '2D']).bid, '2S', 'answer the 2♦ ask: longer major');
   } finally { Object.assign(SYS, was); }
 });

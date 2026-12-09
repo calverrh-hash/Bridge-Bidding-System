@@ -80,7 +80,7 @@ const REF_ACOL = {
   OB: 'Acol chart · Opening bids', LTC: 'Acol chart G · Losing trick count', GUIDE: 'Trainer guide (the chart is silent here)',
 };
 // Options played in Acol that its chart doesn't have are labelled as such.
-const OPT_REF = [[/^A\.4way-/, 'Options sheet · Four-way transfers'], [/^C\.inverted-/, 'Options sheet · Inverted minors'], [/^D\.fsf/, 'Options sheet · Fourth suit forcing'], [/^F\.leb-/, 'Options sheet · Lebensohl']];
+const OPT_REF = [[/^A\.4way-/, 'Options sheet · Four-way transfers'], [/^C\.inverted-/, 'Options sheet · Inverted minors'], [/^D\.fsf/, 'Options sheet · Fourth suit forcing'], [/^F\.leb-/, 'Options sheet · Lebensohl'], [/^F\.landy-/, 'Options sheet · Landy']];
 const refOf = (id, rule) => {
   for (const [re, t] of OPT_REF) if (re.test(rule || '')) return t;
   if (DB.opts.acol && rule === 'A.acol-open-1nt') return 'Acol chart · Opening bids';
@@ -183,7 +183,8 @@ function home() {
     fsf: 'After three suits, the fourth suit (at the 2-level or higher) is artificial and game forcing: opener shows a stopper, three-card support or more length.',
     fourWay: 'Over 1NT: 2♠ = clubs, 2NT = diamonds (weak, to play). Opener completes, or bids the step in between with a good fit. Invitations go through 2♣.',
     inverted: 'Over 1♣/1♦ with support and no major: 2m = 10+ forcing; 3m = weak. Opener: 2NT balanced 12-14, 3m minimum, a new suit with extras.',
-    leb: 'They overcall our 1NT at the 2-level: 2-level suit to play · 2NT relay to 3♣ · 3-level suit forcing · cue bid = Stayman · fast denies a stopper, slow shows one · over their 2♦, 2NT then 3♦ = natural invite (6+♦, 8-9) · X = penalty.',
+    landy: 'Over their 1NT, instead of Cappelletti: X = penalty (16+) · 2♣ = both majors, 5-4 or better (8+) · 2♦/2♥/2♠ and 3♣ natural · 2NT = both minors. Partner bids his longer major (2♦ with equal length asks for yours), 3M invites, 4M is game.',
+    leb: 'They overcall our 1NT at the 2-level: 2-level suit to play · 2NT relay to 3♣ · 3-level suit forcing · cue bid = Stayman · fast denies a stopper, slow shows one · X = penalty.',
   };
   const optBox = ac ? '' : `<div class="sys"><div><span class="eyebrow">Optional conventions</span><p>Switch on any you want to practise. Each adds its own drill, joins Mixed, and changes the answers in the other drills. The chart is unchanged; see the Options sheet.</p>
     ${Object.keys(OPTIONS).map(k => `<p><b>${OPTIONS[k].name}.</b> ${OPT_TEXT[k]}</p>${seg('o-' + k + '-off', 'Off', 'o-' + k + '-on', 'On', DB.opts[k] === true, OPTIONS[k].name)}`).join('')}</div></div>`;

@@ -97,6 +97,7 @@ function advance(h, x) {
 }
 // RHO opened a strong 1NT; we play Cappelletti.
 function vs1NT(h) {
+  if (SYS.landy) return landyOver(h);
   const p = hcp(h), l = L(h), [C, D, H, S] = l;
   if (p < 8) return R('P', `${p} HCP: Cappelletti actions need 8+. Pass.`, 'F.cappelletti-pass');
   if (p >= 16) {
@@ -434,6 +435,70 @@ function supAfterRaise(h, M, raise) {
   return R('P', `Opener's simple raise shows 11-14. With ${p} (10 or less), pass.`, 'D.after-raise');
 }
 
+// ---------- Landy (option): our defence to their 1NT instead of Cappelletti ----------
+// X = penalty (16+) · 2♣ = both majors, 5-4 or better (8+) · 2♦/2♥/2♠ natural · 3♣ natural · 2NT = both minors.
+function landyOver(h) {
+  const p = hcp(h), l = L(h), [C, D, H, S] = l;
+  const good = s => h[s].filter(c => c >= 12).length >= 2;   // two of the top three honours
+  if (p < 8) return R('P', `${p} HCP: Landy actions need 8+. Pass.`, 'F.landy-pass');
+  if (p >= 16 && isBal(h)) return R('X', `${p} HCP balanced: double is penalty (16+).`, 'F.penalty-double');
+  if (H >= 4 && S >= 4 && (H >= 5 || S >= 5)) return R('2C', `${H} hearts and ${S} spades: 2♣ is Landy, both majors (5-4 or better).`, 'F.landy-2c');
+  if (C >= 5 && D >= 5) return R('2N', `5-5 in the minors: 2NT shows both minors.`, 'F.landy-2nt');
+  const six = [3, 2, 1, 0].find(s => l[s] >= 6);
+  if (six !== undefined) { const b = six === 0 ? '3C' : B(2, six); return R(b, `${NUM[l[six]]} ${SN[six]}: a natural overcall, ${plain(b)}${six === 0 ? ' (2♣ would be Landy)' : ''}.`, 'F.landy-natural'); }
+  const M = [3, 2].find(s => l[s] >= 5 && (good(s) || l[0] >= 4 || l[1] >= 4));
+  if (M !== undefined) return R(B(2, M), `Five ${SN[M]}${good(M) ? ' headed by two top honours' : ' and a four-card minor'}: a natural overcall, 2${SY[M]}.`, 'F.landy-natural');
+  if (p >= 16) return R('X', `${p} HCP: too strong to pass, and no Landy shape. Double (penalty).`, 'F.penalty-double');
+  return R('P', `${p} HCP and no Landy shape (both majors, a six-card suit, a good five-card major, or both minors): pass.`, 'F.landy-pass');
+}
+// Partner bid 2♣ Landy (both majors, 5-4+, 8+). Bid your longer major; equal length: 2♦ asks for his longer.
+function landyAdvance(h) {
+  const p = hcp(h), l = L(h), H = l[2], S = l[3], ex = ' (partner has at least 5-4 in the majors and 8+)';
+  if (H < 3 && S < 3) {
+    if (p >= 13) return R('3N', `Partner's 2♣ shows both majors, but you have ${cardsOf(H, 2)} and ${cardsOf(S, 3)}. With ${p} and no fit: 3NT.`, 'F.landy-advance');
+    if (l[0] >= 6) return R('P', `Partner's 2♣ shows both majors, but you have ${NUM[l[0]]} clubs and no major fit: pass, and play in clubs.`, 'F.landy-advance');
+  }
+  if (H === S) return R('2D', `Partner's 2♣ shows both majors. With equal length (${H}-${S}), bid 2♦: it asks partner to bid his longer major.`, 'F.landy-advance');
+  const M = H > S ? 2 : 3, f = l[M];
+  if (f >= 3 && p >= 13) return R(B(4, M), `Partner's 2♣ shows both majors${ex}. With ${f} ${SN[M]} and ${p} HCP: game, 4${SY[M]}.`, 'F.landy-advance');
+  if (f >= 3 && p >= 11) return R(B(3, M), `Partner's 2♣ shows both majors${ex}. With ${f} ${SN[M]} and ${p} HCP (11-12): invite, 3${SY[M]}.`, 'F.landy-advance');
+  return R(B(2, M), `Partner's 2♣ shows both majors. Choose your longer: 2${SY[M]}${f <= 2 ? ' (the least bad)' : ''}. It's to play.`, 'F.landy-advance');
+}
+// Our side's calls after a direct Landy action over their 1NT. ours = our calls from the overcall on (passes included).
+function landyCall(h, ours) {
+  const p = hcp(h), l = L(h), n = ours.length, c = ours[0], a = ours[1], k = losers(h);
+  if (n === 0) return vs1NT(h);
+  if (n === 1) {   // advancer
+    if (c === 'P') return R('P', `Partner passed their 1NT.`, 'F.landy-pass');
+    if (c === 'X') return R('P', `Partner's double shows 16+: leave it in, they're in trouble.`, 'F.landy-advance');
+    if (c === '2C') return landyAdvance(h);
+    if (c === '2N') { const m = l[1] > l[0] ? 1 : 0; return R(B(3, m), `Partner's 2NT shows both minors. Choose your longer: 3${SY[m]}.`, 'F.landy-advance'); }
+    const s = ST.indexOf(c[1]);
+    if (s >= 2 && l[s] >= 3 && p >= 13) return R(B(4, s), `Partner's ${plain(c)} is natural (five or more). With ${l[s]} ${SN[s]} and ${p} HCP: game, 4${SY[s]}.`, 'F.landy-advance');
+    if (s >= 2 && l[s] >= 3 && p >= 11) return R(B(3, s), `Partner's ${plain(c)} is natural. With ${l[s]} ${SN[s]} and ${p} HCP: invite, 3${SY[s]}.`, 'F.landy-advance');
+    return R('P', `Partner's ${plain(c)} is natural, to play. With ${p} HCP${l[s] >= 3 ? '' : ` and ${cardsOf(l[s], s)}`}: pass.`, 'F.landy-advance');
+  }
+  if (n === 2) {   // overcaller's rebid
+    if (c === '2C' && a === '2D') { const M = l[3] > l[2] ? 3 : 2; return R(B(2, M), `Partner's 2♦ asks for your longer major: 2${SY[M]}${l[2] === l[3] ? ' (5-5: hearts, the cheaper)' : ''}.`, 'F.landy-rebid'); }
+    if (/^3[HS]$/.test(a)) {
+      const M = ST.indexOf(a[1]), ok = p >= 11 || k <= 6;
+      return ok ? R(B(4, M), `Partner invites in ${SN[M]} (11-12). With ${p} HCP and ${k} losers, accept: 4${SY[M]}.`, 'F.landy-rebid') : R('P', `Partner invites in ${SN[M]}. With ${p} HCP and ${k} losers, a minimum: pass.`, 'F.landy-rebid');
+    }
+    return AP('Partner chose the contract.');
+  }
+  if (n === 3 && c === '2C' && a === '2D' && /^2[HS]$/.test(ours[2])) {   // advancer after his 2♦ ask
+    const M = ST.indexOf(ours[2][1]);
+    if (p >= 13) return R(l[M] >= 2 ? B(4, M) : '3N', `Partner's longer major is ${SN[M]}. With ${p} HCP: game, ${l[M] >= 2 ? `4${SY[M]}` : '3NT'}.`, 'F.landy-rebid');
+    if (p >= 11 && l[M] >= 3) return R(B(3, M), `Partner's longer major is ${SN[M]}. With ${p} HCP: invite, 3${SY[M]}.`, 'F.landy-rebid');
+    return R('P', `Partner's longer major is ${SN[M]}: pass, that's the contract.`, 'F.landy-rebid');
+  }
+  if (n === 4 && c === '2C' && a === '2D' && /^3[HS]$/.test(ours[3])) {
+    const M = ST.indexOf(ours[3][1]), ok = p >= 11 || k <= 6;
+    return ok ? R(B(4, M), `Partner invites (11-12). With ${p} HCP and ${k} losers, accept: 4${SY[M]}.`, 'F.landy-rebid') : R('P', `Partner invites. With ${p} HCP, a minimum: pass.`, 'F.landy-rebid');
+  }
+  return AP('The auction is over for us.');
+}
+
 // ---------- After the first call over the opponents: bidding on to the end ----------
 // The chart covers only the first call in a contested auction. Drills bid every hand to the
 // end, so these trainer guides (labelled as such in the app) carry on: conventional answers
@@ -459,6 +524,12 @@ function contCall(st, h) {
   const first = ob[0], firstIdx = tagged.indexOf(first), overTheir = tagged[firstIdx - 1];
   const iFirst = first.by === seat;
 
+  // Landy (option): our first bid directly over their 1NT.
+  if (SYS.landy && !SYS.acol && tb[0] && tb[0].call === '1N' && overTheir === tb[0]) {
+    const r = landyCall(h, tagged.slice(firstIdx).filter(us).map(x => x.call));
+    if (isCall(r)) return r;
+    return pass('The auction is over for your side.');
+  }
   // Cappelletti (strong NT system): our first bid directly over their 1NT.
   if (!SYS.acol && tb[0] && tb[0].call === '1N' && overTheir === tb[0] && /^(2[CDHS]|2N|X)$/.test(first.call)) {
     const c = first.call, after = ob.slice(1);
@@ -591,10 +662,7 @@ function lebCall(h, ours, y) {
   const p = hcp(h), l = L(h), n = ours.length, Y = SN[y], held = stop(h, y);
   const r1 = ours[1], o2 = ours[2], r2 = ours[3], cue3 = B(3, y);
   const maj4 = [3, 2].find(M => M !== y && l[M] === 4), five = [3, 2, 1, 0].filter(s => s !== y && l[s] >= 5).sort((a, b) => l[b] - l[a])[0];
-  // Over their 2♦: 2NT then 3♦ is natural and invitational (six+ diamonds, 8-9), not Stayman.
-  const dInv = y === 1 && l[1] >= 6 && p >= 8 && p <= 9;
   if (n === 1) {   // responder's first call
-    if (dInv) return R('2N', `${p} HCP with ${NUM[l[1]]} diamonds over their 2♦: 2NT first (opener bids 3♣), then 3♦. That shows a long diamond suit and invitational values, not Stayman.`, 'F.leb-invite');
     if (p >= 8 && l[y] >= 4 && h[y].filter(c => c >= 10).length >= 2 && !(five >= 2)) return R('X', `They overcalled 2${SY[y]}, and you have ${l[y]} good ${Y} with ${p} HCP: double for penalties.`, 'F.leb-double');
     if (p <= 9) {
       if (five !== undefined && five > y) return R(B(2, five), `Weak (${p}) with ${NUM[l[five]]} ${SN[five]}: bid 2${SY[five]}. A two-level suit is to play.`, 'F.leb-weak');
@@ -602,7 +670,6 @@ function lebCall(h, ours, y) {
       return R('P', `${p} HCP and no long suit to show over their 2${SY[y]}: pass.`, 'F.leb-pass');
     }
     if (five >= 2 && five !== y) return R(B(3, five), `Game values (${p}) and ${NUM[l[five]]} ${SN[five]}: 3${SY[five]}, game forcing. (A two-level bid would be weak.)`, 'F.leb-forcing');
-    if (maj4 !== undefined && held && y === 1) return R('2N', `Game values with four ${SN[maj4]}, and you hold diamonds. Over 2♦ the slow 3♦ is not Stayman (it's a diamond invitation), so go 2NT first, then 3NT: slow shows the stopper.`, 'F.leb-relay');
     if (maj4 !== undefined) return held ? R('2N', `Game values with four ${SN[maj4]}, and you hold ${Y}: 2NT first (opener bids 3♣), then cue-bid 3${SY[y]}. Slow shows a stopper.`, 'F.leb-relay')
       : R(cue3, `Game values with four ${SN[maj4]}, but no ${Y.replace(/s$/, '')} stopper: cue-bid 3${SY[y]} at once (Stayman). Fast denies a stopper.`, 'F.leb-stayman');
     if (five !== undefined && l[five] >= 6) return R(B(3, five), `Game values and six ${SN[five]}: 3${SY[five]}, game forcing.`, 'F.leb-forcing');
@@ -630,9 +697,8 @@ function lebCall(h, ours, y) {
   }
   if (n === 3) {   // responder's second call
     if (r1 === '2N' && o2 === '3C') {
-      if (dInv) return R('3D', `Now 3♦: natural and invitational, ${NUM[l[1]]} diamonds and ${p} HCP. Opener bids 3NT with a maximum, else passes.`, 'F.leb-invite');
       if (p <= 9) return five === 0 ? R('P', `You bid 2NT to sign off in clubs: pass 3♣.`, 'F.leb-after-relay') : R(B(3, five), `You bid 2NT to sign off: now 3${SY[five]}, to play.`, 'F.leb-after-relay');
-      if (maj4 !== undefined && y !== 1) return R(cue3, `Now the cue bid, 3${SY[y]}: Stayman, and the slow route shows a ${Y.replace(/s$/, '')} stopper.`, 'F.leb-after-relay');
+      if (maj4 !== undefined) return R(cue3, `Now the cue bid, 3${SY[y]}: Stayman, and the slow route shows a ${Y.replace(/s$/, '')} stopper.`, 'F.leb-after-relay');
       return R('3N', `Now 3NT: the slow route shows a ${Y.replace(/s$/, '')} stopper.`, 'F.leb-after-relay');
     }
     if (o2 === 'P' || gameBid(o2) || /^[56]/.test(o2)) return AP('Opener chose the contract.');
@@ -641,7 +707,6 @@ function lebCall(h, ours, y) {
     return AP('Opener chose the contract.');
   }
   if (n === 4) {   // opener's third call
-    if (r1 === '2N' && r2 === '3D' && y === 1) return hcp(h) >= 16 ? R('3N', `Partner's slow 3♦ over their 2♦ is natural and invitational: long diamonds, 8-9. With ${hcp(h)} (a maximum), accept: 3NT.`, 'F.leb-invite-answer') : R('P', `Partner's slow 3♦ over their 2♦ is natural and invitational: long diamonds, 8-9. With ${hcp(h)} (a minimum), pass.`, 'F.leb-invite-answer');
     if (r1 === '2N' && r2 === cue3) { const M = [2, 3].find(s => s !== y && l[s] >= 4); return M !== undefined ? R(B(4, M), `Partner's slow cue bid is Stayman with a ${Y.replace(/s$/, '')} stopper. You have four ${SN[M]}: 4${SY[M]}.`, 'F.leb-opener') : R('3N', `Partner's slow cue bid is Stayman with a stopper. No four-card major: 3NT.`, 'F.leb-opener'); }
     return AP('Partner chose the contract.');
   }

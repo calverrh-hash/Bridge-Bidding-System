@@ -331,9 +331,9 @@ SETS.push(
 );
 
 // ---------- Lebensohl (option): one of us opens 1NT, they overcall at the 2-level ----------
-const lebDeal = (role, sSpec, lo, hi, yFix) => rng => {
-  const y = yFix || ri(rng, 1, 3);
-  const opener = deal(rng, yFix ? pick(rng, [[4, 2, 4, 3], [4, 2, 3, 4], [5, 2, 3, 3], [3, 2, 4, 4]]) : balL(rng), 15, 17);
+const lebDeal = (role, sSpec, lo, hi) => rng => {
+  const y = ri(rng, 1, 3);
+  const opener = deal(rng, balL(rng), 15, 17);
   if (!opener || !opens1NT(opener) || stop(opener, y) && rng() < .3) return null;
   const resp = dealOther(rng, opener, sSpec(rng, y), lo, hi);
   if (!resp) return null;
@@ -354,7 +354,7 @@ const lebDeal = (role, sSpec, lo, hi, yFix) => rng => {
 
 SETS.push({
   id: 'opt-leb', name: 'Lebensohl', refs: 'Options', opt: 'leb',
-  blurb: 'They overcall our 1NT at the 2-level: 2-level suits to play, 2NT relay to 3♣, 3-level suits forcing, cue bid = Stayman, fast denies a stopper. Over their 2♦, 2NT then 3♦ is a natural invitation.',
+  blurb: 'They overcall our 1NT at the 2-level: 2-level suits to play, 2NT relay to 3♣, 3-level suits forcing, cue bid = Stayman, fast denies a stopper.',
   recipes: (() => {
     const other = (r, y) => pick(r, [0, 1, 2, 3].filter(s => s !== y));
     const oMaj = (r, y) => y === 3 ? 2 : y === 2 ? 3 : ri(r, 2, 3);
@@ -363,12 +363,47 @@ SETS.push({
     const major4 = (r, y) => sp({ [oMaj(r, y)]: [4, 4], [y]: [1, 4] }, [2, 4]);
     const major5 = (r, y) => sp({ [oMaj(r, y)]: [5, 5], [y]: [0, 3] }, [1, 4]);
     const pen = (r, y) => sp({ [y]: [4, 5] }, [1, 4]);
-    const dLong = () => sp({ 1: [6, 6], 2: [0, 3], 3: [0, 3] }, [0, 4]);
     return [
       lebDeal('resp', weak, 0, 7), lebDeal('resp', weak, 0, 7), lebDeal('resp', bal, 10, 15), lebDeal('resp', bal, 10, 15),
       lebDeal('resp', major4, 10, 15), lebDeal('resp', major4, 10, 15), lebDeal('resp', major5, 10, 15), lebDeal('resp', pen, 8, 13),
       lebDeal('open', bal, 10, 15), lebDeal('open', major4, 10, 15), lebDeal('open', weak, 0, 7),
-      lebDeal('resp', dLong, 8, 9, 1), lebDeal('open', dLong, 8, 9, 1),   // over their 2♦: 2NT then 3♦ invites
+    ];
+  })(),
+});
+
+// ---------- Landy (option): their strong 1NT, we play Landy ----------
+// role 'over': RHO opens 1NT, you act (dealer E). 'adv': LHO opens 1NT, partner bids 2♣ Landy (dealer W).
+const landyDeal = (role, sSpec, lo, hi, nSpec, nlo, nhi) => rng => {
+  const O = deal(rng, balL(rng), 15, 17);
+  if (!O || !opens1NT(O)) return null;
+  const me = dealOther(rng, O, sSpec(rng), lo, hi);
+  if (!me) return null;
+  const pa = dealOther(rng, merge(O, me), nSpec ? nSpec(rng) : sp({}, [0, 6]), nlo || 0, nhi || 12, role === 'adv' ? (x => (landyOver(x) || {}).bid === '2C') : null);
+  if (!pa) return null;
+  const opp = restHand(O, me, pa);
+  const H = role === 'over' ? { E: O, S: me, N: pa, W: opp } : { W: O, N: pa, S: me, E: opp };
+  const F = (seat, c, h, n) => {
+    if (n === 0) return OC('1N', 'Strong 1NT, 15-17.');
+    if (seat === 'E' || seat === 'W') return AP('');
+    return landyCall(h, c.slice(1).filter((x, i) => i % 2 === 0));
+  };
+  return sim4(H, role === 'over' ? 'E' : 'W', F, role === 'over' ? 'RHO opened a strong 1NT (15-17). You play Landy.' : 'LHO opened a strong 1NT (15-17); partner bid 2♣, Landy (both majors).');
+};
+
+SETS.push({
+  id: 'opt-landy', name: 'Landy', refs: 'Options', opt: 'landy',
+  blurb: 'Over their 1NT: 2♣ shows both majors (5-4 or better), other suits natural, X penalty, 2NT both minors. Act over 1NT, then answer partner\'s 2♣.',
+  recipes: (() => {
+    const maj = () => sp({ 2: [4, 5], 3: [4, 5] }, [0, 4]);
+    const adv = (h, s) => () => sp({ 2: h, 3: s }, [0, 7]);
+    return [
+      landyDeal('over', maj, 8, 14), landyDeal('over', maj, 8, 14), landyDeal('over', maj, 8, 14),
+      landyDeal('over', r => { const s = ri(r, 0, 3); return sp({ [s]: [6, 7] }, [0, 3]); }, 8, 13),
+      landyDeal('over', () => sp({ 0: [5, 6], 1: [5, 6] }, [0, 3]), 8, 13),
+      landyDeal('over', () => sp({}, [2, 5]), 8, 15),
+      landyDeal('adv', adv([3, 5], [0, 2]), 4, 13, maj, 8, 14), landyDeal('adv', adv([0, 2], [3, 5]), 4, 13, maj, 8, 14),
+      landyDeal('adv', adv([2, 3], [2, 3]), 4, 13, maj, 8, 14), landyDeal('adv', adv([3, 4], [3, 4]), 9, 14, maj, 8, 14),
+      landyDeal('adv', adv([0, 2], [0, 2]), 4, 14, maj, 8, 14),
     ];
   })(),
 });

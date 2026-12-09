@@ -52,12 +52,22 @@ CHARTS = {
             [('q', 'Weak, 6+ suit below theirs'), ('you', '<b>2NT</b>: relay'), ('pa', '<b>3♣</b> (forced)'), ('next', 'Pass with clubs<br>else <b>3 of your suit</b>, to play')],
             [('q', 'Game values, 5+ suit'), ('you', '<b>3 of your suit</b>: game forcing'), ('pa', 'Raises a major with three<br>else <b>3NT</b> with their suit held')],
             [('q', 'Game, 4-card major, NO stopper'), ('you', '<b>Cue bid</b> (3 of their suit): Stayman'), ('pa', 'Four-card major → bid it<br>else <b>3NT</b> with a stopper<br>else <b>4m</b>')],
-            [('q', 'Game, 4-card major, WITH stopper'), ('you', '<b>2NT</b>'), ('pa', '<b>3♣</b>'), ('next', '<b>Cue bid</b>: Stayman with a stopper<br>(over 2♦: <b>3NT</b> instead)'), ('end', 'Opener: <b>4M</b> with four, else <b>3NT</b>')],
-            [('q', 'Over their 2♦: 6+♦, 8-9'), ('you', '<b>2NT</b>'), ('pa', '<b>3♣</b>'), ('next', '<b>3♦</b>: natural invite, not Stayman'), ('end', 'Opener: <b>3NT</b> with 16-17, else pass')],
+            [('q', 'Game, 4-card major, WITH stopper'), ('you', '<b>2NT</b>'), ('pa', '<b>3♣</b>'), ('next', '<b>Cue bid</b>: Stayman with a stopper'), ('end', 'Opener: <b>4M</b> with four, else <b>3NT</b>')],
             [('q', 'Game, no major, NO stopper'), ('you', '<b>3NT</b> at once'), ('pa', 'Pass with a stopper<br>else pull to <b>4m</b>')],
             [('q', 'Game, no major, WITH stopper'), ('you', '<b>2NT</b>'), ('pa', '<b>3♣</b>'), ('next', '<b>3NT</b>'), ('end', 'Pass')],
         ],
         'Fast denies, slow shows: going straight to 3NT or the cue bid denies a stopper; going through 2NT first shows one.'),
+    'Landy_Flowchart': (
+        'Landy', 'RHO opens 1NT; you act over it (Landy replaces Cappelletti)', 'What do you hold? (8+ to act)', [
+            [('q', 'Balanced 16+'), ('you', '<b>X</b>: penalty'), ('pa', 'Pass: leave it in')],
+            [('q', 'Both majors, 5-4 or better'), ('you', '<b>2♣</b>: Landy'), ('pa', 'Longer major: <b>2♥/2♠</b><br>equal: <b>2♦</b> asks<br>3M invite (11-12) · 4M game (13+)<br>long clubs, no fit: pass'), ('next', 'Over 2♦: bid your longer major<br>over 3M: <b>4M</b> with 11+ or ≤6 losers')],
+            [('q', 'Six+ diamonds, hearts or spades'), ('you', '<b>2 of your suit</b>: natural'), ('pa', 'Raise a major with three: 3M 11-12, 4M 13+<br>else pass')],
+            [('q', 'Good five-card major<br>(or five + a 4-card minor)'), ('you', '<b>2♥ / 2♠</b>: natural'), ('pa', 'Raise with three, as above')],
+            [('q', 'Six+ clubs'), ('you', '<b>3♣</b>: natural<br>(2♣ is Landy)'), ('pa', 'Usually pass')],
+            [('q', '5-5 minors'), ('you', '<b>2NT</b>'), ('pa', 'Longer minor at the 3-level')],
+            [('q', 'None of these'), ('you', '<b>Pass</b>')],
+        ],
+        'Landy shows the majors because that is where you want to play part-scores; a two-suiter with a minor overcalls the major naturally.'),
 }
 
 CSS = '''

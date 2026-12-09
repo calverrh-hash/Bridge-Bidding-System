@@ -2,7 +2,8 @@
 
 ## 2026-12-09
 
-- **Lebensohl over their 2♦:** 2NT – 3♣ – 3♦ is now natural and invitational (six+ diamonds, 8-9; opener bids 3NT with 16-17, else passes), not Stayman. With game values, a four-card major and a diamond stopper, responder goes 2NT then 3NT. Over 2♥/2♠ nothing changes. New drill hands for it; Lebensohl flowchart and Options sheet updated.
+- **Landy (new option):** over their 1NT, 2♣ shows both majors (5-4 or better, 8+), 2♦/2♥/2♠ and 3♣ are natural, 2NT both minors, X penalty (16+). Advancer bids his longer major, 2♦ with equal length asks, 3M invites, 4M is game. Replaces Cappelletti when switched on. Own drill (overcaller and advancer), joins Mixed. Landy_Flowchart.pdf and the Options sheet.
+- Lebensohl: the change made earlier today (2NT – 3♣ – 3♦ over their 2♦ as a natural invite) is undone. After 2NT – 3♣ the cue bid is again game forcing, Stayman with a stopper, over 2♦ too.
 
 ## 2026-12-07
 
