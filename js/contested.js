@@ -427,3 +427,179 @@ SETS.push({
     ];
   })(),
 });
+
+// ======================================================================
+// Option drills: defence to pre-empts, defence to Multi, responsive doubles, unusual vs unusual.
+// ======================================================================
+const ourCalls = (c, from) => c.slice(from).filter((x, i) => i % 2 === 0);
+
+// Their pre-empt. role 'over': RHO pre-empts, you act (dealer E). 'adv': LHO pre-empts, partner doubles, you advance (dealer W).
+const preDeal = (role, sSpec, lo, hi, lv3) => rng => {
+  const y = lv3 ? ri(rng, 0, 3) : ri(rng, 1, 3), lv = lv3 ? 3 : 2, ob = `${lv}${ST[y]}`;
+  const O = deal(rng, rl(rng, sp({ [y]: [lv === 2 ? 6 : 7, lv === 2 ? 6 : 7] }, [0, 3])), 5, 10);
+  if (!O) return null;
+  const me = dealOther(rng, O, sSpec(rng, y), lo, hi);
+  if (!me) return null;
+  const pa = dealOther(rng, merge(O, me), sp({}, [0, 6]), role === 'adv' ? 12 : 4, role === 'adv' ? 18 : 15, role === 'adv' ? (x => preOver(x, y, lv).bid === 'X') : null);
+  if (!pa) return null;
+  const opp = restHand(O, me, pa);
+  const H = role === 'over' ? { E: O, S: me, N: pa, W: opp } : { W: O, N: pa, S: me, E: opp };
+  const F = (seat, c, h, n) => {
+    if (n === 0) return OC(ob, lv === 2 ? `Weak two: six ${SN[y]}, 5-10.` : `Pre-empt: seven ${SN[y]}, weak.`);
+    if (seat === 'E' || seat === 'W') return AP('');
+    return preCall(h, ourCalls(c, 1), y, lv);
+  };
+  return sim4(H, role === 'over' ? 'E' : 'W', F, role === 'over' ? `RHO opened ${plain(ob)} (${lv === 2 ? 'a weak two' : 'a pre-empt'}).` : `LHO opened ${plain(ob)}; partner doubled for takeout.`);
+};
+SETS.push({
+  id: 'opt-pre', name: 'Defence to pre-empts', refs: 'Options', opt: 'defPre',
+  blurb: 'Their weak twos and three-level pre-empts: double, overcall, 2NT or pass, and Lebensohl when partner doubles a weak two.',
+  recipes: (() => {
+    const tko = (r, y) => sp({ [y]: [0, 2] }, [3, 5]);
+    const bal = (r, y) => sp({ [y]: [2, 4] }, [2, 4]);
+    const suit = (r, y) => { const s = pick(r, [0, 1, 2, 3].filter(t => t !== y)); return sp({ [s]: [6, 6], [y]: [0, 2] }, [0, 4]); };
+    const any = (r, y) => sp({ [y]: [0, 3] }, [1, 5]);
+    return [
+      preDeal('over', tko, 12, 16), preDeal('over', tko, 12, 16), preDeal('over', bal, 15, 18), preDeal('over', suit, 10, 15), preDeal('over', any, 5, 11),
+      preDeal('over', tko, 13, 17, true), preDeal('over', suit, 12, 16, true),
+      preDeal('adv', any, 0, 7), preDeal('adv', any, 0, 7), preDeal('adv', any, 8, 11), preDeal('adv', any, 12, 15), preDeal('adv', any, 4, 13, true),
+    ];
+  })(),
+});
+
+// Their Multi 2♦. role 'over': RHO opens 2♦, you are next (dealer E). 'adv': LHO opens 2♦, partner acts first (dealer W).
+const multiDeal = (role, sSpec, lo, hi, nOk) => rng => {
+  const M = ri(rng, 2, 3);
+  const O = deal(rng, rl(rng, sp({ [M]: [6, 6], [5 - M]: [0, 3] }, [0, 4])), 5, 10);
+  if (!O) return null;
+  const me = dealOther(rng, O, sSpec(rng, M), lo, hi);
+  if (!me) return null;
+  const pa = dealOther(rng, merge(O, me), sp({}, [0, 6]), role === 'adv' ? 11 : 4, role === 'adv' ? 19 : 14, nOk ? (x => nOk(multiOver(x).bid)) : null);
+  if (!pa) return null;
+  const rsp = restHand(O, me, pa);
+  const D = role === 'over' ? 'E' : 'W';
+  const H = role === 'over' ? { E: O, S: me, N: pa, W: rsp } : { W: O, N: pa, S: me, E: rsp };
+  const F = (seat, c, h, n) => {
+    const c1 = c[1], c5 = c[5], c7 = c[7], c9 = c[9];
+    switch (n) {
+      case 0: return OC('2D', 'Multi: a weak two in hearts or spades.');
+      case 1: return multiOver(h);
+      case 2: return c1 === 'P' || c1 === 'X' ? OC('2H', 'Pass or correct.') : AP('');
+      case 3: if (c1 === 'P') return AP(''); if (c1 === 'X') return R('P', "Partner's double shows 13-15 balanced or a strong hand. Their major isn't known yet: pass and wait.", 'F.multi-advance'); return multiAdvance(h, c1, 0);
+      case 4: return c[2] === '2H' && M === 3 ? OC('2S', 'Corrects to spades.') : AP('');
+      case 5:
+        if (c[2] !== '2H') return AP('');
+        if (c1 === 'P') return multiLater(h, M);
+        if (c1 === 'X' && hcp(h) >= 19) return stop(h, M) && isBal(h) ? R('3N', `Your double showed a strong hand (19+). Their ${SN[M]} stopped: 3NT.`, 'F.multi-later') : R('X', `Your double showed a strong hand (19+). Now double their ${SN[M]}: takeout.`, 'F.multi-later');
+        return AP('');
+      case 7:
+        if (c5 === 'X') return preAdvance(h, M, 2);
+        if (c1 === 'X' && c5 === 'P') return multiAdvance(h, 'X', M);
+        return AP('');
+      case 9: return c5 === 'X' && c7 ? preCall(h, ['X', c7], M, 2) : AP('');
+      case 11: return c5 === 'X' && (c7 === '2N' || c7 === B(3, M)) && c9 ? preCall(h, ['X', c7, c9], M, 2) : AP('');
+      default: return AP('');
+    }
+  };
+  return sim4(H, D, F, role === 'over' ? 'RHO opened 2♦, Multi (a weak two in either major).' : 'LHO opened 2♦, Multi (a weak two in either major).');
+};
+SETS.push({
+  id: 'opt-multi', name: 'Defence to their Multi', refs: 'Options', opt: 'defMulti',
+  blurb: 'Their Multi 2♦: double with 13-15 balanced or a strong hand, 2NT 16-18, natural suits, or pass and double their major later for takeout.',
+  recipes: (() => {
+    const bal = () => sp({}, [2, 4]);
+    const tko = (r, M) => sp({ [M]: [0, 2] }, [3, 5]);
+    const suit = (r, M) => { const s = pick(r, [0, 1, 2, 3].filter(t => t !== M && t !== 1)); return sp({ [s]: [6, 6] }, [0, 3]); };
+    return [
+      multiDeal('over', bal, 13, 15), multiDeal('over', bal, 13, 15), multiDeal('over', bal, 16, 18), multiDeal('over', tko, 12, 16), multiDeal('over', tko, 12, 16),
+      multiDeal('over', suit, 11, 15), multiDeal('over', () => sp({}, [1, 5]), 4, 10),
+      multiDeal('adv', () => sp({}, [1, 5]), 3, 12, b => b === 'X'), multiDeal('adv', () => sp({}, [1, 5]), 3, 12, b => b === 'X'), multiDeal('adv', () => sp({}, [1, 5]), 3, 10, b => b === '2N'),
+    ];
+  })(),
+});
+
+// Responsive doubles. role 'resp': LHO opens 1x, partner doubles or overcalls, RHO raises, you act (dealer W).
+// 'ans': RHO opens, you double, LHO raises, partner makes a responsive double, you answer (dealer E).
+const respDeal = (role, sSpec, lo, hi, nSpec, nlo, nhi, jump) => rng => {
+  const x = ri(rng, 0, 3), lv = jump ? 3 : 2, raise = `${lv}${ST[x]}`;
+  const O = deal(rng, rl(rng, sp({ [x]: [5, 6] }, [1, 4])), 12, 15);
+  if (!O || !(openingBid(O) || {}).bid || openingBid(O).bid !== B(1, x)) return null;
+  const me = dealOther(rng, O, sSpec(rng, x), lo, hi, role === 'ans' ? (h => overcall(h, x).bid === 'X') : null);
+  if (!me) return null;
+  const pa = dealOther(rng, merge(O, me), nSpec(rng, x), nlo, nhi, role === 'resp' ? (h => { const b = overcall(h, x).bid; return b === 'X' || (/^[12][CDHS]$/.test(b) && b[1] !== ST[x] && bv(b) < bv(raise)); }) : (h => respDbl(h, x, 'X', raise).bid === 'X'));
+  if (!pa) return null;
+  const R2 = restHand(O, me, pa);
+  if (L(R2)[x] < (jump ? 4 : 3)) return null;
+  const D = role === 'resp' ? 'W' : 'E';
+  const H = role === 'resp' ? { W: O, N: pa, E: R2, S: me } : { E: O, S: me, W: R2, N: pa };
+  const F = (seat, c, h, n) => {
+    switch (n) {
+      case 0: return OC(B(1, x), `Opens 1${SY[x]}.`);
+      case 1: return overcall(h, x);
+      case 2: return OC(raise, jump ? `Pre-emptive jump raise: four ${SN[x]}, weak.` : `Raises: three+ ${SN[x]}, 6-9.`);
+      case 3: return respDbl(h, x, c[1], raise);
+      case 5: return c[3] === 'X' ? respDblAnswer(h, x, c[1], raise) : AP('');
+      default: return AP('');
+    }
+  };
+  return sim4(H, D, F, role === 'resp' ? `LHO opened 1${SY[x]}.` : `RHO opened 1${SY[x]}.`);
+};
+SETS.push({
+  id: 'opt-resp', name: 'Responsive doubles', refs: 'Options', opt: 'responsive',
+  blurb: 'LHO opens, partner doubles or overcalls, RHO raises: double to show values and the unbid suits, or bid your own suit, or pass.',
+  recipes: (() => {
+    const two = (r, x) => { const u = [0, 1, 2, 3].filter(s => s !== x); return sp({ [x]: [0, 2], [u[0]]: [3, 5], [u[1]]: [3, 5] }, [0, 5]); };
+    const any = (r, x) => sp({ [x]: [0, 3] }, [1, 5]);
+    const tkn = (r, x) => sp({ [x]: [0, 2] }, [3, 5]);
+    return [
+      respDeal('resp', two, 8, 12, tkn, 12, 16), respDeal('resp', two, 8, 12, tkn, 12, 16), respDeal('resp', two, 10, 13, tkn, 12, 16, true),
+      respDeal('resp', any, 4, 12, tkn, 12, 16), respDeal('resp', any, 4, 12, tkn, 12, 16),
+      respDeal('resp', two, 8, 12, any, 9, 15), respDeal('resp', any, 5, 12, any, 9, 15),
+      respDeal('ans', tkn, 12, 16, two, 8, 12), respDeal('ans', tkn, 12, 16, two, 8, 12),
+    ];
+  })(),
+});
+
+// Unusual vs unusual. role 'resp': partner opens 1M, RHO 2NT / Michaels, you act (dealer N).
+// 'open': you open 1M, LHO 2NT / Michaels, partner acts, you answer (dealer S).
+const uvuDeal = (role, sSpec, lo, hi, nSpec, nlo, nhi, mich) => rng => {
+  const M = ri(rng, 2, 3), OM = 5 - M, m = ri(rng, 0, 1);
+  const ov = mich ? B(2, M) : '2N';
+  const op = role === 'resp' ? null : 'S';
+  const me = deal(rng, rl(rng, sSpec(rng, M)), lo, hi);
+  if (!me) return null;
+  if (role === 'open' && (openingBid(me) || {}).bid !== B(1, M)) return null;
+  const pa = dealOther(rng, me, nSpec(rng, M), nlo, nhi, role === 'resp' ? (h => (openingBid(h) || {}).bid === B(1, M)) : null);
+  if (!pa) return null;
+  const E = dealOther(rng, merge(me, pa), mich ? sp({ [OM]: [5, 5], [m]: [5, 5] }, [0, 3]) : sp({ 0: [5, 6], 1: [5, 6] }, [0, 2]), 6, 14);
+  if (!E) return null;
+  const W = restHand(me, pa, E);
+  const H = role === 'resp' ? { N: pa, E, S: me, W } : { S: me, W: E, N: pa, E: W };
+  const F = (seat, c, h, n) => {
+    switch (n) {
+      case 0: return openingBid(h);
+      case 1: return OC(ov, mich ? `Michaels: five ${SN[OM]} and a five-card minor.` : 'Unusual 2NT: five-five in the minors.');
+      case 2: return uvuCall(h, M, ov);
+      case 4: return uvuOpener(h, M, ov, c[2]);
+      case 6: return /^\d/.test(c[2]) && c[2] !== B(3, M) && c[2] !== B(4, M) ? uvuNext(h, M, ov, c[2], c[4]) : AP('');
+      default: return AP('');
+    }
+  };
+  return sim4(H, role === 'resp' ? 'N' : 'S', F, role === 'resp' ? `Partner opened 1${SY[M]}; RHO bid ${plain(ov)}.` : 'You are dealer.');
+};
+SETS.push({
+  id: 'opt-uvu', name: 'Unusual vs unusual', refs: 'Options', opt: 'uvu',
+  blurb: 'Partner opens 1♥/1♠ and they bid 2NT or Michaels: cue bids show a good raise or your own major, 3M competes, X shows values.',
+  recipes: (() => {
+    const fit = (r, M) => sp({ [M]: [3, 4] }, [0, 5]);
+    const big4 = (r, M) => sp({ [M]: [4, 5] }, [0, 4]);
+    const nofit = (r, M) => sp({ [M]: [0, 2], [5 - M]: [2, 4] }, [2, 5]);
+    const own = (r, M) => sp({ [M]: [0, 2], [5 - M]: [5, 6] }, [0, 4]);
+    const opener = (r, M) => sp({ [M]: [5, 6] }, [0, 4]);
+    return [
+      uvuDeal('resp', fit, 10, 13, opener, 11, 16), uvuDeal('resp', fit, 10, 13, opener, 11, 16, true), uvuDeal('resp', fit, 6, 9, opener, 11, 16), uvuDeal('resp', big4, 3, 8, opener, 11, 16, true),
+      uvuDeal('resp', nofit, 10, 14, opener, 11, 16), uvuDeal('resp', own, 10, 14, opener, 11, 16), uvuDeal('resp', fit, 6, 9, opener, 11, 16, true),
+      uvuDeal('open', opener, 11, 16, fit, 10, 13), uvuDeal('open', opener, 11, 16, fit, 10, 13, true), uvuDeal('open', opener, 11, 16, own, 10, 14),
+    ];
+  })(),
+});

@@ -80,7 +80,7 @@ const REF_ACOL = {
   OB: 'Acol chart · Opening bids', LTC: 'Acol chart G · Losing trick count', GUIDE: 'Trainer guide (the chart is silent here)',
 };
 // Options played in Acol that its chart doesn't have are labelled as such.
-const OPT_REF = [[/^A\.4way-/, 'Options sheet · Four-way transfers'], [/^C\.inverted-/, 'Options sheet · Inverted minors'], [/^D\.fsf/, 'Options sheet · Fourth suit forcing'], [/^F\.leb-/, 'Options sheet · Lebensohl'], [/^F\.landy-/, 'Options sheet · Landy'], [/^F\.mlandy-/, 'Options sheet · Multi-Landy']];
+const OPT_REF = [[/^A\.4way-/, 'Options sheet · Four-way transfers'], [/^C\.inverted-/, 'Options sheet · Inverted minors'], [/^D\.fsf/, 'Options sheet · Fourth suit forcing'], [/^F\.leb-/, 'Options sheet · Lebensohl'], [/^F\.landy-/, 'Options sheet · Landy'], [/^F\.mlandy-/, 'Options sheet · Multi-Landy'], [/^F\.pre-/, 'Options sheet · Defence to pre-empts'], [/^D\.checkback/, 'Options sheet · Checkback'], [/^F\.multi-/, 'Options sheet · Defence to their Multi'], [/^F\.responsive-/, 'Options sheet · Responsive doubles'], [/^F\.uvu-/, 'Options sheet · Unusual vs unusual'], [/^B\.drury/, 'Options sheet · Drury'], [/^E\.puppet/, 'Options sheet · Puppet Stayman']];
 const refOf = (id, rule) => {
   for (const [re, t] of OPT_REF) if (re.test(rule || '')) return t;
   if (DB.opts.acol && rule === 'A.acol-open-1nt') return 'Acol chart · Opening bids';
@@ -185,6 +185,13 @@ function home() {
     inverted: 'Over 1♣/1♦ with support and no major: 2m = 10+ forcing; 3m = weak. Opener: 2NT balanced 12-14, 3m minimum, a new suit with extras.',
     landy: 'Over their 1NT, instead of Cappelletti: X = penalty (16+) · 2♣ = both majors, 5-4 or better (8+) · 2♦/2♥/2♠ and 3♣ natural · 2NT = both minors. Partner bids his longer major (2♦ with equal length asks for yours), 3M invites, 4M is game.',
     multiLandy: 'Over their 1NT, instead of Cappelletti (turns Landy off): X = penalty (16+) · 2♣ = both majors (5-4+) · 2♦ = one major, six+ (or a good five) · 2♥/2♠ = that major (five+) and a minor (four+) · 2NT = both minors · 3♣/3♦ natural. Over 2♦ partner bids 2♥ (pass or correct), or 2NT (12+) to ask.',
+    defPre: 'Their weak two or three-level pre-empt: X = takeout (12+ over a two, 13+ over a three) · natural overcalls with a good suit · 2NT = 15-18 balanced with a stopper · 3NT natural. After partner\'s double of a weak two, Lebensohl: 2-level = weak, 2NT = relay to 3♣ (weak), 3-level = 8-11, cue = game, asks for a major.',
+    checkback: 'After 1m/1♥ – 1♥/1♠ – 1NT: 2♣ = Checkback, 11+ with five cards in your major. Opener: 2M = three-card support, minimum · 3M = support, maximum · 2♥ = four hearts · 2♦ = no fit, minimum · 2NT = no fit, maximum.',
+    defMulti: 'Their Multi 2♦ (a weak two in a major): X = 13-15 balanced or strong · 2♥/2♠ natural · 2NT = 16-18 balanced · 3♣/3♦ natural · pass, then double their major once known = takeout.',
+    responsive: 'LHO opens, partner doubles (or overcalls), RHO raises: your X = responsive, values (8+ at the two-level, 10+ at the three-level) and the unbid suits. Partner bids his better one.',
+    uvu: 'Partner opens 1♥/1♠ and RHO bids 2NT or Michaels: over 2NT, 3♣ shows hearts and 3♦ spades (a good raise or a forcing suit) · over Michaels, cue their major = a good raise · 3M competitive · 4M to play · X = 10+, no fit.',
+    drury: 'You passed; partner opens 1♥/1♠ in third or fourth seat: 2♣ = three+ trumps, 10-11 (a passed-hand limit raise). Opener: 2M = light or minimum, to play · 4M = a full opening.',
+    puppet: 'Over 2NT (opened with a five-card major too): 3♣ = Puppet Stayman. Opener: 3♥/3♠ = five · 3♦ = a four-card major · 3NT = neither. After 3♦: 3♥ = four spades, 3♠ = four hearts, 4♦ = both.',
     leb: 'They overcall our 1NT at the 2-level: 2-level suit to play · 2NT relay to 3♣ · 3-level suit forcing · cue bid = Stayman · fast denies a stopper, slow shows one · X = penalty.',
   };
   const optBox = ac ? '' : `<div class="sys"><div><span class="eyebrow">Optional conventions</span><p>Switch on any you want to practise. Each adds its own drill, joins Mixed, and changes the answers in the other drills. The chart is unchanged; see the Options sheet.</p>

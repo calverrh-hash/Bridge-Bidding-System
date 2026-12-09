@@ -529,6 +529,50 @@ SETS.push(
 
 // ---------- Mixed ----------
 // Hands taken from every drill except LTC, ordered so every rule comes up before any repeats. See mixSequence.
+// ---------- Option drills: Checkback, Drury, Puppet Stayman ----------
+SETS.push(
+  {
+    id: 'opt-checkback', name: 'Checkback', refs: 'Options', opt: 'checkback',
+    blurb: 'After 1m/1♥ – 1♥/1♠ – 1NT, responder with five cards in his major and 11+ asks with 2♣. Ask, answer, and place the contract.',
+    recipes: (() => {
+      const resp = (lo, hi) => PO({ setup: r => { const M = anyMajor(r); return { south: { lens: rl(r, sp({ [M]: [5, 5], [5 - M]: [0, 3] }, [1, 4])), hcp: [lo, hi] }, north: { lens: sp({ [M]: [2, 3], [5 - M]: [2, 4] }, [2, 5]), hcp: [12, 14], opens: /^1[CD]$/ }, note: 'Partner opened a minor.' }; } });
+      const open = (lo, hi) => SO({ south: { lens: r => rl(r, sp({ 2: [2, 4], 3: [2, 3] }, [2, 5])), hcp: [12, 14], ok: h => isBal(h) && /^1[CD]$/.test(openingBid(h).bid) }, north: { lens: () => sp({ 3: [5, 5], 2: [0, 3] }, [1, 4]), hcp: [lo, hi] } });
+      return [resp(11, 12), resp(11, 12), resp(13, 15), resp(13, 15), open(11, 12), open(13, 15), open(11, 15), resp(6, 10)];
+    })(),
+  },
+  {
+    id: 'opt-drury', name: 'Drury', refs: 'Options', opt: 'drury',
+    blurb: 'You passed; partner opens 1♥/1♠ in third or fourth seat. With support and 10-11, bid 2♣ (Drury); opener says whether he has a full opening.',
+    recipes: (() => {
+      const passed = (lo, hi, t) => rng => {
+        const M = anyMajor(rng);
+        const h = deal(rng, rl(rng, sp({ [M]: t, [5 - M]: [0, 3] }, [0, 5])), lo, hi);
+        if (!h || (openingBid(h) || {}).bid !== 'P') return null;
+        const n = dealOther(rng, h, sp({ [M]: [5, 6], [5 - M]: [0, 3] }, [0, 4]), 10, 16, opensAs(B(1, M)));
+        return deep(h, n, 'S', 'You are dealer.', 2);
+      };
+      const third = (lo, hi) => rng => {
+        const M = anyMajor(rng);
+        const h = deal(rng, rl(rng, sp({ [M]: [5, 6], [5 - M]: [0, 3] }, [0, 4])), lo, hi);
+        if (!h || (openingBid(h) || {}).bid !== B(1, M)) return null;
+        const n = dealOther(rng, h, sp({ [M]: [3, 4] }, [0, 5]), 9, 11, x => (openingBid(x) || {}).bid === 'P');
+        return deep(h, n, 'N', 'Partner passed as dealer.', 2);
+      };
+      return [passed(9, 11, [3, 4]), passed(9, 11, [3, 4]), passed(9, 11, [3, 4]), passed(5, 9, [3, 4]), third(11, 13), third(11, 13), third(14, 16)];
+    })(),
+  },
+  {
+    id: 'opt-puppet', name: 'Puppet Stayman', refs: 'Options', opt: 'puppet',
+    blurb: 'Over 2NT, 3♣ asks for a five-card major, then a four-card one. Ask, answer, and find the fit.',
+    recipes: (() => {
+      const N2 = { lens: 'bal', hcp: [20, 22], opens: '2N' };
+      const resp = (H, S) => PO({ setup: r => ({ south: { lens: rl(r, sp({ 2: H, 3: S }, [1, 5])), hcp: [4, 10] }, north: N2, note: 'Partner opened 2NT (20-22).' }) });
+      const open5 = PO({ setup: r => { const M = anyMajor(r); return { south: { lens: rl(r, sp({ [M]: [3, 3], [5 - M]: [2, 4] }, [1, 5])), hcp: [4, 10] }, north: { lens: sp({ [M]: [5, 5], [5 - M]: [2, 3] }, [2, 3]), hcp: [20, 22], opens: '2N' }, note: 'Partner opened 2NT (20-22).' }; } });
+      const me = (H, S) => SO({ south: { lens: r => rl(r, sp({ 2: H, 3: S }, [2, 4])), hcp: [20, 22], ok: opensAs('2N') }, north: { lens: () => sp({ 2: [3, 4], 3: [3, 4] }, [1, 5]), hcp: [4, 10] } });
+      return [resp([4, 4], [2, 3]), resp([2, 3], [4, 4]), resp([4, 4], [4, 4]), resp([3, 3], [3, 3]), open5, open5, me([5, 5], [2, 3]), me([2, 3], [5, 5]), me([4, 4], [2, 4]), me([2, 3], [2, 3])];
+    })(),
+  },
+);
 const MIXED = {
   id: 'mixed', name: 'Mixed auctions', refs: 'All', last: true, slam: true, helvic: true, mixed: true,
   blurb: 'Hands from every drill, one per drill in each set. Every bid on the chart comes up once before similar hands repeat.',

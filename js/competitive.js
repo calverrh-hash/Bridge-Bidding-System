@@ -771,3 +771,219 @@ function lebCall(h, ours, y) {
   if (n === 5 && /^4[HS]$/.test(ours[4]) && ours[3] === cue3) return AP('Opener chose the contract.');
   return AP('The auction is over for us.');
 }
+
+// ======================================================================
+// Optional conventions (switches): defence to pre-empts, defence to their Multi 2♦,
+// responsive doubles, unusual vs unusual. Each function returns a call, or undefined
+// when its convention has nothing to say (the normal rules then apply).
+// ======================================================================
+const top3 = (h, s) => h[s].filter(c => c >= 12).length >= 2;       // two of A, K, Q
+const goodSuit = (h, s) => h[s].length >= 6 || (h[s].length === 5 && top3(h, s));
+
+// ---------- Defence to their weak twos and three-level pre-empts (option 'defPre') ----------
+// ours: our side's calls from our first call over their pre-empt (passes included); y: their suit; lv: 2 or 3.
+function preShape(h, y) {   // takeout shape: short in theirs, three+ in each unbid major, no void-ish unbid suit
+  const l = L(h);
+  return l[y] <= 2 && [2, 3].filter(s => s !== y).every(s => l[s] >= 3) && [0, 1, 2, 3].filter(s => s !== y).every(s => l[s] >= 2);
+}
+function preOver(h, y, lv) {
+  const p = hcp(h), l = L(h), k = losers(h), held = stop(h, y), Y = SN[y], ob = `${lv}${ST[y]}`;
+  const suits = [3, 2, 1, 0].filter(s => s !== y && goodSuit(h, s)).sort((a, b) => l[b] - l[a]);
+  const lvl = s => cheapest(s, ob);
+  if (lv === 2) {
+    if (isBal(h) && held && p >= 15 && p <= 18) return R('2N', `${p} HCP balanced with ${Y} stopped: 2NT (15-18), natural.`, 'F.pre-2nt');
+    if (isBal(h) && held && p >= 19) return R('3N', `${p} HCP balanced with ${Y} stopped: 3NT.`, 'F.pre-3nt');
+  } else if (held && p >= 16 && p <= 21 && (isBal(h) || suits.some(s => s < 2 && l[s] >= 6))) return R('3N', `${p} HCP with ${Y} stopped: 3NT, to play. Over a three-level pre-empt 3NT is natural (16-21).`, 'F.pre-3nt');
+  const M = suits.find(s => s >= 2 && l[s] >= 6);
+  if (M !== undefined && (p >= 16 || k <= 5)) return R(B(4, M), `${p} HCP, ${k} losers and ${NUM[l[M]]} ${SN[M]}: bid game, 4${SY[M]}.`, 'F.pre-overcall');
+  if (preShape(h, y) && (p >= (lv === 2 ? 12 : 13) || (p >= 11 && l[y] <= 1 && lv === 2))) return R('X', `${p} HCP, short in ${Y} and support for the other suits: double for takeout.`, 'F.pre-double');
+  const s = suits[0];
+  if (s !== undefined && lvl(s) <= 3 && p >= (lvl(s) === 2 ? 10 : 12) && p <= 17) return R(B(lvl(s), s), `${p} HCP with ${l[s] >= 6 ? NUM[l[s]] : 'a good five'} ${SN[s]}: overcall ${plain(B(lvl(s), s))}.`, 'F.pre-overcall');
+  if (p >= 17 && l[y] <= 2) return R('X', `${p} HCP: too strong to pass. Double first, then bid again.`, 'F.pre-double');
+  return R('P', `${p} HCP and no good action over their ${plain(ob)}: pass. ${l[y] >= 4 ? `With ${l[y]} ${Y} you are happy to defend.` : ''}`.trim(), 'F.pre-pass');
+}
+// Partner doubled their pre-empt for takeout; RHO passed. Over a 2-level pre-empt we play Lebensohl:
+// 2-level = 0-7 · 2NT = relay to 3♣ (weak, suit needs the 3-level) · 3-level new suit = 8-11 · cue = 12+ asks for a major · 3NT/4M = to play.
+function preAdvance(h, y, lv) {
+  const p = hcp(h), l = L(h), held = stop(h, y), ob = `${lv}${ST[y]}`, Y = SN[y];
+  const unb = [0, 1, 2, 3].filter(s => s !== y);
+  const best = unb.filter(s => s >= 2 && l[s] >= 4).sort((a, b) => l[b] - l[a] || b - a)[0] ?? unb.slice().sort((a, b) => l[b] - l[a] || b - a)[0];
+  if (((l[y] >= 5 && top3(h, y)) || (l[y] >= 4 && h[y].filter(c => c >= 12).length >= 3)) && p >= 8) return R('P', `Partner's double is for takeout, but you hold ${l[y]} good ${Y}: pass, for penalties.`, 'F.pre-advance');
+  const maj = unb.filter(s => s >= 2 && l[s] >= 4).sort((a, b) => l[b] - l[a] || b - a);
+  if (lv === 3) {
+    if (p >= 10) {
+      if (maj.length && l[maj[0]] >= 4) return R(B(4, maj[0]), `Partner doubled ${plain(ob)} for takeout. With ${p} HCP and ${l[maj[0]]} ${SN[maj[0]]}: game, 4${SY[maj[0]]}.`, 'F.pre-advance');
+      if (held) return R('3N', `Partner doubled for takeout. ${p} HCP with ${Y} stopped: 3NT.`, 'F.pre-advance');
+    }
+    const b = B(cheapest(best, ob), best);
+    return R(b, `Partner doubled ${plain(ob)} for takeout. Bid your best suit${best >= 2 ? ' (a major first)' : ''}: ${plain(b)}.`, 'F.pre-advance');
+  }
+  // Over a weak two: Lebensohl.
+  if (p >= 12) {
+    const M5 = maj.find(s => l[s] >= 5);
+    if (M5 !== undefined) return R(B(4, M5), `Game values (${p}) and five+ ${SN[M5]}: 4${SY[M5]}.`, 'F.pre-leb-game');
+    if (maj.length) return R(B(3, y), `Game values (${p}) and four ${SN[maj[0]]}: cue-bid 3${SY[y]}. It asks partner for a four-card major.`, 'F.pre-leb-game');
+    if (held) return R('3N', `Game values (${p}), no four-card major, ${Y} stopped: 3NT.`, 'F.pre-leb-game');
+    return R(B(3, y), `Game values (${p}) but no ${Y.replace(/s$/, '')} stopper: cue-bid 3${SY[y]} and let partner choose.`, 'F.pre-leb-game');
+  }
+  const lvl = cheapest(best, ob);
+  if (p >= 8) {
+    if (lvl === 2) return R(B(3, best), `Partner doubled for takeout. With ${p} HCP (8-11), jump to 3${SY[best]}: constructive. (2${SY[best]} would be weak.)`, 'F.pre-leb-constructive');
+    return R(B(3, best), `Partner doubled for takeout. With ${p} HCP (8-11), bid 3${SY[best]} directly: constructive. (2NT first would be weak.)`, 'F.pre-leb-constructive');
+  }
+  if (lvl === 2) return R(B(2, best), `Partner doubled for takeout. With ${p} HCP (0-7), bid your best suit at the two-level: 2${SY[best]}.`, 'F.pre-leb-weak');
+  return R('2N', `Partner doubled for takeout. With ${p} HCP (0-7) your suit, ${SN[best]}, needs the three-level: 2NT (Lebensohl) first. Partner bids 3♣; you pass or bid 3${SY[best]}.`, 'F.pre-leb-weak');
+}
+function preCall(h, ours, y, lv) {
+  const p = hcp(h), l = L(h), n = ours.length, c = ours[0], a = ours[1], ob = `${lv}${ST[y]}`;
+  if (n === 0) return preOver(h, y, lv);
+  if (n === 1) {
+    if (c === 'X') return preAdvance(h, y, lv);
+    if (c === 'P') return AP('');
+    if (/^[234][CDHS]$/.test(c) && c[1] !== ST[y]) {   // partner overcalled
+      const s = ST.indexOf(c[1]);
+      if (s >= 2 && l[s] >= 3 && +c[0] <= 3 && p >= 11) return R(B(4, s), `Partner's ${plain(c)} overcall shows a good suit. With ${l[s]} ${SN[s]} and ${p} HCP: game, 4${SY[s]}.`, 'F.pre-advance');
+      return R('P', `Partner's ${plain(c)} is to play: pass.`, 'F.pre-advance');
+    }
+    if (c === '2N' && p >= 8) return R('3N', `Partner's 2NT shows 15-18 balanced. With ${p}: 3NT.`, 'F.pre-advance');
+    return R('P', `Partner chose the contract: pass.`, 'F.pre-advance');
+  }
+  if (n === 2) {   // doubler's rebid
+    if (c !== 'X') return AP('Partner chose the contract.');
+    if (a === '2N' && lv === 2) return R('3C', `Partner's 2NT is Lebensohl: bid 3♣, as asked.`, 'F.pre-leb-answer');
+    if (a === B(3, y)) {
+      const M = [3, 2].filter(s => s !== y && l[s] >= 4)[0];
+      if (M !== undefined) return R(B(cheapest(M, a) === 3 ? 3 : 4, M), `Partner's cue bid asks for a four-card major: ${plain(B(cheapest(M, a), M))}.`, 'F.pre-leb-answer');
+      if (stop(h, y)) return R('3N', `Partner's cue bid asks. No four-card major, ${SN[y]} stopped: 3NT.`, 'F.pre-leb-answer');
+      const m = l[1] > l[0] ? 1 : 0; return R(B(4, m), `Partner's cue bid asks. No major and no stopper: your longer minor, 4${SY[m]}.`, 'F.pre-leb-answer');
+    }
+    if (/^[23][CDHS]$/.test(a)) {
+      const s = ST.indexOf(a[1]), weak = lv === 2 && (+a[0] === 2), cons = lv === 2 && +a[0] === 3;
+      if (weak) return p >= 18 && l[s] >= 4 ? R(B(3, s), `Partner's 2${SY[s]} is weak (0-7). With ${p} and four ${SN[s]}, raise: 3${SY[s]}.`, 'F.pre-leb-answer') : R('P', `Partner's 2${SY[s]} is weak (0-7): pass.`, 'F.pre-leb-answer');
+      if (cons) {
+        if (s >= 2 && l[s] >= 3 && (p >= 15 || losers(h) <= 6)) return R(B(4, s), `Partner's 3${SY[s]} shows 8-11. With ${p} and ${l[s]} ${SN[s]}: game, 4${SY[s]}.`, 'F.pre-leb-answer');
+        if (stop(h, y) && p >= 16) return R('3N', `Partner's 3${SY[s]} shows 8-11. With ${p} and ${SN[y]} stopped: 3NT.`, 'F.pre-leb-answer');
+        return R('P', `Partner's 3${SY[s]} shows 8-11. With ${p}, no game: pass.`, 'F.pre-leb-answer');
+      }
+      return R('P', `Partner chose ${SN[s]}: pass.`, 'F.pre-advance');
+    }
+    return AP('Partner chose the contract.');
+  }
+  if (n === 3 && c === 'X' && a === '2N' && ours[2] === '3C') {
+    const unb = [0, 1, 2, 3].filter(s => s !== y), best = unb.filter(s => s >= 2 && l[s] >= 4).sort((x1, x2) => l[x2] - l[x1] || x2 - x1)[0] ?? unb.slice().sort((x1, x2) => l[x2] - l[x1] || x2 - x1)[0];
+    return best === 0 ? R('P', `You relayed to show a weak hand; clubs is your suit: pass.`, 'F.pre-leb-weak') : R(B(3, best), `You relayed to show a weak hand: now 3${SY[best]}, to play.`, 'F.pre-leb-weak');
+  }
+  if (n === 3 && c === 'X' && a === B(3, y)) {   // advancer after the doubler's answer to the cue
+    const z = ours[2]; if (gameBid(z)) return AP('Partner chose the game.');
+    const zs = ST.indexOf(z[1]);
+    if (zs < 2) return R(B(5, zs), `Partner has no major and no stopper: play the minor game, 5${SY[zs]}.`, 'F.pre-leb-game');
+    if (zs >= 2 && l[zs] >= 4) return R(B(4, zs), `Partner has four ${SN[zs]} too: 4${SY[zs]}.`, 'F.pre-leb-game');
+    return stop(h, y) ? R('3N', `No major fit, and you hold ${SN[y]}: 3NT.`, 'F.pre-leb-game') : R(B(4, [3, 2].find(s => s !== y && l[s] >= 4) ?? zs), `No stopper: play the major: ${plain(B(4, [3, 2].find(s => s !== y && l[s] >= 4) ?? zs))}.`, 'F.pre-leb-game');
+  }
+  return AP('The auction is over for us.');
+}
+
+// ---------- Defence to their Multi 2♦ (option 'defMulti') ----------
+// X = 13-15 balanced, or 16+ (strong) · 2♥/2♠ natural (good five+, 11-16) · 2NT = 16-18 balanced · 3♣/3♦ natural (six+).
+// Pass, then double their major once it's known = takeout.
+function multiOver(h) {
+  const p = hcp(h), l = L(h), bal = isBal(h);
+  if (bal && p >= 16 && p <= 18) return R('2N', `${p} HCP balanced: 2NT (16-18) over their Multi.`, 'F.multi-2nt');
+  if (bal && p >= 13 && p <= 15) return R('X', `${p} HCP balanced: double (13-15 balanced, or a strong hand). It says nothing about diamonds.`, 'F.multi-double');
+  if (p >= 19) return R('X', `${p} HCP: double first (13-15 balanced or strong); you'll bid again.`, 'F.multi-double');
+  const M = [3, 2].find(s => goodSuit(h, s));
+  if (M !== undefined && p >= 11) return R(B(2, M), `${p} HCP with ${l[M] >= 6 ? NUM[l[M]] : 'a good five'} ${SN[M]}: 2${SY[M]}, natural.`, 'F.multi-overcall');
+  const m = [1, 0].find(s => l[s] >= 6 && top3(h, s));
+  if (m !== undefined && p >= 11) return R(B(3, m), `${p} HCP with ${NUM[l[m]]} good ${SN[m]}: 3${SY[m]}, natural.`, 'F.multi-overcall');
+  return R('P', `${p} HCP${p >= 11 ? ', no balanced 13-15 and no good suit' : ''}: pass for now. Once their major is known you can double it for takeout.`, 'F.multi-pass');
+}
+// After pass – (2♥ pass-or-correct) – (pass or 2♠): their major M is now known.
+function multiLater(h, M) {
+  const p = hcp(h), l = L(h);
+  if (l[M] <= 2 && p >= 12 && [0, 1, 2, 3].filter(s => s !== M).every(s => l[s] >= 3)) return R('X', `Their major is ${SN[M]}. Short in ${SN[M]}, ${p} HCP and support for the rest: double, for takeout.`, 'F.multi-later');
+  const s = [3, 2, 1, 0].find(x => x !== M && goodSuit(h, x));
+  if (s !== undefined && p >= 12) { const b = B(cheapest(s, B(2, M)), s); return R(b, `Their major is ${SN[M]}. With ${p} and good ${SN[s]}: ${plain(b)}.`, 'F.multi-later'); }
+  return R('P', `Their major is ${SN[M]}. Nothing to add: pass.`, 'F.multi-later');
+}
+// Partner of the Multi defender: answer partner's action once their major M is known (or 0 if not).
+function multiAdvance(h, c, M) {
+  const p = hcp(h), l = L(h);
+  if (c === '2N') return p >= 9 ? R('3N', `Partner's 2NT shows 16-18 balanced. With ${p}: 3NT.`, 'F.multi-advance') : R('P', `Partner's 2NT shows 16-18. With ${p}: pass.`, 'F.multi-advance');
+  if (c === 'X') {
+    if (M >= 2 && l[M] >= 4 && p >= 7) return R('X', `Partner's double shows 13-15 balanced (or strong). You have ${l[M]} ${SN[M]} and ${p} HCP: double them, for penalties.`, 'F.multi-advance');
+    if (p >= 11) { const o = [2, 3].find(s => s !== M && l[s] >= 5); return o !== undefined ? R(B(4, o), `Partner shows 13-15 balanced (two+ ${SN[o]}). With ${p} and ${NUM[l[o]]} ${SN[o]}: 4${SY[o]}.`, 'F.multi-advance') : R('3N', `Partner shows 13-15 balanced. With ${p}: 3NT.`, 'F.multi-advance'); }
+    const s = [3, 2, 1, 0].filter(x => x !== M && l[x] >= 5)[0];
+    if (s !== undefined) { const b = B(cheapest(s, B(2, M)), s); return R(b, `Partner shows 13-15 balanced. With ${p} and five ${SN[s]}: ${plain(b)}, to play.`, 'F.multi-advance'); }
+    return R('P', `Partner shows 13-15 balanced. With ${p} and nothing to say: pass.`, 'F.multi-advance');
+  }
+  if (/^[23][CDHS]$/.test(c)) { const s = ST.indexOf(c[1]); return s >= 2 && l[s] >= 3 && p >= 12 ? R(B(4, s), `Partner's ${plain(c)} is natural. With ${l[s]} ${SN[s]} and ${p}: 4${SY[s]}.`, 'F.multi-advance') : R('P', `Partner's ${plain(c)} is natural: pass.`, 'F.multi-advance'); }
+  return R('P', 'Pass.', 'F.multi-advance');
+}
+
+// ---------- Responsive doubles (option 'responsive') ----------
+// LHO opened 1x, partner doubled for takeout (or overcalled 1y/2y), RHO raised to 2x or 3x.
+// X = responsive: values (8+ at the 2-level, 10+ at the 3-level) and the unbid suits, no clear bid.
+function respDbl(h, x, pc, raise) {
+  const p = hcp(h), l = L(h), lv = +raise[0], need = lv === 2 ? 8 : 10;
+  const ov = pc === 'X' ? -1 : ST.indexOf(pc[1]);
+  const unb = [0, 1, 2, 3].filter(s => s !== x && s !== ov);
+  const bid = s => B(cheapest(s, raise), s);
+  if (ov >= 0 && l[ov] >= 3) return p >= 6 ? R(bid(ov), `Partner overcalled ${SN[ov]} and you have ${l[ov]}: raise, ${plain(bid(ov))}.`, 'F.responsive-raise') : R('P', `Only ${p} HCP: pass.`, 'F.responsive-pass');
+  if (p < 6) return R('P', `${p} HCP: too weak to compete. Pass.`, 'F.responsive-pass');
+  if (ov < 0) {   // partner doubled for takeout
+    const maj4 = unb.filter(s => s >= 2 && l[s] >= 4), mins = unb.filter(s => s < 2);
+    if (maj4.length === 2 && p >= need) return R('X', `${p} HCP and four cards in both majors: responsive double. Partner picks his major.`, 'F.responsive-double');
+    if (maj4.length >= 1) { const M = maj4.sort((a, b) => l[b] - l[a] || b - a)[0]; if (+bid(M)[0] <= 3 || p >= 11) return R(bid(M), `Partner's double asks for your suits; with ${l[M]} ${SN[M]}, bid them: ${plain(bid(M))}.`, 'F.responsive-natural'); }
+    if (!maj4.length && mins.length === 2 && mins.every(s => l[s] >= 4) && p >= need) return R('X', `${p} HCP, no four-card major, and both minors: responsive double. Partner picks his minor.`, 'F.responsive-double');
+  } else if (p >= need && unb.every(s => l[s] >= 4)) return R('X', `${p} HCP and four+ cards in each of ${unb.map(s => SN[s]).join(' and ')}, no fit for partner: responsive double. Partner picks one.`, 'F.responsive-double');
+  const five = unb.filter(s => l[s] >= 5).sort((a, b) => l[b] - l[a])[0];
+  if (five !== undefined && (+bid(five)[0] <= 2 || p >= (lv === 2 ? 8 : 10)) && +bid(five)[0] <= 3) return R(bid(five), `${p} HCP with ${NUM[l[five]]} ${SN[five]}: bid them, ${plain(bid(five))}.`, 'F.responsive-natural');
+  if (p >= 11 && stop(h, x)) return R(lv === 2 ? '2N' : '3N', `${p} HCP with their suit stopped: ${lv === 2 ? '2NT' : '3NT'}.`, 'F.responsive-natural');
+  return R('P', `${p} HCP and no clear action: pass.`, 'F.responsive-pass');
+}
+// The doubler / overcaller after partner's responsive double: bid the better unbid suit, cheapest level.
+function respDblAnswer(h, x, pc, raise) {
+  const l = L(h), ov = pc === 'X' ? -1 : ST.indexOf(pc[1]);
+  let unb = [3, 2, 1, 0].filter(s => s !== x && s !== ov), what = 'the unbid suits';
+  if (ov < 0) { if (x >= 2) { unb = [1, 0]; what = 'both minors (he would bid a four-card major)'; } else { unb = [3, 2]; what = 'both majors'; } }
+  const s = unb.sort((a, b) => l[b] - l[a] || b - a)[0], b = B(cheapest(s, raise), s);
+  return R(b, `Partner's double is responsive: values and ${what}. Pick your best: ${plain(b)}.`, 'F.responsive-answer');
+}
+
+// ---------- Unusual vs unusual (option 'uvu') ----------
+// Partner opened 1♥/1♠; RHO bid 2NT (both minors) or a Michaels cue bid (the other major and a minor).
+// Over 2NT: 3♣ = good raise of hearts / or hearts (5+) · 3♦ = spades: the lower cue shows the lower major.
+// Over Michaels: cue their major = limit+ raise. 3M = competitive raise · 4M = to play · X = 10+, no fit.
+function uvuCall(h, M, ov) {
+  const p = hcp(h), l = L(h), k = losers(h), OM = 5 - M, f = l[M];
+  if (ov === '2N') {
+    if (f >= 3 && p >= 10) { const b = M === 2 ? '3C' : '3D'; return R(b, `Partner opened 1${SY[M]}; their 2NT shows both minors. ${p} HCP and ${f} ${SN[M]}: a good raise. Cue ${plain(b)} (the lower cue shows the lower major, ${M === 2 ? 'hearts' : 'spades'}).`, 'F.uvu-cue'); }
+    if (l[OM] >= 5 && p >= 10) { const b = OM === 2 ? '3C' : '3D'; return R(b, `${p} HCP with five+ ${SN[OM]} and no fit: cue ${plain(b)}, showing ${SN[OM]}, forcing.`, 'F.uvu-cue'); }
+  } else {
+    const cue = B(cheapest(OM, ov), OM);
+    if (f >= 3 && p >= 10) return R(cue, `Partner opened 1${SY[M]}; their ${plain(ov)} is Michaels (${SN[OM]} and a minor). ${p} HCP and ${f} ${SN[M]}: cue their major, ${plain(cue)}: a limit raise or better.`, 'F.uvu-cue');
+  }
+  if (f >= 4 && (p <= 9 && k <= 8)) return R(B(4, M), `${f} ${SN[M]} and ${k} losers but only ${p} HCP: jump to 4${SY[M]}, to play (and to shut them out).`, 'F.uvu-raise');
+  if (f >= 3 && p >= 6) return R(B(3, M), `${f} ${SN[M]} and ${p} HCP: 3${SY[M]}, a competitive raise.`, 'F.uvu-raise');
+  if (p >= 10) return R('X', `${p} HCP and no fit: double. It shows values and says you can punish one of their suits.`, 'F.uvu-double');
+  return R('P', `${p} HCP and no fit for ${SN[M]}: pass.`, 'F.uvu-pass');
+}
+// Opener's next call. M: his suit; ov: their call; r: partner's action.
+function uvuOpener(h, M, ov, r) {
+  const p = hcp(h), l = L(h), k = losers(h), OM = 5 - M;
+  if (r === 'P' || gameBid(r)) return AP('');
+  const cueM = ov === '2N' ? (M === 2 ? '3C' : '3D') : B(cheapest(OM, ov), OM);
+  const cueOM = ov === '2N' ? (OM === 2 ? '3C' : '3D') : null;
+  if (r === cueM) return p >= 15 || k <= 6 ? R(B(4, M), `Partner's cue shows a good raise (10+). With ${p} HCP and ${k} losers: game, 4${SY[M]}.`, 'F.uvu-opener') : R(B(cheapest(M, r), M), `Partner's cue shows a good raise. With a minimum: ${plain(B(cheapest(M, r), M))}.`, 'F.uvu-opener');
+  if (r === cueOM) return l[OM] >= 3 ? R(B(4, OM), `Partner's cue shows five+ ${SN[OM]}, forcing. With ${l[OM]}: 4${SY[OM]}.`, 'F.uvu-opener') : l[M] >= 6 ? R(B(4, M), `No ${SN[OM]} fit; with six ${SN[M]}: 4${SY[M]}.`, 'F.uvu-opener') : R('3N', `No fit for ${SN[OM]}: 3NT.`, 'F.uvu-opener');
+  if (r === B(3, M)) return k <= 5 ? R(B(4, M), `Partner's 3${SY[M]} is competitive. With ${k} losers: 4${SY[M]}.`, 'F.uvu-opener') : R('P', `Partner's 3${SY[M]} is competitive: pass.`, 'F.uvu-opener');
+  if (r === 'X') return R('P', `Partner's double shows 10+ and no fit: pass, and let him punish them.`, 'F.uvu-opener');
+  return AP('');
+}
+function uvuNext(h, M, ov, r, o2) {   // responder after a minimum answer to the cue
+  const p = hcp(h);
+  if (gameBid(o2) || o2 === 'P') return AP('');
+  const k = losers(h);
+  if (o2 === B(3, M)) return p >= 13 || k <= 7 ? R(B(4, M), `Opener shows a minimum (about 7 losers), but you have ${p} HCP and ${k} losers: 24 − (${k} + 7) = ${17 - k} tricks. Game, 4${SY[M]}.`, 'F.uvu-next') : R('P', `Opener has a minimum (about 7 losers). With ${p} HCP and ${k} losers, 24 − (${k} + 7) = ${17 - k} tricks: pass.`, 'F.uvu-next');
+  return AP('');
+}

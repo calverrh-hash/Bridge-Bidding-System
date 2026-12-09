@@ -12,6 +12,7 @@ const AP = why => ({ bid: 'P', why, id: 'auto.pass', ref: '', auto: true });
 // The 2NT structure, shared by a 2NT opening (pm = 3) and 2♣-2♦-2NT (pm = 1).
 // seq starts at the 2NT bid.
 function nt2(seq, h, pm) {
+  if (SYS.puppet) { const c = puppetCall(seq, h, pm); if (c) return c; }
   const n = seq.length, r = seq[1], l = L(h), p = hcp(h);
   if (n === 1) return over2Nx(h, pm);
   if (n === 2) {
@@ -646,6 +647,8 @@ function chartSysCall(seq, h) {
   const n = seq.length;
   if (n === 0) return openingBid(h);
   const o = seq[0];
+  if (SYS.drury) { const d = druryCall(seq, h); if (d) return d; if (o === 'P' && n === 1) return openingBid(h); if (o === 'P' && n >= 2 && /^1[HS]$/.test(seq[1])) return chartSysCall(seq.slice(1), h); }
+  if (SYS.checkback) { const c = checkbackCall(seq, h); if (c) return c; }
   // After a pass, partner may pass too (the hand is passed out). The chart has no
   // passed-hand auctions, so an opening in second or fourth seat stops the auction.
   if (o === 'P') {
@@ -692,9 +695,14 @@ function competitive(st, h) {
   const oneSuit = c => /^1[CDHS]$/.test(c), suit = c => ST.indexOf(c[1]);
   // RHO has just opened: overcall, takeout double, Michaels, Unusual 2NT, or Cappelletti over 1NT.
   if (bids.length === 1 && open.by === rho && last === open) {
+    if (SYS.defPre && /^(2[DHS]|3[CDHS])$/.test(open.call)) return preOver(h, suit(open.call), +open.call[0]);
     if (open.call === '1N') return vs1NT(h);
     if (oneSuit(open.call)) return overcall(h, suit(open.call));
   }
+  // Options: their pre-empt doubled by partner (Lebensohl advance); responsive doubles; unusual vs unusual.
+  if (SYS.defPre && bids.length === 2 && open.by === lho && /^(2[DHS]|3[CDHS])$/.test(open.call) && bids[1].by === partner && bids[1].call === 'X' && last.by === rho && last.call === 'P') return preAdvance(h, suit(open.call), +open.call[0]);
+  if (SYS.responsive && bids.length === 3 && open.by === lho && oneSuit(open.call) && bids[1].by === partner && bids[2].by === rho && last === bids[2] && /^[23]/.test(bids[2].call) && bids[2].call[1] === open.call[1] && (bids[1].call === 'X' || /^[12][CDHS]$/.test(bids[1].call))) return respDbl(h, suit(open.call), bids[1].call, bids[2].call);
+  if (SYS.uvu && bids.length === 2 && open.by === partner && /^1[HS]$/.test(open.call) && bids[1].by === rho && last === bids[1] && (bids[1].call === '2N' || bids[1].call === open.call.replace('1', '2'))) return uvuCall(h, suit(open.call), bids[1].call);
   // Partner opened 1 of a suit and RHO has just overcalled at the 1-level: negative double.
   if (bids.length === 2 && open.by === partner && oneSuit(open.call) && bids[1].by === rho && oneSuit(bids[1].call) && last === bids[1]) {
     return negDbl(h, suit(open.call), suit(bids[1].call));

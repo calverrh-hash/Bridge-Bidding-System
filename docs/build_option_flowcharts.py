@@ -79,6 +79,69 @@ CHARTS = {
             [('q', 'None of these'), ('you', '<b>Pass</b>')],
         ],
         'Multi-Landy shows every major-suit hand: both majors (2♣), one major (2♦), or a major and a minor (2♥/2♠).'),
+    'Defence_to_Preempts_Flowchart': (
+        'Defence to pre-empts', 'RHO opens a weak two (or a three-level pre-empt)', 'What do you hold?', [
+            [('q', 'Short in their suit, support for the rest<br>12+ (13+ over a three)'), ('you', '<b>X</b>: takeout'), ('pa', 'Lebensohl (over a two):<br>0-7: 2-level suit, or <b>2NT</b> → 3♣ → your suit<br>8-11: 3-level suit<br>12+: <b>cue</b> (asks for a major), 3NT, 4M'), ('next', 'Over 2NT: <b>3♣</b><br>over the cue: four-card major, else 3NT, else 4m')],
+            [('q', 'Balanced 15-18,<br>their suit stopped'), ('you', '<b>2NT</b>'), ('pa', '3NT with 8+')],
+            [('q', 'Good suit (six, or a good five)'), ('you', '<b>Overcall</b>: 10+ at the 2-level, 12+ at the 3-level'), ('pa', 'Raise a major to game with three and 11+')],
+            [('q', 'Six-card major, 16+ or ≤5 losers'), ('you', '<b>4M</b>')],
+            [('q', 'Balanced 19+ (16-21 over a three), stopped'), ('you', '<b>3NT</b>')],
+            [('q', 'None of these'), ('you', '<b>Pass</b>')],
+        ],
+        'Over a three-level pre-empt, partner of the doubler bids his best suit (a major first), game with 10+, or passes with a trump stack.'),
+    'Checkback_Flowchart': (
+        'Checkback', '1♣/1♦/1♥ – 1♥/1♠ – 1NT (12-14) – ?', 'Responder: what do you hold?', [
+            [('q', 'Five cards in your major, 11+'), ('you', '<b>2♣</b>: Checkback'), ('pa', '<b>2M</b>: three, minimum<br><b>3M</b>: three, maximum<br><b>2♥</b>: four hearts<br><b>2♦</b>: no fit, minimum<br><b>2NT</b>: no fit, maximum'), ('next', 'Fit: <b>4M</b> (13+) or 3M invite<br>no fit: <b>3NT</b> (13+) or 2NT invite')],
+            [('q', 'Six cards in your major'), ('you', '2M (weak) · 3M (11-12) · 4M (13+)')],
+            [('q', 'Four-card major only'), ('you', 'Pass (≤10) · 2NT (11-12) · 3NT (13+)')],
+        ],
+        'Opener answers support first, then four hearts, then shows minimum (2♦) or maximum (2NT).'),
+    'Defence_to_Multi_Flowchart': (
+        'Defence to their Multi 2♦', 'RHO opens 2♦: a weak two in hearts or spades', 'What do you hold?', [
+            [('q', '13-15 balanced, or 19+'), ('you', '<b>X</b>'), ('pa', 'Wait for their major, then:<br>X with four+ of it (penalty)<br>11+: 3NT (4M with five)<br>weak with five: bid it')],
+            [('q', '16-18 balanced'), ('you', '<b>2NT</b>'), ('pa', '3NT with 9+')],
+            [('q', 'Good major (11+)'), ('you', '<b>2♥ / 2♠</b> natural')],
+            [('q', 'Six good clubs or diamonds'), ('you', '<b>3♣ / 3♦</b> natural')],
+            [('q', 'Takeout shape, 12+'), ('you', '<b>Pass</b>'), ('next', 'They show their major (2♥ pass-or-correct, 2♠)'), ('end', '<b>X</b> = takeout of it; partner answers with Lebensohl')],
+            [('q', 'None of these'), ('you', '<b>Pass</b>')],
+        ],
+        'Pass and double later: once you know their major, a double is takeout, just as over a weak two.'),
+    'Responsive_Doubles_Flowchart': (
+        'Responsive doubles', 'LHO opens 1x, partner doubles (or overcalls), RHO raises', 'What do you hold? (8+ at the two-level, 10+ at the three)', [
+            [('q', 'Partner doubled; both unbid minors (no four-card major)'), ('you', '<b>X</b>: responsive'), ('pa', 'His better minor')],
+            [('q', 'Partner doubled a minor; both majors'), ('you', '<b>X</b>: responsive'), ('pa', 'His better major')],
+            [('q', 'One four-card unbid major'), ('you', '<b>Bid it</b>')],
+            [('q', 'Partner overcalled; both unbid suits, no fit'), ('you', '<b>X</b>: responsive'), ('pa', 'His better one')],
+            [('q', 'Fit for partner\'s overcall'), ('you', '<b>Raise</b>')],
+            [('q', 'Five-card suit / their suit stopped, 11+'), ('you', '<b>Bid it</b> / <b>NT</b>')],
+        ],
+        'The double says: I have values and the unbid suits, but no clear bid. Partner chooses.'),
+    'Unusual_vs_Unusual_Flowchart': (
+        'Unusual vs unusual', 'Partner opens 1♥/1♠; RHO bids 2NT (minors) or Michaels', 'What do you hold?', [
+            [('q', 'Three+ trumps, 10+'), ('you', 'Over 2NT: <b>3♣</b> (hearts) / <b>3♦</b> (spades)<br>over Michaels: <b>cue their major</b>'), ('pa', '<b>4M</b> with 15+ or ≤6 losers<br>else 3M'), ('next', 'Over 3M: game with 13+ or ≤7 losers')],
+            [('q', 'Over 2NT: five+ of the other major, 10+'), ('you', 'The other cue: forcing'), ('pa', '4 of your major with three, else 3NT')],
+            [('q', 'Three+ trumps, 6-9'), ('you', '<b>3M</b>: competitive')],
+            [('q', 'Four+ trumps, weak and shapely'), ('you', '<b>4M</b>')],
+            [('q', '10+, no fit'), ('you', '<b>X</b>'), ('pa', 'Pass: defend')],
+            [('q', 'None of these'), ('you', '<b>Pass</b>')],
+        ],
+        'Over 2NT the lower cue (3♣) shows the lower major (hearts), the higher cue (3♦) shows spades.'),
+    'Drury_Flowchart': (
+        'Drury', 'You passed; partner opens 1♥/1♠ in third or fourth seat', 'What do you hold?', [
+            [('q', 'Three+ trumps, 10-11<br>(9 with ≤8 losers)'), ('you', '<b>2♣</b>: Drury'), ('pa', '<b>2M</b>: light or minimum<br><b>4M</b>: full opening (14+ or ≤6 losers)'), ('next', 'Pass')],
+            [('q', 'Three+ trumps, 6-9'), ('you', '<b>2M</b>')],
+            [('q', 'Four trumps'), ('you', 'Bergen as usual, unless 10-11 (Drury)')],
+            [('q', 'No fit'), ('you', '1NT / new suit as usual')],
+        ],
+        'Drury lets you show a limit raise at the two-level, so a light third-seat opener can stop in 2M.'),
+    'Puppet_Stayman_Flowchart': (
+        'Puppet Stayman', 'Partner opens 2NT (20-22, may hold a five-card major)', 'What do you hold? (4+ HCP)', [
+            [('q', 'Three or four cards in a major (no five)'), ('you', '<b>3♣</b>: Puppet'), ('pa', '<b>3♥/3♠</b>: five<br><b>3♦</b>: a four-card major<br><b>3NT</b>: neither'), ('next', 'Over 3♥/3♠: 4M with three, else 3NT<br>over 3♦: <b>3♥</b> = 4♠ · <b>3♠</b> = 4♥ · <b>4♦</b> = both · 3NT = none'), ('end', 'Opener: 4M with the fit, else 3NT')],
+            [('q', 'Five-card major'), ('you', 'Transfer (3♦ / 3♥)')],
+            [('q', 'Six-card major, game'), ('you', 'Texas (4♦ / 4♥)')],
+            [('q', 'No major'), ('you', '<b>3NT</b>')],
+        ],
+        'After 3♦ responder bids the major he does NOT hold, so the 2NT opener declares the 4-4 fit.'),
 }
 
 CSS = '''

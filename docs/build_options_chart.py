@@ -40,6 +40,39 @@ sections = [
    '<b>X</b> = penalty (16+) · <b>2♣</b> = both majors, 5-4+, answered as in Landy · <b>2NT</b> = both minors · <b>3♣ / 3♦</b> natural, six+.',
    '<b>2♦</b> = one major, six+ (or a good five). Partner: <b>2♥</b> = pass or correct (you pass with hearts, bid 2♠ with spades) · <b>2NT</b> = 12+, asks: <b>3M</b> minimum, <b>4M</b> maximum (12+ or ≤6 losers).',
    '<b>2♥ / 2♠</b> = that major (five+) and a minor (four+). Partner: pass with two+ · 3M invite / 4M game with three+ · <b>2NT</b> with one or none asks for the minor (3♣ / 3♦).']),
+ ('Defence to pre-empts', 'Their weak two or three-level pre-empt', [
+   '<b>X</b> = takeout: short in theirs, three+ in the other suits, 12+ over a two (13+ over a three); or any 17+.',
+   'Overcall a good suit (six, or a good five): 10+ at the two-level, 12+ at the three-level · <b>4M</b> with six and 16+ or ≤5 losers.',
+   '<b>2NT</b> = 15-18 balanced with a stopper · <b>3NT</b> = 19+ (over a three-level pre-empt: 16-21, natural).',
+   '<b>Partner doubled a weak two (Lebensohl):</b> 2-level suit = 0-7 · <b>2NT</b> = relay to 3♣ (weak, your suit needs the three-level) · 3-level suit = 8-11 · <b>cue</b> = 12+, asks for a four-card major · 3NT / 4M to play · pass with a trump stack.',
+   'Over a three-level double: bid your best suit (a major first); 10+ bids game.']),
+ ('Checkback', 'After 1m/1♥ – 1♥/1♠ – 1NT (12-14)', [
+   '<b>2♣</b> = 11+ with five cards in your major. (With six, bid it; with four, 2NT / 3NT as normal.)',
+   'Opener: <b>2M</b> three-card support, minimum · <b>3M</b> support, maximum (14) · <b>2♥</b> four hearts (after 1m – 1♠) · <b>2♦</b> no fit, minimum · <b>2NT</b> no fit, maximum.',
+   'Responder: with a fit 4M (13+) or 3M invite · no fit: 3NT (13+) or 2NT invite.']),
+ ('Defence to their Multi 2♦', 'RHO opens 2♦ showing a weak two in hearts or spades', [
+   '<b>X</b> = 13-15 balanced, or a strong hand (19+; double again or bid 3NT later).',
+   '<b>2♥ / 2♠</b> natural (good suit, 11+) · <b>2NT</b> = 16-18 balanced · <b>3♣ / 3♦</b> natural (six good cards).',
+   '<b>Pass</b> with a takeout hand: once their major is known (2♥ pass-or-correct, 2♠ correction), <b>double it for takeout</b>; partner answers as over a doubled weak two (Lebensohl).',
+   'Partner of the 13-15 double: double their major with four+ (penalty) · 11+: 3NT (4M with five) · weak with five cards: bid them.']),
+ ('Responsive doubles', 'LHO opens 1x, partner doubles (or overcalls), RHO raises to 2x / 3x', [
+   '<b>X</b> = responsive: 8+ (10+ at the three-level) and the unbid suits. After a major: both minors (no four-card major). After a minor: both majors.',
+   'With one four-card unbid major: bid it. A five-card suit: bid it. 11+ with their suit stopped: NT. Support for partner\'s overcall: raise.',
+   'Partner answers in his better of the suits shown, cheapest level.']),
+ ('Unusual vs unusual', 'Partner opens 1♥/1♠; RHO bids 2NT (minors) or Michaels', [
+   'Over <b>2NT</b>: <b>3♣</b> = hearts, <b>3♦</b> = spades (the lower cue shows the lower major): a good raise (10+) of partner\'s major, or five+ of the other major, forcing.',
+   'Over <b>Michaels</b> (the other major + a minor): cue <b>their major</b> = a good raise (10+).',
+   '<b>3M</b> = competitive raise (6-9) · <b>4M</b> = four+ trumps, weak and shapely · <b>X</b> = 10+, no fit (penalty-minded).',
+   'Opener after the cue: 4M with 15+ or ≤6 losers, else 3M; responder then bids game with 13+ or ≤7 losers.']),
+ ('Drury', 'You passed; partner opens 1♥/1♠ in third or fourth seat', [
+   '<b>2♣</b> = three+ trumps and 10-11 (or 9 with ≤8 losers): a passed-hand limit raise. Partner may have opened light.',
+   'Opener: <b>2M</b> = light or minimum, to play · <b>4M</b> = a full opening (14+ or ≤6 losers).',
+   'Other raises as normal (2M = 6-9; Bergen with four trumps).']),
+ ('Puppet Stayman', 'Over 2NT (20-22; opened with a five-card major too)', [
+   '<b>3♣</b> = Puppet: 4+ HCP with three or four cards in a major (no five).',
+   'Opener: <b>3♥ / 3♠</b> = five · <b>3♦</b> = a four-card major · <b>3NT</b> = neither.',
+   'After 3♦: <b>3♥</b> = four spades · <b>3♠</b> = four hearts · <b>4♦</b> = both · 3NT = no four-card major. Opener plays the fit (4M) or bids 3NT.',
+   'With a five-card major, transfer as usual.']),
 ]
 cards = ''.join(f'<section><h2>{S(t)}</h2><p class="when">{S(w)}</p><ul>' + ''.join(f'<li>{S(x)}</li>' for x in items) + '</ul></section>' for t, w, items in sections)
 html = f'''<!DOCTYPE html><html><head><meta charset="utf-8"><title>Optional conventions</title><style>

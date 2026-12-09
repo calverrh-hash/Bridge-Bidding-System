@@ -38,6 +38,7 @@ function openingBid(h) {
     return R('2N', `${p} HCP balanced: open 2NT (20-22).`, 'E.open-2nt');
   }
   if (bal && fiveM) {
+    if (SYS.puppet && p >= 20 && p <= 22) return R('2N', `${p} HCP balanced with a five-card major: open 2NT (20-22). Playing Puppet Stayman, partner can still find the 5-3 fit.`, 'E.open-2nt');
     if ((p >= 15 && p <= 17) || p >= 20) return amb('A balanced hand with a five-card major and 15-17 or 20-22 can open no-trump or the major.');   // 1NT/2NT or 1M: chart allows both
     const M = l[3] >= 5 ? 3 : 2;
     if (p <= 10) return R('P', `${p} HCP: a 1-level opening needs 11+, and a 5-card suit is too short for a weak two. Pass.`, 'OB.pass');
@@ -1121,4 +1122,100 @@ function kingReply(h, T) {
 function grandDecide(h, T, rep) {
   if (rep === B(6, T)) return R('P', `Partner has no side king: stay in 6${SY[T]}.`, 'G.grand');
   return R(B(7, T), `All five key cards, the trump queen, and partner shows a side king: bid the grand slam, 7${SY[T]}.`, 'G.grand');
+}
+
+// ======================================================================
+// Optional conventions (switches): Checkback, Drury, Puppet Stayman.
+// Each returns a call, or undefined when it has nothing to say.
+// ======================================================================
+
+// ---------- Checkback (option 'checkback'): 1m/1♥ – 1♥/1♠ – 1NT – 2♣ ----------
+// Responder, 11+ with five cards in his major, asks: opener 2M = three-card support, minimum ·
+// 3M = support, maximum · 2♥ = four hearts (after 1m – 1♠) · 2♦ = no fit, minimum · 2NT = no fit, maximum.
+function checkbackCall(seq, h) {
+  if (seq.length < 3 || !/^1[CDH]$/.test(seq[0]) || !/^1[HS]$/.test(seq[1]) || seq[2] !== '1N' || seq[1][1] === seq[0][1]) return undefined;
+  const n = seq.length, p = hcp(h), l = L(h), M = ST.indexOf(seq[1][1]), o = ST.indexOf(seq[0][1]);
+  const hOK = o < 2 && M === 3;   // opener may hold four hearts (1m – 1♠ – 1NT)
+  if (n === 3) {
+    if (l[M] === 5 && p >= 11 && p <= 15) return R('2C', `Opener's 1NT shows 12-14. With ${p} and five ${SN[M]}, ask with 2♣ (Checkback): does opener have three ${SN[M]}${hOK ? ' or four hearts' : ''}?`, 'D.checkback');
+    return undefined;
+  }
+  if (seq[3] !== '2C') return undefined;
+  const max = p >= 14;
+  if (n === 4) {
+    if (l[M] >= 3) return R(B(max ? 3 : 2, M), `Partner's 2♣ is Checkback. You have three ${SN[M]}${max ? ' and a maximum (14): 3' : ' and a minimum: 2'}${SY[M]}.`, 'D.checkback-answer');
+    if (hOK && l[2] >= 4) return R('2H', `Partner's 2♣ is Checkback. No three spades, but four hearts: 2♥.`, 'D.checkback-answer');
+    return max ? R('2N', `Partner's 2♣ is Checkback. No fit, but a maximum (14): 2NT.`, 'D.checkback-answer') : R('2D', `Partner's 2♣ is Checkback. No fit and a minimum: 2♦.`, 'D.checkback-answer');
+  }
+  const a = seq[4];
+  if (n === 5) {
+    if (a === B(2, M) || a === B(3, M)) return p >= 13 || (a === B(3, M) && p >= 11) ? R(B(4, M), `Opener has three ${SN[M]}${a[0] === '3' ? ' and a maximum' : ''}: an 8-card fit. With ${p}: game, 4${SY[M]}.`, 'D.checkback-next') : R(B(3, M), `Opener has three ${SN[M]} but a minimum. With ${p} (11-12): invite, 3${SY[M]}.`, 'D.checkback-next');
+    if (a === '2H') return l[2] >= 4 ? R(p >= 13 ? '4H' : '3H', `Opener has four hearts, and so do you. With ${p}: ${p >= 13 ? 'game, 4♥' : 'invite, 3♥'}.`, 'D.checkback-next') : R(p >= 13 ? '3N' : '2N', `Opener has four hearts but no spade fit. With ${p}: ${p >= 13 ? '3NT' : '2NT, inviting'}.`, 'D.checkback-next');
+    if (a === '2D') return R(p >= 13 ? '3N' : '2N', `Opener has no fit and a minimum. With ${p}: ${p >= 13 ? '3NT' : '2NT, inviting'}.`, 'D.checkback-next');
+    if (a === '2N') return R('3N', `Opener has no fit but a maximum. With ${p}: 3NT.`, 'D.checkback-next');
+    return undefined;
+  }
+  if (n === 6) {
+    const b = seq[5];
+    if (gameBid(b) || b === 'P') return AP('Partner chose the contract.');
+    if (b === '2N') return p >= 13 ? R('3N', `Partner invites with 2NT. With 13: 3NT.`, 'D.checkback-next') : R('P', `Partner invites. With 12: pass.`, 'D.checkback-next');
+    if (/^3[HS]$/.test(b)) return p >= 13 || losers(h) <= 7 ? R(B(4, ST.indexOf(b[1])), `Partner invites. With ${p} and ${losers(h)} losers: accept, ${plain(B(4, ST.indexOf(b[1])))}.`, 'D.checkback-next') : R('P', `Partner invites. With ${p}: pass.`, 'D.checkback-next');
+    return undefined;
+  }
+  if (n >= 7) return AP('Partner chose the contract.');
+  return undefined;
+}
+
+// ---------- Drury (option 'drury'): passed hand, partner opens 1♥/1♠ in third or fourth seat ----------
+// 2♣ = three+ trumps and 10-11 (a passed-hand limit raise). Opener: 2M = minimum, no game · 4M = game.
+function druryCall(seq, h) {
+  if (seq[0] !== 'P' || seq.length < 2 || !/^1[HS]$/.test(seq[1])) return undefined;
+  const s = seq.slice(1), n = s.length, p = hcp(h), l = L(h), M = ST.indexOf(s[0][1]), k = losers(h);
+  if (n === 1) {   // passed-hand responder
+    if (l[M] >= 3 && (p >= 10 && p <= 11 || (p === 9 && k <= 8))) return R('2C', `You passed, and partner opened 1${SY[M]} in third or fourth seat. With ${l[M]} ${SN[M]} and ${p} HCP${p === 9 ? ` (${k} losers)` : ''}, bid 2♣: Drury, a limit raise from a passed hand. Partner may be light.`, 'B.drury');
+    return undefined;
+  }
+  if (s[1] !== '2C') return undefined;
+  if (n === 2) return p >= 14 || k <= 6 ? R(B(4, M), `Partner's 2♣ is Drury: three+ ${SN[M]}, 10-11. With ${p} HCP and ${k} losers you have a full opening: 4${SY[M]}.`, 'B.drury-answer') : R(B(2, M), `Partner's 2♣ is Drury: three+ ${SN[M]}, 10-11. With ${p} HCP (a light or minimum opening): 2${SY[M]}, to play.`, 'B.drury-answer');
+  if (n >= 3) return AP('Partner chose the contract.');
+  return undefined;
+}
+
+// ---------- Puppet Stayman over 2NT (option 'puppet') ----------
+// 3♣ asks for a five-card major: opener 3♥/3♠ = five · 3♦ = a four-card major · 3NT = neither.
+// After 3♦ responder bids the major he does NOT hold: 3♥ = four spades, 3♠ = four hearts, 4♦ = both.
+function puppetCall(seq, h, pm) {
+  const n = seq.length, p = hcp(h), l = L(h), H = l[2], S = l[3];
+  if (n === 1) {
+    if (p <= pm || p > 10 || H >= 5 || S >= 5) return undefined;
+    if (H >= 3 || S >= 3) return R('3C', `${p} HCP with ${H} hearts and ${S} spades: 3♣, Puppet Stayman. Opener shows a five-card major, or a four-card one.`, 'E.puppet');
+    return undefined;
+  }
+  if (seq[1] !== '3C') return undefined;
+  if (n === 2) {
+    if (S >= 5) return R('3S', `Partner's 3♣ is Puppet Stayman: five spades, 3♠.`, 'E.puppet-answer');
+    if (H >= 5) return R('3H', `Partner's 3♣ is Puppet Stayman: five hearts, 3♥.`, 'E.puppet-answer');
+    if (H === 4 || S === 4) return R('3D', `Partner's 3♣ is Puppet Stayman. No five-card major, but a four-card one: 3♦.`, 'E.puppet-answer');
+    return R('3N', `Partner's 3♣ is Puppet Stayman. No four- or five-card major: 3NT.`, 'E.puppet-answer');
+  }
+  const a = seq[2];
+  if (n === 3) {
+    if (a === '3H' || a === '3S') { const M = a === '3H' ? 2 : 3; return l[M] >= 3 ? R(B(4, M), `Opener has five ${SN[M]}, you have ${l[M]}: 4${SY[M]}.`, 'E.puppet-next') : R('3N', `Opener has five ${SN[M]}, you have only ${l[M]}: 3NT.`, 'E.puppet-next'); }
+    if (a === '3D') {
+      if (H === 4 && S === 4) return R('4D', `Opener has a four-card major; you have both: 4♦ asks him to pick.`, 'E.puppet-next');
+      if (S === 4) return R('3H', `Opener has a four-card major. You bid the one you don't hold: 3♥ shows four spades.`, 'E.puppet-next');
+      if (H === 4) return R('3S', `Opener has a four-card major. You bid the one you don't hold: 3♠ shows four hearts.`, 'E.puppet-next');
+      return R('3N', `Opener has a four-card major, but you have no four-card one: 3NT.`, 'E.puppet-next');
+    }
+    return AP('Partner bid game.');
+  }
+  if (n === 4 && a === '3D') {
+    const b = seq[3];
+    if (b === '3H') return S >= 4 ? R('4S', `Partner's 3♥ shows four spades. So do you: 4♠ (you play it).`, 'E.puppet-fit') : R('3N', `Partner's 3♥ shows four spades; you have hearts: 3NT.`, 'E.puppet-fit');
+    if (b === '3S') return H >= 4 ? R('4H', `Partner's 3♠ shows four hearts. So do you: 4♥.`, 'E.puppet-fit') : R('3N', `Partner's 3♠ shows four hearts; you have spades: 3NT.`, 'E.puppet-fit');
+    if (b === '4D') return R(H >= 4 ? '4H' : '4S', `Partner has both majors: bid yours, ${H >= 4 ? '4♥' : '4♠'}.`, 'E.puppet-fit');
+    return AP('Partner chose the contract.');
+  }
+  if (n >= 4) return AP('Partner chose the contract.');
+  return undefined;
 }

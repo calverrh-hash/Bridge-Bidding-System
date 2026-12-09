@@ -986,3 +986,35 @@ test('Multi-Landy (option): 2♦ one major, 2♥/2♠ major and a minor', () => 
     same(mlandyCall(parseHand('7.J84.K852.Q9432'), ['2S']).bid, '2N', 'short in spades: 2NT asks for the minor');
   } finally { Object.assign(SYS, was); }
 });
+
+test('options: defence to pre-empts, Multi, responsive, UvU, Checkback, Drury, Puppet', () => {
+  const was = { ...SYS };
+  try {
+    SYS.acol = false;
+    // Defence to pre-empts
+    same(preOver(parseHand('2.KQ74.A863.K952'), 3, 2).bid, 'X', 'takeout double of 2♠');
+    same(preOver(parseHand('AQ4.KJ7.KT63.A52'), 2, 2).bid, '2N', '2NT: 15-18 balanced with a stopper');
+    same(preAdvance(parseHand('874.J9632.T74.Q3'), 3, 2).bid, '2N', 'weak with hearts over 2♠: Lebensohl 2NT');
+    same(preAdvance(parseHand('874.QJ963.A74.Q3'), 3, 2).bid, '3H', '8-11: 3♥ direct');
+    same(preAdvance(parseHand('87.QJ96.A74.KQ32'), 3, 2).bid, '3S', 'game with four hearts: cue');
+    // Multi
+    same(multiOver(parseHand('KJ4.A93.Q874.K52')).bid, 'X', '13-15 balanced: double');
+    same(multiOver(parseHand('KJ4.A93.KQ74.K52')).bid, '2N', '16-18 balanced: 2NT');
+    same(multiLater(parseHand('K93.2.AKJ32.J932'), 2).bid, 'X', 'their hearts known: takeout double');
+    // Responsive
+    same(respDbl(parseHand('T32.Q.AQJ92.Q752'), 2, 'X', '2H').bid, 'X', 'both minors, no four spades: responsive X');
+    same(respDblAnswer(parseHand('A763.95.Q963.AQ4'), 2, 'X', '2H').bid, '3D', 'answer in a minor, not spades');
+    // UvU
+    same(uvuCall(parseHand('Q84.K973.KJ52.J3'), 2, '2N').bid, '3C', 'heart raise over 2NT: 3♣');
+    same(uvuCall(parseHand('Q843.K97.KJ52.J3'), 3, '2S').bid, '3H', 'spade raise over Michaels: cue 3♥');
+    // Checkback
+    same(checkbackCall(['1D', '1H', '1N'], parseHand('Q6.KQ962.T53.AJT')).bid, '2C', 'five hearts, 12: Checkback');
+    same(checkbackCall(['1C', '1S', '1N', '2C'], parseHand('J9.K973.KJ82.KQ7')).bid, '2H', 'four hearts');
+    // Drury
+    same(druryCall(['P', '1S'], parseHand('Q84.K73.KJ52.Q73')).bid, '2C', 'passed hand, 11 with three spades: Drury');
+    same(druryCall(['P', '1S', '2C'], parseHand('AKJ95.Q84.A3.J52')).bid, '4S', 'full opener: 4♠');
+    // Puppet
+    same(puppetCall(['2N'], parseHand('JT2.A942.AJ852.3'), 3).bid, '3C', 'three spades and four hearts: Puppet');
+    same(puppetCall(['2N', '3C', '3D'], parseHand('8654.AT52.5.T963'), 3).bid, '4D', 'both majors: 4♦');
+  } finally { Object.assign(SYS, was); }
+});
