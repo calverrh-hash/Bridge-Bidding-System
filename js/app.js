@@ -80,7 +80,7 @@ const REF_ACOL = {
   OB: 'Acol chart · Opening bids', LTC: 'Acol chart G · Losing trick count', GUIDE: 'Trainer guide (the chart is silent here)',
 };
 // Options played in Acol that its chart doesn't have are labelled as such.
-const OPT_REF = [[/^A\.4way-/, 'Options sheet · Four-way transfers'], [/^C\.inverted-/, 'Options sheet · Inverted minors'], [/^D\.fsf/, 'Options sheet · Fourth suit forcing'], [/^F\.leb-/, 'Options sheet · Lebensohl'], [/^F\.landy-/, 'Options sheet · Landy']];
+const OPT_REF = [[/^A\.4way-/, 'Options sheet · Four-way transfers'], [/^C\.inverted-/, 'Options sheet · Inverted minors'], [/^D\.fsf/, 'Options sheet · Fourth suit forcing'], [/^F\.leb-/, 'Options sheet · Lebensohl'], [/^F\.landy-/, 'Options sheet · Landy'], [/^F\.mlandy-/, 'Options sheet · Multi-Landy']];
 const refOf = (id, rule) => {
   for (const [re, t] of OPT_REF) if (re.test(rule || '')) return t;
   if (DB.opts.acol && rule === 'A.acol-open-1nt') return 'Acol chart · Opening bids';
@@ -184,6 +184,7 @@ function home() {
     fourWay: 'Over 1NT: 2♠ = clubs, 2NT = diamonds (weak, to play). Opener completes, or bids the step in between with a good fit. Invitations go through 2♣.',
     inverted: 'Over 1♣/1♦ with support and no major: 2m = 10+ forcing; 3m = weak. Opener: 2NT balanced 12-14, 3m minimum, a new suit with extras.',
     landy: 'Over their 1NT, instead of Cappelletti: X = penalty (16+) · 2♣ = both majors, 5-4 or better (8+) · 2♦/2♥/2♠ and 3♣ natural · 2NT = both minors. Partner bids his longer major (2♦ with equal length asks for yours), 3M invites, 4M is game.',
+    multiLandy: 'Over their 1NT, instead of Cappelletti (turns Landy off): X = penalty (16+) · 2♣ = both majors (5-4+) · 2♦ = one major, six+ (or a good five) · 2♥/2♠ = that major (five+) and a minor (four+) · 2NT = both minors · 3♣/3♦ natural. Over 2♦ partner bids 2♥ (pass or correct), or 2NT (12+) to ask.',
     leb: 'They overcall our 1NT at the 2-level: 2-level suit to play · 2NT relay to 3♣ · 3-level suit forcing · cue bid = Stayman · fast denies a stopper, slow shows one · X = penalty.',
   };
   const optBox = ac ? '' : `<div class="sys"><div><span class="eyebrow">Optional conventions</span><p>Switch on any you want to practise. Each adds its own drill, joins Mixed, and changes the answers in the other drills. The chart is unchanged; see the Options sheet.</p>
@@ -207,7 +208,7 @@ function home() {
   on('m-natural', opt('acolTransfers', false)); on('m-transfers', opt('acolTransfers', true));
   on('m-2nt-nat', opt('acolJacoby', false)); on('m-jacoby', opt('acolJacoby', true));
   on('m-std', opt('twoOne', false)); on('m-21', opt('twoOne', true));
-  for (const k of Object.keys(OPTIONS)) { on('o-' + k + '-off', opt(k, false)); on('o-' + k + '-on', opt(k, true)); }
+  for (const k of Object.keys(OPTIONS)) { on('o-' + k + '-off', opt(k, false)); on('o-' + k + '-on', () => { if (OPTIONS[k].excl) DB.opts[OPTIONS[k].excl] = false; opt(k, true)(); }); }
   document.getElementById('newall').onclick = newHandsEverywhere;
 }
 // Move every drill (chart and Helvic versions) to its next seed and clear unfinished progress.

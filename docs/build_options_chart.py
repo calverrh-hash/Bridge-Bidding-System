@@ -36,6 +36,10 @@ sections = [
    '<b>2♦ / 2♥ / 2♠</b> natural (six+, or a good five-card major) · <b>3♣</b> natural (six+ clubs) · <b>2NT</b> = both minors, 5-5.',
    'Over 2♣, partner bids his longer major (to play) · equal length: <b>2♦</b> asks for your longer major · 3♥/3♠ = invite (11-12, three+) · 4♥/4♠ = game (13+) · pass with long clubs and no major fit · 3NT with 13+ and no fit.',
    'Overcaller: accept an invitation with 11+ or six losers or fewer.']),
+ ('Multi-Landy', 'Their 1NT (instead of Cappelletti; Landy or Multi-Landy, not both)', [
+   '<b>X</b> = penalty (16+) · <b>2♣</b> = both majors, 5-4+, answered as in Landy · <b>2NT</b> = both minors · <b>3♣ / 3♦</b> natural, six+.',
+   '<b>2♦</b> = one major, six+ (or a good five). Partner: <b>2♥</b> = pass or correct (you pass with hearts, bid 2♠ with spades) · <b>2NT</b> = 12+, asks: <b>3M</b> minimum, <b>4M</b> maximum (12+ or ≤6 losers).',
+   '<b>2♥ / 2♠</b> = that major (five+) and a minor (four+). Partner: pass with two+ · 3M invite / 4M game with three+ · <b>2NT</b> with one or none asks for the minor (3♣ / 3♦).']),
 ]
 cards = ''.join(f'<section><h2>{S(t)}</h2><p class="when">{S(w)}</p><ul>' + ''.join(f'<li>{S(x)}</li>' for x in items) + '</ul></section>' for t, w, items in sections)
 html = f'''<!DOCTYPE html><html><head><meta charset="utf-8"><title>Optional conventions</title><style>

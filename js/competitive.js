@@ -97,6 +97,7 @@ function advance(h, x) {
 }
 // RHO opened a strong 1NT; we play Cappelletti.
 function vs1NT(h) {
+  if (SYS.multiLandy) return mlandyOver(h);
   if (SYS.landy) return landyOver(h);
   const p = hcp(h), l = L(h), [C, D, H, S] = l;
   if (p < 8) return R('P', `${p} HCP: Cappelletti actions need 8+. Pass.`, 'F.cappelletti-pass');
@@ -466,6 +467,7 @@ function landyAdvance(h) {
 }
 // Our side's calls after a direct Landy action over their 1NT. ours = our calls from the overcall on (passes included).
 function landyCall(h, ours) {
+  if (SYS.multiLandy) return mlandyCall(h, ours);
   const p = hcp(h), l = L(h), n = ours.length, c = ours[0], a = ours[1], k = losers(h);
   if (n === 0) return vs1NT(h);
   if (n === 1) {   // advancer
@@ -499,6 +501,62 @@ function landyCall(h, ours) {
   return AP('The auction is over for us.');
 }
 
+// ---------- Multi-Landy (option): our defence to their 1NT ----------
+// X = penalty (16+) · 2♣ = both majors (5-4+) · 2♦ = one major (six+, or a good five) ·
+// 2♥/2♠ = that major (five+) and a minor (four+) · 2NT = both minors · 3♣/3♦ natural (six+).
+const mre = r => r && r.id && r.id.startsWith('F.landy-') ? { ...r, id: r.id.replace('F.landy-', 'F.mlandy-') } : r;
+function mlandyOver(h) {
+  const p = hcp(h), l = L(h), [C, D, H, S] = l;
+  const good = s => h[s].filter(c => c >= 12).length >= 2;
+  if (p < 8) return R('P', `${p} HCP: Multi-Landy actions need 8+. Pass.`, 'F.mlandy-pass');
+  if (p >= 16 && isBal(h)) return R('X', `${p} HCP balanced: double is penalty (16+).`, 'F.penalty-double');
+  if (H >= 4 && S >= 4 && (H >= 5 || S >= 5)) return R('2C', `${H} hearts and ${S} spades: 2♣ shows both majors (5-4 or better).`, 'F.mlandy-2c');
+  if (C >= 5 && D >= 5) return R('2N', `5-5 in the minors: 2NT shows both minors.`, 'F.mlandy-2nt');
+  const M = [3, 2].find(s => l[s] >= 5 && l[5 - s] <= 3 && (C >= 4 || D >= 4));
+  if (M !== undefined) return R(B(2, M), `${NUM[l[M]]} ${SN[M]} and a four-card minor: 2${SY[M]} shows ${SN[M]} and a minor.`, 'F.mlandy-major-minor');
+  const one = [3, 2].find(s => l[s] >= 6 || (l[s] === 5 && good(s)));
+  if (one !== undefined) return R('2D', `${l[one] >= 6 ? NUM[l[one]] : 'A good five'} ${SN[one]}, one-suited: 2♦, the Multi (one major). Partner bids 2♥ (pass or correct) or 2NT to ask.`, 'F.mlandy-2d');
+  const m = [1, 0].find(s => l[s] >= 6);
+  if (m !== undefined) return R(B(3, m), `${NUM[l[m]]} ${SN[m]}: 3${SY[m]}, natural (2♣ and 2♦ are artificial).`, 'F.mlandy-natural');
+  if (p >= 16) return R('X', `${p} HCP: too strong to pass, and no Multi-Landy shape. Double (penalty).`, 'F.penalty-double');
+  return R('P', `${p} HCP and no Multi-Landy shape: pass.`, 'F.mlandy-pass');
+}
+function mlandyCall(h, ours) {
+  const p = hcp(h), l = L(h), n = ours.length, c = ours[0], a = ours[1], k = losers(h), long = [3, 2].find(s => l[s] >= 5 && l[s] >= l[5 - s]);
+  if (n === 0) return vs1NT(h);
+  // 2♣ (both majors), X and 2NT are answered as in Landy.
+  if (c === '2C' || c === 'X' || c === '2N') { const sv = SYS.multiLandy; SYS.multiLandy = false; try { return mre(landyCall(h, ours)); } finally { SYS.multiLandy = sv; } }
+  if (n === 1) {   // advancer
+    if (c === 'P') return R('P', `Partner passed their 1NT.`, 'F.mlandy-pass');
+    if (c === '2D') {
+      if (p >= 12) return R('2N', `Partner's 2♦ shows one long major. With ${p} HCP, game is possible: 2NT asks. Partner bids 3 of his major with a minimum, 4 with a maximum.`, 'F.mlandy-2d-answer');
+      return R('2H', `Partner's 2♦ shows one long major. Bid 2♥: pass or correct. Partner passes with hearts, or bids 2♠ with spades.`, 'F.mlandy-2d-answer');
+    }
+    if (c === '2H' || c === '2S') {
+      const M = ST.indexOf(c[1]);
+      if (l[M] >= 3 && p >= 13) return R(B(4, M), `Partner's ${plain(c)} shows five+ ${SN[M]} and a minor. With ${l[M]} ${SN[M]} and ${p} HCP: game, 4${SY[M]}.`, 'F.mlandy-answer');
+      if (l[M] >= 3 && p >= 11) return R(B(3, M), `Partner's ${plain(c)} shows five+ ${SN[M]} and a minor. With ${l[M]} ${SN[M]} and ${p} HCP: invite, 3${SY[M]}.`, 'F.mlandy-answer');
+      if (l[M] >= 2) return R('P', `Partner's ${plain(c)} shows five+ ${SN[M]} and a minor. With ${cardsOf(l[M], M)}, play there: pass.`, 'F.mlandy-answer');
+      return R('2N', `Partner's ${plain(c)} shows ${SN[M]} and a minor. With only ${cardsOf(l[M], M)}, ask for the minor: 2NT.`, 'F.mlandy-answer');
+    }
+    if (/^3[CD]$/.test(c)) return p >= 13 ? R('3N', `Partner's ${plain(c)} is natural, six+. With ${p} HCP: try 3NT.`, 'F.mlandy-answer') : R('P', `Partner's ${plain(c)} is natural, to play: pass.`, 'F.mlandy-answer');
+    return AP('');
+  }
+  if (n === 2) {   // overcaller's rebid
+    if (c === '2D' && a === '2H') return long === 3 ? R('2S', `Partner's 2♥ is pass or correct. Your major is spades: correct to 2♠.`, 'F.mlandy-2d-rebid') : R('P', `Partner's 2♥ is pass or correct. Your major is hearts: pass.`, 'F.mlandy-2d-rebid');
+    if (c === '2D' && a === '2N') { const max = p >= 12 || k <= 6; return R(B(max ? 4 : 3, long), `Partner's 2NT asks. ${max ? `A maximum (${p} HCP, ${k} losers): 4${SY[long]}` : `A minimum (${p} HCP): 3${SY[long]}`}.`, 'F.mlandy-2d-rebid'); }
+    if ((c === '2H' || c === '2S') && a === '2N') { const m = l[1] > l[0] ? 1 : 0; return R(B(3, m), `Partner's 2NT asks for your minor: 3${SY[m]}.`, 'F.mlandy-answer'); }
+    if (/^3[HS]$/.test(a)) { const M = ST.indexOf(a[1]), ok = p >= 11 || k <= 6; return ok ? R(B(4, M), `Partner invites (11-12). With ${p} HCP and ${k} losers, accept: 4${SY[M]}.`, 'F.mlandy-answer') : R('P', `Partner invites. With ${p} HCP, a minimum: pass.`, 'F.mlandy-answer'); }
+    return AP('Partner chose the contract.');
+  }
+  if (n === 3 && c === '2D' && a === '2N' && /^3[HS]$/.test(ours[2])) {   // advancer after a minimum
+    const M = ST.indexOf(ours[2][1]);
+    if (p >= 14 || (p >= 12 && l[M] >= 2)) return R(l[M] >= 1 ? B(4, M) : '3N', `Partner has a minimum with six+ ${SN[M]}. With ${p} HCP and ${cardsOf(l[M], M)}: ${l[M] >= 1 ? `4${SY[M]}` : '3NT'}.`, 'F.mlandy-2d-rebid');
+    return R('P', `Partner has a minimum with ${SN[M]}. With ${p} HCP and ${cardsOf(l[M], M)}: pass.`, 'F.mlandy-2d-rebid');
+  }
+  return AP('The auction is over for us.');
+}
+
 // ---------- After the first call over the opponents: bidding on to the end ----------
 // The chart covers only the first call in a contested auction. Drills bid every hand to the
 // end, so these trainer guides (labelled as such in the app) carry on: conventional answers
@@ -525,7 +583,7 @@ function contCall(st, h) {
   const iFirst = first.by === seat;
 
   // Landy (option): our first bid directly over their 1NT.
-  if (SYS.landy && !SYS.acol && tb[0] && tb[0].call === '1N' && overTheir === tb[0]) {
+  if ((SYS.landy || SYS.multiLandy) && !SYS.acol && tb[0] && tb[0].call === '1N' && overTheir === tb[0]) {
     const r = landyCall(h, tagged.slice(firstIdx).filter(us).map(x => x.call));
     if (isCall(r)) return r;
     return pass('The auction is over for your side.');

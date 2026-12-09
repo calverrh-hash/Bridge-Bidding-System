@@ -373,12 +373,12 @@ SETS.push({
 
 // ---------- Landy (option): their strong 1NT, we play Landy ----------
 // role 'over': RHO opens 1NT, you act (dealer E). 'adv': LHO opens 1NT, partner bids 2♣ Landy (dealer W).
-const landyDeal = (role, sSpec, lo, hi, nSpec, nlo, nhi) => rng => {
+const landyDeal = (role, sSpec, lo, hi, nSpec, nlo, nhi, want = '2C') => rng => {
   const O = deal(rng, balL(rng), 15, 17);
   if (!O || !opens1NT(O)) return null;
   const me = dealOther(rng, O, sSpec(rng), lo, hi);
   if (!me) return null;
-  const pa = dealOther(rng, merge(O, me), nSpec ? nSpec(rng) : sp({}, [0, 6]), nlo || 0, nhi || 12, role === 'adv' ? (x => (landyOver(x) || {}).bid === '2C') : null);
+  const pa = dealOther(rng, merge(O, me), nSpec ? nSpec(rng) : sp({}, [0, 6]), nlo || 0, nhi || 12, role === 'adv' ? (x => (vs1NT(x) || {}).bid === want) : null);
   if (!pa) return null;
   const opp = restHand(O, me, pa);
   const H = role === 'over' ? { E: O, S: me, N: pa, W: opp } : { W: O, N: pa, S: me, E: opp };
@@ -387,7 +387,7 @@ const landyDeal = (role, sSpec, lo, hi, nSpec, nlo, nhi) => rng => {
     if (seat === 'E' || seat === 'W') return AP('');
     return landyCall(h, c.slice(1).filter((x, i) => i % 2 === 0));
   };
-  return sim4(H, role === 'over' ? 'E' : 'W', F, role === 'over' ? 'RHO opened a strong 1NT (15-17). You play Landy.' : 'LHO opened a strong 1NT (15-17); partner bid 2♣, Landy (both majors).');
+  return sim4(H, role === 'over' ? 'E' : 'W', F, role === 'over' ? `RHO opened a strong 1NT (15-17). You play ${SYS.multiLandy ? 'Multi-Landy' : 'Landy'}.` : `LHO opened a strong 1NT (15-17); partner bid ${plain(want)}, ${SYS.multiLandy ? 'Multi-Landy' : 'Landy'} (${{ '2C': 'both majors', '2D': 'one long major', '2H': 'hearts and a minor', '2S': 'spades and a minor' }[want]}).`);
 };
 
 SETS.push({
@@ -404,6 +404,26 @@ SETS.push({
       landyDeal('adv', adv([3, 5], [0, 2]), 4, 13, maj, 8, 14), landyDeal('adv', adv([0, 2], [3, 5]), 4, 13, maj, 8, 14),
       landyDeal('adv', adv([2, 3], [2, 3]), 4, 13, maj, 8, 14), landyDeal('adv', adv([3, 4], [3, 4]), 9, 14, maj, 8, 14),
       landyDeal('adv', adv([0, 2], [0, 2]), 4, 14, maj, 8, 14),
+    ];
+  })(),
+});
+
+SETS.push({
+  id: 'opt-mlandy', name: 'Multi-Landy', refs: 'Options', opt: 'multiLandy',
+  blurb: 'Over their 1NT: 2♣ both majors, 2♦ one long major, 2♥/2♠ that major and a minor, 2NT both minors, X penalty. Act over 1NT, then answer partner.',
+  recipes: (() => {
+    const maj = () => sp({ 2: [4, 5], 3: [4, 5] }, [0, 4]);
+    const oneM = r => { const M = ri(r, 2, 3); return sp({ [M]: [6, 7], [5 - M]: [0, 3] }, [0, 3]); };
+    const mm = r => { const M = ri(r, 2, 3), m = ri(r, 0, 1); return sp({ [M]: [5, 6], [5 - M]: [0, 3], [m]: [4, 5] }, [0, 3]); };
+    const adv = (h, s) => () => sp({ 2: h, 3: s }, [0, 7]);
+    return [
+      landyDeal('over', maj, 8, 14), landyDeal('over', oneM, 8, 14), landyDeal('over', oneM, 8, 14), landyDeal('over', mm, 8, 14), landyDeal('over', mm, 8, 14),
+      landyDeal('over', () => sp({ 0: [5, 6], 1: [5, 6] }, [0, 3]), 8, 13),
+      landyDeal('over', r => { const m = ri(r, 0, 1); return sp({ [m]: [6, 7], 2: [0, 3], 3: [0, 3] }, [0, 3]); }, 8, 13),
+      landyDeal('over', () => sp({}, [2, 5]), 8, 15),
+      landyDeal('adv', adv([2, 4], [2, 4]), 4, 11, oneM, 8, 14, '2D'), landyDeal('adv', adv([1, 3], [1, 3]), 12, 15, oneM, 8, 14, '2D'),
+      landyDeal('adv', adv([0, 4], [0, 4]), 4, 14, mm, 8, 14, '2H'), landyDeal('adv', adv([0, 4], [0, 4]), 4, 14, mm, 8, 14, '2S'),
+      landyDeal('adv', adv([2, 4], [2, 4]), 4, 13, maj, 8, 14, '2C'),
     ];
   })(),
 });

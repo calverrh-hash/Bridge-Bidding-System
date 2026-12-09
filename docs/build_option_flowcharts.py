@@ -68,6 +68,17 @@ CHARTS = {
             [('q', 'None of these'), ('you', '<b>Pass</b>')],
         ],
         'Landy shows the majors because that is where you want to play part-scores; a two-suiter with a minor overcalls the major naturally.'),
+    'MultiLandy_Flowchart': (
+        'Multi-Landy', 'RHO opens 1NT; you act over it (instead of Cappelletti)', 'What do you hold? (8+ to act)', [
+            [('q', 'Balanced 16+'), ('you', '<b>X</b>: penalty'), ('pa', 'Pass: leave it in')],
+            [('q', 'Both majors, 5-4 or better'), ('you', '<b>2♣</b>'), ('pa', 'Longer major: <b>2♥/2♠</b><br>equal: <b>2♦</b> asks<br>3M invite · 4M game'), ('next', 'Over 2♦: your longer major<br>over 3M: <b>4M</b> with 11+ or ≤6 losers')],
+            [('q', 'One major, six+<br>(or a good five)'), ('you', '<b>2♦</b>: Multi'), ('pa', '<b>2♥</b>: pass or correct<br><b>2NT</b> (12+): asks'), ('next', 'Over 2♥: pass with hearts, <b>2♠</b> with spades<br>over 2NT: <b>3M</b> min · <b>4M</b> max')],
+            [('q', 'A major (five+)<br>and a minor (four+)'), ('you', '<b>2♥ / 2♠</b>'), ('pa', 'Pass with two+<br>3M invite · 4M game (three+)<br><b>2NT</b> with 0-1: asks for the minor'), ('next', 'Over 2NT: <b>3♣ / 3♦</b>')],
+            [('q', '5-5 minors'), ('you', '<b>2NT</b>'), ('pa', 'Longer minor at the 3-level')],
+            [('q', 'Six+ clubs or diamonds'), ('you', '<b>3♣ / 3♦</b>: natural'), ('pa', 'Pass, or 3NT with 13+')],
+            [('q', 'None of these'), ('you', '<b>Pass</b>')],
+        ],
+        'Multi-Landy shows every major-suit hand: both majors (2♣), one major (2♦), or a major and a minor (2♥/2♠).'),
 }
 
 CSS = '''

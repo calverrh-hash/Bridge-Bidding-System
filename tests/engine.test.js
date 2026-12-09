@@ -970,3 +970,19 @@ test('Landy (option): 2♣ both majors, natural suits, advancing', () => {
     same(landyCall(parseHand('KQ984.AJ64.72.83'), ['2C', '2D']).bid, '2S', 'answer the 2♦ ask: longer major');
   } finally { Object.assign(SYS, was); }
 });
+
+test('Multi-Landy (option): 2♦ one major, 2♥/2♠ major and a minor', () => {
+  const was = { ...SYS };
+  try {
+    SYS.acol = false; SYS.landy = false; SYS.multiLandy = true;
+    same(vs1NT(parseHand('KQ984.AJ64.72.83')).bid, '2C', '5-4 majors: 2♣');
+    same(vs1NT(parseHand('KQJ984.64.A72.83')).bid, '2D', 'six spades: 2♦ Multi');
+    same(vs1NT(parseHand('KQ984.6.A872.Q83')).bid, '2S', 'spades and a minor: 2♠');
+    same(vs1NT(parseHand('83.72.KQJ984.A64')).bid, '3D', 'six diamonds: 3♦ natural');
+    same(mlandyCall(parseHand('Q73.J84.K852.932'), ['2D']).bid, '2H', 'pass or correct');
+    same(mlandyCall(parseHand('KQJ984.64.A72.83'), ['2D', '2H']).bid, '2S', 'correct to spades');
+    same(mlandyCall(parseHand('A73.K84.K852.Q32'), ['2D']).bid, '2N', '12+: 2NT asks');
+    same(mlandyCall(parseHand('Q73.J8.K852.9432'), ['2S']).bid, 'P', 'three spades, weak: pass');
+    same(mlandyCall(parseHand('7.J84.K852.Q9432'), ['2S']).bid, '2N', 'short in spades: 2NT asks for the minor');
+  } finally { Object.assign(SYS, was); }
+});

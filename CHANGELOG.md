@@ -2,6 +2,7 @@
 
 ## 2026-12-09
 
+- **Multi-Landy (new option, the alternative to Landy: switching one on turns the other off):** over their 1NT, X penalty (16+), 2♣ both majors (5-4+), 2♦ one major (six+, or a good five), 2♥/2♠ that major and a four-card minor, 2NT both minors, 3♣/3♦ natural. Over 2♦ partner bids 2♥ pass-or-correct, or 2NT (12+) to ask (3M minimum, 4M maximum); over 2♥/2♠ he passes with two, raises with three, or asks for the minor with 2NT. Own drill, MultiLandy_Flowchart.pdf, Options sheet.
 - **Landy (new option):** over their 1NT, 2♣ shows both majors (5-4 or better, 8+), 2♦/2♥/2♠ and 3♣ are natural, 2NT both minors, X penalty (16+). Advancer bids his longer major, 2♦ with equal length asks, 3M invites, 4M is game. Replaces Cappelletti when switched on. Own drill (overcaller and advancer), joins Mixed. Landy_Flowchart.pdf and the Options sheet.
 - Lebensohl: the change made earlier today (2NT – 3♣ – 3♦ over their 2♦ as a natural invite) is undone. After 2NT – 3♣ the cue bid is again game forcing, Stayman with a stopper, over 2♦ too.
 

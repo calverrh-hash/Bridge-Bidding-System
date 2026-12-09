@@ -321,7 +321,7 @@ const SETS = [
         return oneCall('W', [B(1, x), 'X', 'P'], deal(rng, rl(rng, sp({ [x]: [0, 3] }, [0, 6])), 0, 14), `LHO opened 1${SY[x]}; partner made a takeout double.`, rng, { lens: sp({ [x]: [0, 2] }, [3, 5]), hcp: [12, 19] });
       };
       // Cappelletti: RHO opens 1NT.
-      const CAP = (lf, lo, hi) => rng => oneCall('E', ['1N'], deal(rng, lf(rng), lo, hi), `RHO opened a strong 1NT. You play ${SYS.landy ? 'Landy' : 'Cappelletti'}.`, rng, { lens: sp({}, [0, 6]), hcp: [0, 12] });
+      const CAP = (lf, lo, hi) => rng => oneCall('E', ['1N'], deal(rng, lf(rng), lo, hi), `RHO opened a strong 1NT. You play ${SYS.multiLandy ? 'Multi-Landy' : SYS.landy ? 'Landy' : 'Cappelletti'}.`, rng, { lens: sp({}, [0, 6]), hcp: [0, 12] });
       // A 5-5 two-suiter for Michaels or the Unusual 2NT over 1x.
       const two = (r, x) => {
         const un = [0, 1, 2, 3].filter(s => s !== x);
@@ -578,6 +578,7 @@ function buildSet(def, seed, opts) {
   const was = { ...SYS };
   SYS.acol = !!def.acol; SYS.ogust = !!opts.ogust; SYS.helvic = !!(opts.helvic && def.helvic); SYS.transfers = !!def.acol && opts.transfers !== false; SYS.jacoby = !!def.acol && opts.jacoby !== false; SYS.twoOne = !def.acol && (!!opts.twoOne || !!def.twoOne);
   for (const k of Object.keys(OPTIONS)) SYS[k] = !def.acol && (!!opts[k] || def.opt === k);
+  if (def.opt && OPTIONS[def.opt].excl) SYS[OPTIONS[def.opt].excl] = false;   // e.g. Landy and Multi-Landy can't both be on
   try { return def.mixed ? buildMixed(def, seed, opts) : buildPlain(def, seed, opts); }
   finally { Object.assign(SYS, was); }
 }
