@@ -2,6 +2,9 @@
 
 ## 2026-12-20
 
+- **Tests give the same result on every run.** The speed check is now its own test, run after the real checks, with room for a slow computer (5 s a set, 10 s for Mixed's first deal; the slowest set is printed). Before, a set that took just over 1 s on a busy machine failed, skipped that drill's other checks, and also made "every chart rule is asked" fail without cause.
+- **Every optional convention on at once is now tested**, in every strong NT drill (2/1 on), twice: with Landy, and with Multi-Landy (they can't both be on). Before, "all options" meant only the first four, and the "no auction stops early" test built those sets with the options off. All hands are legal and match their explanations; one auction stops (weak 2♠ – 2NT with two outside features), listed as open question 13 in CHART-QUESTIONS.md and shown by the tests as a known gap until it's answered. Test code and docs only: no bidding rule or dealt hand changed.
+
 - After partner doubles their 1NT and they run, a hand with 8+ HCP and a five-card suit no longer gets the reason "no long suit". It still passes (forcing), and the reason now says why: a bid would be a weak sign-off (0-7 HCP), and opposite 16+ there may be a game. The 0-7 reading of the chart's "weak" is listed as trainer guide 13 in CHART-QUESTIONS.md. Chart unchanged (it says "weak" without a figure).
 
 ## 2026-12-09
