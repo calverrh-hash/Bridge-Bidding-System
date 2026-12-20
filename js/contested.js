@@ -243,6 +243,7 @@ function ucbDeal(role, adv) {
       const cue = /^\d/.test(c[3]) && ST.indexOf(c[3][1]) === x;
       if (n === 5) return cue ? ucbOvercaller(h, c[1], c[3]) : AP('');
       if (n === 7) return cue && /^\d/.test(c[5]) && +c[5][0] < 4 ? ucbAfterMin(h, y, c[5]) : AP('');
+      if (n === 9) return cue && c[7] === B(3, y) && c[5][0] === '2' ? ucbInviteAnswer(h, y, c[7]) : AP('');
       return AP('');
     };
     return sim4(H, role === 'adv' ? 'W' : 'E', F, role === 'adv' ? `LHO opened ${plain(ob.bid)}; partner overcalled.` : `RHO opened ${plain(ob.bid)}.`);
@@ -319,7 +320,9 @@ SETS.push(
       ucbDeal('adv', { t: [3, 4], lo: 10, hi: 12 }), ucbDeal('adv', { t: [3, 4], lo: 10, hi: 12 }),
       ucbDeal('adv', { t: [3, 4], lo: 13, hi: 16 }), ucbDeal('adv', { t: [3, 4], lo: 13, hi: 16 }),
       ucbDeal('adv', { t: [3, 3], lo: 6, hi: 9 }), ucbDeal('adv', { t: [4, 5], lo: 4, hi: 8 }),
-      ucbDeal('ov', { t: [3, 4], lo: 10, hi: 14 }), ucbDeal('ov', { t: [3, 4], lo: 10, hi: 14 }), ucbDeal('ov', { t: [3, 4], lo: 10, hi: 14 }),
+      ucbDeal('ov', { t: [3, 4], lo: 10, hi: 14 }), ucbDeal('ov', { t: [3, 4], lo: 10, hi: 14 }),
+      // Partner invites (3 of your suit, 13-14) after your minimum rebid: accept or decline.
+      want(ucbDeal('ov', { t: [3, 4], lo: 13, hi: 14 }), 'H.ucb-invite-answer', 60),
     ],
   },
   {

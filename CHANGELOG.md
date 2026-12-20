@@ -2,6 +2,7 @@
 
 ## 2026-12-20
 
+- **Unassuming cue bid, after the overcaller's minimum rebid:** the advancer no longer bids game with 13+. Opposite a minimum overcall (8-12) that can be only 21 points. Now game needs 15+ (or the loser count reaching 10 tricks, as before); with 13-14 the advancer invites with three of the suit, and the overcaller accepts with 11-12 or 7 losers or fewer, else passes. If the minimum rebid was already at the 3-level, 13-14 passes. New drill hand for the overcaller's answer to the invite (unfinished Unassuming cue bid progress resets). On the chart too (panel H).
 - After partner doubles their 1NT and they run, a hand with 8+ HCP and a five-card suit no longer gets the reason "no long suit". It still passes (forcing), and the reason now says why: a bid would be a weak sign-off (0-7 HCP), and opposite 16+ there may be a game. The 0-7 reading of the chart's "weak" is listed as trainer guide 13 in CHART-QUESTIONS.md. Chart unchanged (it says "weak" without a figure).
 
 ## 2026-12-09
