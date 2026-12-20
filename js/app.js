@@ -30,7 +30,7 @@ let DB = loadDB();
 const save = () => store.set(DB);
 // The drills for the system being practised: 5-card majors / strong NT, or Acol / weak NT.
 const ALL_SETS = () => SETS.concat(ACOL_SETS);
-const sets = () => DB.opts.acol ? ACOL_SETS : SETS.filter(d => (!d.twoOne || DB.opts.twoOne) && (!d.opt || DB.opts[d.opt]));
+const sets = () => DB.opts.acol ? ACOL_SETS : SETS.filter(d => (!d.twoOne || DB.opts.twoOne) && (!d.opt || DB.opts[d.opt]) && !(d.notOpt || []).some(k => DB.opts[k]));
 const setDef = id => ALL_SETS().find(x => x.id === id);
 // Each system keeps its own Helvic and Ogust switches. Acol starts on Ogust (its chart), 5CM on features.
 const optKey = (ac, k) => ac ? 'acol' + k[0].toUpperCase() + k.slice(1) : k;
@@ -80,7 +80,7 @@ const REF_ACOL = {
   OB: 'Acol chart · Opening bids', LTC: 'Acol chart G · Losing trick count', GUIDE: 'Trainer guide (the chart is silent here)',
 };
 // Options played in Acol that its chart doesn't have are labelled as such.
-const OPT_REF = [[/^A\.4way-/, 'Options sheet · Four-way transfers'], [/^C\.inverted-/, 'Options sheet · Inverted minors'], [/^D\.fsf/, 'Options sheet · Fourth suit forcing'], [/^F\.leb-/, 'Options sheet · Lebensohl'], [/^F\.landy-/, 'Options sheet · Landy'], [/^F\.mlandy-/, 'Options sheet · Multi-Landy'], [/^F\.pre-/, 'Options sheet · Defence to pre-empts'], [/^D\.checkback/, 'Options sheet · Checkback'], [/^F\.multi-/, 'Options sheet · Defence to their Multi'], [/^F\.responsive-/, 'Options sheet · Responsive doubles'], [/^F\.uvu-/, 'Options sheet · Unusual vs unusual'], [/^B\.drury/, 'Options sheet · Drury'], [/^E\.puppet/, 'Options sheet · Puppet Stayman']];
+const OPT_REF = [[/^A\.4way-/, 'Options sheet · Four-way transfers'], [/^C\.inverted-/, 'Options sheet · Inverted minors'], [/^D\.fsf/, 'Options sheet · Fourth suit forcing'], [/^F\.leb-/, 'Options sheet · Lebensohl'], [/^F\.landy-/, 'Options sheet · Landy'], [/^F\.mlandy-/, 'Options sheet · Multi-Landy'], [/^F\.pre-/, 'Options sheet · Defence to pre-empts'], [/^D\.checkback/, 'Options sheet · Checkback'], [/^F\.multi-/, 'Options sheet · Defence to their Multi'], [/^F\.responsive-/, 'Options sheet · Responsive doubles'], [/^F\.uvu-/, 'Options sheet · Unusual vs unusual'], [/^B\.drury/, 'Options sheet · Drury'], [/^E\.puppet/, 'Options sheet · Puppet Stayman'], [/^F\.wbf-cap-/, 'WBF Youth · Cappelletti page (not on the chart)']];
 const refOf = (id, rule) => {
   for (const [re, t] of OPT_REF) if (re.test(rule || '')) return t;
   if (DB.opts.acol && rule === 'A.acol-open-1nt') return 'Acol chart · Opening bids';

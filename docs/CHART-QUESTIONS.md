@@ -35,6 +35,32 @@ Answers marked **Trainer guide** in the app come from this list. Readings 1 and 
 12. **5NT asks for kings only when the asker knows of the trump queen** (holding it, or after a 5♠ reply). The chart says "all five → 5NT", but also that a grand needs the trump queen. Asking without it could only end in 6, and when a king is shown above the trump suit (say ♠K with hearts trumps, 6♠) the asker would have no legal way back to 6♥. Asking only with the queen means any king shown leads straight to the grand.
 13. **Weak, after partner doubles their 1NT and they run:** chart H says "weak with a 5+ suit bid it" without a figure. The trainer reads weak as 0-7 HCP. With 8+ and a 5+ suit (and too few of their suit to double), pass, which is forcing: a 2-level bid would be a sign-off, and opposite 16+ there may be a game. (`ntDblAdvance`)
 
+## Cappelletti after the first call: the WBF Youth page
+
+The chart gives only the first call over their strong 1NT. Partner's answers and the rest of the auction come from the WBF Youth page ["Cappelletti Convention"](http://youth.worldbridge.org/cappelletti-convention/) (Ana Roth, 2017), chosen by Lawrence on 2026-12-20. Those rules have ids starting `F.wbf-cap-` and the app labels them **WBF Youth · Cappelletti page (not on the chart)**. The page, in short:
+
+- Over 2♣ (one long suit): pass with six+ clubs; 2♦ relay (partner passes with diamonds); 2♥/2♠ a five-card suit, weak; 2NT 11+ with support for every suit, inviting (partner bids game with a maximum). After 1NT – 2♣ – X, XX shows 7+ and support for every suit.
+- Over 2♦ (both majors): pass with six+ diamonds; 2♥/2♠ preference; 2NT both minors, asking for partner's better minor; 3♣ six+ clubs; 3♥/3♠ invitational with four+ trumps.
+- Over 2♥/2♠ (that major and a minor): pass with a fit and 0-7; raise with a fit and 8-9; 2NT asks for the minor, and raising the major next shows a fit and 10-12, inviting.
+- Over 2NT (both minors): 3♣/3♦ preference, sign-off; 3♥/3♠ own six+ suit, short minors; 4♣/4♦ good support and shape, inviting.
+- Over a penalty double: pass.
+
+Where the page gives no number or says nothing, the trainer chose (these are `GUIDE.cap-…`, shown as Trainer guide):
+
+1. **A maximum** for the Cappelletti bidder (8-15) is 12+ HCP or 6 losers or fewer. Used to answer every invitation (2NT over 2♣, 3M over 2♦, the raise after 2NT over 2♥/2♠, 4♣/4♦ over 2NT). After 2♣ – 2NT a maximum bids game: 4♥/4♠, or 3NT with a minor; a minimum bids his suit at the three level.
+2. **Points for the 3♥/3♠ invitation over 2♦:** 9-12 with four+ trumps. With 13+ and four+ trumps, bid game (`GUIDE.cap-2d-game`). The page says "invitational" without a figure. The "major suit fit" note on the page says a good 8 to 11.
+3. **Equal length:** over 2♦, equal majors choose hearts (the cheaper); over 2NT, equal minors choose clubs; asked for the better minor with equal minors, bid clubs.
+4. **"Weak" over 2♣** (the 2♥/2♠ answer) is 10 HCP or fewer, with five+ cards. "Support for all four suits" (2NT, and XX) is read as no singleton or void.
+5. **The 4♣/4♦ jump over 2NT** needs four+ cards, a singleton or void, and 10+ HCP.
+6. **Over 2♥/2♠ with a fit and 13+:** game, 4M (`GUIDE.cap-major-game`). With exactly two of partner's major and no four-card minor: pass, rather than 2NT to the three level (`GUIDE.cap-major-pass-two`).
+7. **After 2♥/2♠ – 2NT – 3m without a fit:** pass with three+ of his minor; with two of his major and two or fewer of his minor, go back to 3M (`GUIDE.cap-after-minor`).
+8. **After the 2♣ – 2♦ relay:** advancer passes partner's suit, or bids game in his major with three+ support and 12+ HCP (`GUIDE.cap-2c-relay-next`). Balanced 11+ hands bid 2NT first, so this is for shapely hands.
+9. **The 8-9 raise of 2♥/2♠** is not an invitation: the Cappelletti bidder bids game only with 5 losers or fewer (`GUIDE.cap-major-raise-answer`).
+10. **After 1NT – 2♣ – X – XX**, the Cappelletti bidder shows his suit (2♦/2♥/2♠), or passes with clubs (`GUIDE.cap-2c-xx-rebid`). Without the redouble, advancer answers as usual (2♦ still relays; pass with six+ clubs).
+
+Not used: the page's 2NT rebid after the relay (six clubs and four diamonds), because the chart's 2♣ needs one six-card suit and no other four-card suit; and the page's alternatives (Cappelletti after a passed hand, over 2NT, Helms' reversed 2♣). If any of this should go on the chart, add it there and change these to chart rules.
+
+
 ## Still open: where auctions stop
 
 Where the chart gives no next call and there's no safe guess, the auction stops, and the drill shows the reason written in the code (the text of the `gap(…)` or `amb(…)`). Answering any of these lets those auctions go on to a contract.

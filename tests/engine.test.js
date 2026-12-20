@@ -1012,6 +1012,44 @@ test('Multi-Landy (option): 2♦ one major, 2♥/2♠ major and a minor', () => 
   } finally { Object.assign(SYS, was); }
 });
 
+test('Cappelletti answers follow the WBF Youth page (F.wbf-cap-*), with trainer guides where it is silent', () => {
+  const was = { ...SYS };
+  try {
+    SYS.acol = false; SYS.landy = false; SYS.multiLandy = false;
+    const a = (hand, ours, dbl) => capCall(parseHand(hand), ours, dbl);
+    // Over 2♣ (one long suit)
+    same(a('Q73.J84.K852.932', ['2C']).bid, '2D', '2♣: relay 2♦');
+    same(a('73.84.K52.QJ9832', ['2C']).id, 'F.wbf-cap-2c-pass', '2♣: six clubs, pass');
+    same(a('73.KJ984.K52.932', ['2C']).bid, '2H', '2♣: weak five-card major, bid it');
+    same(a('KJ3.Q84.K852.A93', ['2C']).bid, '2N', '2♣: 11+ with support for every suit, 2NT');
+    same(a('KJ3.Q84.K852.A93', ['2C'], true).bid, 'XX', '2♣ doubled: XX with 7+ and every suit');
+    same(a('KQ9843.A7.K52.93', ['2C', '2D']).bid, '2S', 'after the relay, show the suit');
+    same(a('93.A7.KQ9843.K52', ['2C', '2D']).bid, 'P', 'after the relay, pass with diamonds');
+    same(a('KQ9843.A7.K52.93', ['2C', '2N']).bid, '4S', 'after 2NT, a maximum bids game');
+    same(a('KQ9843.97.Q52.93', ['2C', '2N']).bid, '3S', 'after 2NT, a minimum bids three');
+    same(a('93.A7.K52.KQ9843', ['2C', 'XX']).id, 'GUIDE.cap-2c-xx-rebid', 'after XX with clubs: pass (guide)');
+    // Over 2♦ (both majors)
+    same(a('Q73.J842.K852.93', ['2D']).bid, '2H', '2♦: preference');
+    same(a('A73.KJ84.K852.93', ['2D']).bid, '3H', '2♦: four trumps and 9-12, invite');
+    same(a('73.84.KJ852.Q932', ['2D']).bid, '2N', '2♦: short majors and both minors, 2NT asks');
+    same(a('73.84.KJ8652.Q93', ['2D']).bid, 'P', '2♦: six diamonds, pass');
+    same(a('73.84.Q93.KJ8652', ['2D']).bid, '3C', '2♦: six clubs, 3♣');
+    same(a('AQ984.AKJ4.72.83', ['2D', '3H']).bid, '4H', 'invitation: a maximum accepts');
+    // Over 2♥/2♠ (that major and a minor)
+    same(a('Q73.J84.K852.932', ['2S']).bid, 'P', '2♠: fit and 0-7, pass');
+    same(a('Q73.J84.K852.Q32', ['2S']).bid, '3S', '2♠: fit and 8-9, raise');
+    same(a('Q73.K84.K852.A32', ['2S']).id, 'F.wbf-cap-major-ask-fit', '2♠: fit and 10-12, 2NT first');
+    same(a('Q73.K84.K852.A32', ['2S', '2N', '3C']).id, 'F.wbf-cap-major-invite', 'then raise spades to invite');
+    same(a('7.J843.K852.Q932', ['2S']).bid, '2N', '2♠: no fit, 2NT asks for the minor');
+    same(a('KQ984.6.A872.Q83', ['2S', '2N']).bid, '3D', 'asked: show the minor');
+    // Over 2NT (both minors) and the double
+    same(a('Q73.J842.K85.932', ['2N']).bid, '3C', '2NT: preference (equal: clubs)');
+    same(a('7.A842.KJ85.Q932', ['2N']).bid, '4C', '2NT: shape and good support, jump');
+    same(a('72.KQJ8432.86.93', ['2N']).bid, '3H', '2NT: own six-card major');
+    same(a('Q73.J842.K85.932', ['X']).id, 'F.wbf-cap-x-pass', 'penalty double: pass');
+  } finally { Object.assign(SYS, was); }
+});
+
 test('options: defence to pre-empts, Multi, responsive, UvU, Checkback, Drury, Puppet', () => {
   const was = { ...SYS };
   try {

@@ -558,6 +558,140 @@ function mlandyCall(h, ours) {
   return AP('The auction is over for us.');
 }
 
+// ---------- Cappelletti: partner's answers and the rest of the auction ----------
+// The chart gives only the first call over their 1NT (vs1NT above). What follows comes from the
+// WBF Youth page "Cappelletti Convention" (youth.worldbridge.org/cappelletti-convention/), not the
+// chart: those rule ids start F.wbf-cap- and the app labels them "WBF Youth · Cappelletti".
+// Where the page gives no number or says nothing, the trainer's choice is a GUIDE.cap- rule, listed
+// in docs/CHART-QUESTIONS.md. ours = our side's calls from the Cappelletti call on (passes included);
+// dbl = they doubled the Cappelletti call.
+// A maximum for the overcaller (8-15): the page says "with a maximum" and gives no number.
+const capMax = h => hcp(h) >= 12 || losers(h) <= 6;
+function capCall(h, ours, dbl) {
+  const n = ours.length;
+  if (n === 0) return vs1NT(h);
+  if (n === 1) return capAdvance(h, ours[0], dbl);
+  if (n === 2) return capRebid(h, ours[0], ours[1]);
+  if (n === 3) return capAdvance2(h, ours[0], ours[1], ours[2]);
+  if (n === 4) return capRebid2(h, ours);
+  return AP('The auction is over for your side.');
+}
+// Advancer's first call, over partner's Cappelletti call.
+function capAdvance(h, c, dbl) {
+  const p = hcp(h), l = L(h), [C, D, H, S] = l, noShort = l.every(n => n >= 2);
+  if (c === 'P') return AP("Partner passed their 1NT.");
+  if (c === 'X') return R('P', "Partner's double is for penalties (16+): you must pass.", 'F.wbf-cap-x-pass');
+  if (c === '2C') {
+    if (dbl && p >= 7 && noShort) return R('XX', `They doubled partner's 2♣. A redouble shows 7+ points and support for every suit: with ${p} HCP and no short suit, redouble. It asks partner to compete at the three level.`, 'F.wbf-cap-2c-dbl-xx');
+    if (!dbl && p >= 11 && noShort) return R('2N', `Partner's 2♣ shows one long suit (and under 16). 2NT shows 11+ and support for all four suits: with ${p} HCP and no short suit, bid it. Partner bids game with a maximum.`, 'F.wbf-cap-2c-2nt');
+    if (C >= 6) return R('P', `Partner's 2♣ shows one long suit. With ${NUM[C]} clubs of your own, pass${dbl ? ' (2♣ doubled)' : ''}: play in clubs, whatever his suit.`, 'F.wbf-cap-2c-pass');
+    const M = [3, 2].find(s => l[s] >= 5 && l[s] >= l[5 - s]);
+    if (M !== undefined && p <= 10) return R(B(2, M), `Partner's 2♣ shows one long suit. With ${NUM[l[M]]} ${SN[M]} and weak values, bid 2${SY[M]}: your own suit, to play.`, 'F.wbf-cap-2c-major');
+    return R('2D', `Partner's 2♣ shows one long suit. Relay with 2♦: partner passes if his suit is diamonds, otherwise he bids it.`, 'F.wbf-cap-2c-relay');
+  }
+  if (c === '2D') {
+    const M = S > H ? 3 : 2, f = l[M];   // equal: hearts, the cheaper
+    if (f >= 4 && p >= 13) return R(B(4, M), `Partner's 2♦ shows both majors. With ${f} ${SN[M]} and ${p} HCP, bid game: 4${SY[M]}. (The page stops at the invitation; the trainer bids game with 13+.)`, 'GUIDE.cap-2d-game');
+    if (f >= 4 && p >= 9) return R(B(3, M), `Partner's 2♦ shows both majors. A jump to 3${SY[M]} invites, with four or more trumps: you have ${f} ${SN[M]} and ${p} HCP.`, 'F.wbf-cap-2d-invite');
+    if (H <= 2 && S <= 2) {
+      if (D >= 6) return R('P', `Partner's 2♦ shows both majors, but you have ${cardsOf(H, 2)} and ${cardsOf(S, 3)}. With ${NUM[D]} diamonds, pass: play 2♦.`, 'F.wbf-cap-2d-pass');
+      if (C >= 6) return R('3C', `Partner's 2♦ shows both majors, but you have ${cardsOf(H, 2)} and ${cardsOf(S, 3)}. With ${NUM[C]} clubs, bid 3♣, to play.`, 'F.wbf-cap-2d-3c');
+      if (C >= 4 && D >= 4) return R('2N', `Partner's 2♦ shows both majors, but you have ${cardsOf(H, 2)} and ${cardsOf(S, 3)}. With both minors, 2NT asks partner for his better minor.`, 'F.wbf-cap-2d-2nt');
+    }
+    return R(B(2, M), `Partner's 2♦ shows both majors. Choose your longer major${H === S ? ' (equal: hearts, the cheaper)' : ''}: 2${SY[M]}. It is a preference, not constructive.`, 'F.wbf-cap-2d-pref');
+  }
+  if (c === '2H' || c === '2S') {
+    const M = ST.indexOf(c[1]), f = l[M], m = `${SN[M]} and a minor`;
+    if (f >= 3) {
+      if (p <= 7) return R('P', `Partner's ${plain(c)} shows ${m}. A fit (${f} ${SN[M]}) but only ${p} HCP (0-7): pass.`, 'F.wbf-cap-major-pass');
+      if (p <= 9) return R(B(3, M), `Partner's ${plain(c)} shows ${m}. With a fit (${f} ${SN[M]}) and ${p} HCP (8-9), raise: 3${SY[M]}.`, 'F.wbf-cap-major-raise');
+      if (p <= 12) return R('2N', `Partner's ${plain(c)} shows ${m}. With a fit (${f} ${SN[M]}) and ${p} HCP (10-12), bid 2NT first (it asks for his minor), then raise ${SN[M]}: that invites game.`, 'F.wbf-cap-major-ask-fit');
+      return R(B(4, M), `Partner's ${plain(c)} shows ${m}. With a fit (${f} ${SN[M]}) and ${p} HCP, bid game: 4${SY[M]}. (The page stops at the invitation; the trainer bids game with 13+.)`, 'GUIDE.cap-major-game');
+    }
+    if (f === 2 && C <= 3 && D <= 3) return R('P', `Partner's ${plain(c)} shows ${m}. With two ${SN[M]} and no four-card minor, pass: a 5-2 fit at the two level is safer than looking for his minor at the three level.`, 'GUIDE.cap-major-pass-two');
+    return R('2N', `Partner's ${plain(c)} shows ${m}. Without a fit (${cardsOf(f, M)}), 2NT asks for his minor.`, 'F.wbf-cap-major-ask');
+  }
+  if (c === '2N') {
+    const M = [3, 2].find(s => l[s] >= 6);
+    if (M !== undefined && C <= 2 && D <= 2) return R(B(3, M), `Partner's 2NT shows both minors. You have ${NUM[l[M]]} ${SN[M]} and short minors: bid 3${SY[M]}, a one-suiter of your own.`, 'F.wbf-cap-minors-major');
+    const m = D > C ? 1 : 0;   // equal: clubs, the cheaper
+    if (l[m] >= 4 && p >= 10 && l.some(x => x <= 1)) return R(B(4, m), `Partner's 2NT shows both minors. With ${NUM[l[m]]} ${SN[m]}, a short suit and ${p} HCP, jump to 4${SY[m]}: good support, it invites game.`, 'F.wbf-cap-minors-jump');
+    return R(B(3, m), `Partner's 2NT shows both minors. Choose your longer${C === D ? ' (equal: clubs)' : ''}: 3${SY[m]}, to play.`, 'F.wbf-cap-minors-pref');
+  }
+  return AP('');
+}
+// The Cappelletti bidder's second call, after partner's answer a.
+function capRebid(h, c, a) {
+  const p = hcp(h), l = L(h), k = losers(h), max = capMax(h), mx = `${p} HCP and ${k} losers`;
+  if (c === '2C') {
+    const s = [3, 2, 1, 0].find(u => l[u] >= 6);
+    if (s === undefined) return AP('');
+    if (a === '2D') {
+      if (s === 1) return R('P', `Partner relayed 2♦, and your suit is diamonds: pass.`, 'F.wbf-cap-2c-rebid');
+      const b = s === 0 ? '3C' : B(2, s);
+      return R(b, `Partner relayed 2♦: now show your long suit, ${plain(b)}.`, 'F.wbf-cap-2c-rebid');
+    }
+    if (a === 'XX') {
+      if (s === 0) return R('P', `Partner's redouble shows 7+ and support for every suit. Your suit is clubs: pass and play 2♣ redoubled.`, 'GUIDE.cap-2c-xx-rebid');
+      return R(B(2, s), `Partner's redouble shows 7+ and support for every suit. Show your suit: 2${SY[s]}.`, 'GUIDE.cap-2c-xx-rebid');
+    }
+    if (a === '2N') {
+      const g = s >= 2 ? B(4, s) : '3N';
+      return max ? R(g, `Partner's 2NT shows 11+ and support for every suit, and invites game. A maximum (${mx}): bid game, ${plain(g)}.`, 'F.wbf-cap-2c-2nt-answer')
+        : R(B(3, s), `Partner's 2NT invites game. A minimum (${mx}): show your suit at the three level, 3${SY[s]}.`, 'F.wbf-cap-2c-2nt-answer');
+    }
+    return AP("Partner's bid is to play.");
+  }
+  if (c === '2D') {
+    if (a === '2N') { const m = l[1] > l[0] ? 1 : 0; return R(B(3, m), `Partner's 2NT asks for your better minor: 3${SY[m]}${l[0] === l[1] ? ' (equal: clubs)' : ''}.`, 'F.wbf-cap-2d-2nt-answer'); }
+    if (/^3[HS]$/.test(a)) {
+      const M = ST.indexOf(a[1]);
+      return max ? R(B(4, M), `Partner invites with four+ ${SN[M]}. A maximum (${mx}): accept, 4${SY[M]}.`, 'F.wbf-cap-2d-invite-answer')
+        : R('P', `Partner invites with four+ ${SN[M]}. A minimum (${mx}): pass.`, 'F.wbf-cap-2d-invite-answer');
+    }
+    return AP("Partner chose the contract.");
+  }
+  if (c === '2H' || c === '2S') {
+    const M = ST.indexOf(c[1]);
+    if (a === '2N') { const m = l[1] >= 4 && l[1] >= l[0] ? 1 : 0; return R(B(3, m), `Partner's 2NT asks for your minor: 3${SY[m]}.`, 'F.wbf-cap-major-ask-answer'); }
+    if (a === B(3, M)) return k <= 5 ? R(B(4, M), `Partner's raise shows a fit and 8-9. With only ${k} losers, game is on: 4${SY[M]}.`, 'GUIDE.cap-major-raise-answer')
+      : R('P', `Partner's raise shows a fit and 8-9: it is not an invitation. With ${k} losers, pass.`, 'GUIDE.cap-major-raise-answer');
+    return AP("Partner chose the contract.");
+  }
+  if (c === '2N' && /^4[CD]$/.test(a)) {
+    const m = ST.indexOf(a[1]);
+    return max ? R(B(5, m), `Partner's jump to 4${SY[m]} shows good support and invites game. A maximum (${mx}): accept, 5${SY[m]}.`, 'F.wbf-cap-minors-jump-answer')
+      : R('P', `Partner's jump to 4${SY[m]} invites game. A minimum (${mx}): pass.`, 'F.wbf-cap-minors-jump-answer');
+  }
+  return AP("Partner chose the contract.");
+}
+// Advancer's second call.
+function capAdvance2(h, c, a, r) {
+  const p = hcp(h), l = L(h);
+  if (c === '2C' && a === '2D') {
+    const s = ST.indexOf(r[1]);
+    if (s >= 2 && l[s] >= 3 && p >= 12) return R(B(4, s), `Partner's suit is ${SN[s]} (six or more). With ${l[s]} of them and ${p} HCP, bid game: 4${SY[s]}.`, 'GUIDE.cap-2c-relay-next');
+    return R('P', `Partner's suit is ${SN[s]}, and his 2♣ promised no more than 15. With ${p} HCP${s >= 2 ? ` and ${cardsOf(l[s], s)}` : ''}, pass.`, 'GUIDE.cap-2c-relay-next');
+  }
+  if ((c === '2H' || c === '2S') && a === '2N' && /^3[CD]$/.test(r)) {
+    const M = ST.indexOf(c[1]), m = ST.indexOf(r[1]);
+    if (l[M] >= 3) return R(B(3, M), `Partner's minor is ${SN[m]}. Now raise ${SN[M]}: after 2NT, this shows a good fit and 10-12, and invites game.`, 'F.wbf-cap-major-invite');
+    if (l[M] === 2 && l[m] <= 2) return R(B(3, M), `Partner's minor is ${SN[m]}, where you have ${cardsOf(l[m], m)}. Go back to his five-card major: 3${SY[M]}.`, 'GUIDE.cap-after-minor');
+    return R('P', `Partner's minor is ${SN[m]}. With ${cardsOf(l[m], m)}, play there: pass.`, 'GUIDE.cap-after-minor');
+  }
+  return AP('Partner chose the contract.');
+}
+// The Cappelletti bidder's third call: answering the invitation after 2♥/2♠ – 2NT – 3m – 3M.
+function capRebid2(h, ours) {
+  const [c, a, , a2] = ours, p = hcp(h), k = losers(h);
+  if ((c === '2H' || c === '2S') && a === '2N' && a2 === B(3, ST.indexOf(c[1]))) {
+    const M = ST.indexOf(c[1]);
+    return capMax(h) ? R(B(4, M), `Partner's raise after 2NT shows a good fit and 10-12, inviting game. A maximum (${p} HCP and ${k} losers): accept, 4${SY[M]}.`, 'F.wbf-cap-major-invite-answer')
+      : R('P', `Partner invites game. A minimum (${p} HCP and ${k} losers): pass.`, 'F.wbf-cap-major-invite-answer');
+  }
+  return AP('The auction is over for your side.');
+}
+
 // ---------- After the first call over the opponents: bidding on to the end ----------
 // The chart covers only the first call in a contested auction. Drills bid every hand to the
 // end, so these trainer guides (labelled as such in the app) carry on: conventional answers
@@ -589,37 +723,11 @@ function contCall(st, h) {
     if (isCall(r)) return r;
     return pass('The auction is over for your side.');
   }
-  // Cappelletti (strong NT system): our first bid directly over their 1NT.
+  // Cappelletti (strong NT system): our first bid directly over their 1NT. Answers follow the WBF Youth page.
   if (!SYS.acol && tb[0] && tb[0].call === '1N' && overTheir === tb[0] && /^(2[CDHS]|2N|X)$/.test(first.call)) {
-    const c = first.call, after = ob.slice(1);
-    if (!iFirst && after.length === 0) {   // I am advancer, first answer
-      if (c === 'X') return G('P', `Partner's double shows 16+: leave it in, they're in trouble.`, 'GUIDE.comp-relay');
-      if (c === '2C') {
-        const own = [3, 2].find(s => l[s] >= 6);
-        if (own !== undefined) return G(B(2, own), `Partner's 2♣ shows a one-suiter. You have ${NUM[l[own]]} ${SN[own]} of your own: bid them, 2${SY[own]}.`, 'GUIDE.comp-relay');
-        return G('2D', `Partner's 2♣ shows one long suit. Relay with 2♦: partner bids the suit, or passes if it's diamonds.`, 'GUIDE.comp-relay');
-      }
-      if (c === '2D') {
-        const M = l[3] > l[2] ? 3 : 2, b = l[M] >= 4 && p >= 13 ? B(4, M) : l[M] >= 4 && p >= 11 ? B(3, M) : B(2, M);
-        return G(b, `Partner's 2♦ shows both majors. Choose your longer major (${NUM[l[M]]} ${SN[M]})${+b[0] > 2 ? `, and with ${p} HCP jump: ${+b[0] === 4 ? 'game' : 'invite'}` : ''}: ${plain(b)}.`, 'GUIDE.comp-relay');
-      }
-      if (c === '2H' || c === '2S') {
-        const M = sOf(c);
-        if (l[M] >= 2) { const b = l[M] >= 3 && p >= 13 ? B(4, M) : l[M] >= 3 && p >= 11 ? B(3, M) : 'P'; return G(b, `Partner's ${plain(c)} shows five ${SN[M]} and a minor. With ${cardsOf(l[M], M)}${b === 'P' ? ', play there: pass' : ` and ${p} HCP, raise: ${plain(b)}`}.`, 'GUIDE.comp-relay'); }
-        return G('2N', `Partner's ${plain(c)} shows ${SN[M]} and a minor. With only ${cardsOf(l[M], M)}, ask for the minor: 2NT.`, 'GUIDE.comp-relay');
-      }
-      if (c === '2N') { const m = l[1] > l[0] ? 1 : 0; return G(B(3, m), `Partner's 2NT shows both minors. Choose your longer: 3${SY[m]}.`, 'GUIDE.comp-relay'); }
-    }
-    if (iFirst && after.length === 1) {   // I made the Cappelletti call; partner answered
-      const a = after[0].call;
-      if (c === '2C' && a === '2D') {
-        const s = [3, 2, 1, 0].find(u => l[u] >= 6);
-        if (s === 1) return G('P', `Partner relayed 2♦, and your suit is diamonds: pass.`, 'GUIDE.comp-relay');
-        const b = s === 0 ? '3C' : B(2, s);
-        return G(b, `Partner relayed 2♦: now show your long suit, ${plain(b)}.`, 'GUIDE.comp-relay');
-      }
-      if ((c === '2H' || c === '2S') && a === '2N') { const m = l[1] > l[0] ? 1 : 0; return G(B(3, m), `Partner's 2NT asks for your minor: 3${SY[m]}.`, 'GUIDE.comp-relay'); }
-    }
+    const r = capCall(h, tagged.slice(firstIdx).filter(us).map(x => x.call), false);
+    if (isCall(r)) return r;
+    return pass('The auction is over for your side.');
   }
   // Michaels cue bid or Unusual 2NT (strong NT system): our first bid directly over their 1-suit opening.
   if (!SYS.acol && x0 !== undefined && overTheir === tb[0] && /^1[CDHS]$/.test(tb[0].call) && (first.call === B(2, x0) || first.call === '2N')) {

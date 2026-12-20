@@ -576,7 +576,7 @@ SETS.push(
 const MIXED = {
   id: 'mixed', name: 'Mixed auctions', refs: 'All', last: true, slam: true, helvic: true, mixed: true,
   blurb: 'Hands from every drill, one per drill in each set. Every bid on the chart comes up once before similar hands repeat.',
-  get sources() { return SETS.filter(d => d !== MIXED && d.id !== 'ltc' && (!d.twoOne || SYS.twoOne) && (!d.opt || SYS[d.opt])); },
+  get sources() { return SETS.filter(d => d !== MIXED && d.id !== 'ltc' && (!d.twoOne || SYS.twoOne) && (!d.opt || SYS[d.opt]) && !(d.notOpt || []).some(k => SYS[k])); },
   get recipes() { return this.sources.map(d => (rng, opts) => pick(rng, d.recipes)(rng, opts)); },
 };
 SETS.push(MIXED);
@@ -623,6 +623,7 @@ function buildSet(def, seed, opts) {
   SYS.acol = !!def.acol; SYS.ogust = !!opts.ogust; SYS.helvic = !!(opts.helvic && def.helvic); SYS.transfers = !!def.acol && opts.transfers !== false; SYS.jacoby = !!def.acol && opts.jacoby !== false; SYS.twoOne = !def.acol && (!!opts.twoOne || !!def.twoOne);
   for (const k of Object.keys(OPTIONS)) SYS[k] = !def.acol && (!!opts[k] || def.opt === k);
   if (def.opt && OPTIONS[def.opt].excl) SYS[OPTIONS[def.opt].excl] = false;   // e.g. Landy and Multi-Landy can't both be on
+  for (const k of def.notOpt || []) SYS[k] = false;   // e.g. the Cappelletti drill: Landy and Multi-Landy replace Cappelletti
   try { return def.mixed ? buildMixed(def, seed, opts) : buildPlain(def, seed, opts); }
   finally { Object.assign(SYS, was); }
 }

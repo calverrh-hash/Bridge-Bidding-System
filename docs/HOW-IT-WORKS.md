@@ -42,6 +42,7 @@ R('2C', `${p} HCP with a 4-card major: 2♣ Stayman (8+).`, 'A.stayman')
 | `OB`, `A`-`H` | the chart section (opening bids, A responses to 1NT, … H support doubles, cue bids, Helvic) |
 | `LTC` | Chart G · Losing trick count |
 | `GUIDE` | Trainer guide: the chart is silent here. Every guide is listed in [CHART-QUESTIONS.md](CHART-QUESTIONS.md). |
+| `F.wbf-cap-…` | WBF Youth · Cappelletti page (not on the chart): partner's answers to Cappelletti and the rest of that auction come from the WBF Youth page, not the chart (see [CHART-QUESTIONS.md](CHART-QUESTIONS.md)). Labels like this one, and the Options sheet labels, are set in `OPT_REF` in `js/app.js`. |
 
 The full id lets tests point at one rule, and is what per-topic scores will be kept against. Several lines can share an id when they are the same rule (Stayman with different hands, say); give a new rule a new id. `AP(why)` is an automatic pass (partner placed the contract); it's never asked of the user.
 

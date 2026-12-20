@@ -371,6 +371,87 @@ SETS.push({
   })(),
 });
 
+// ---------- Cappelletti follow-ups (WBF Youth page): their strong 1NT ----------
+// role 'adv': LHO opens 1NT, partner makes the Cappelletti call `want`, you answer (dealer W).
+// role 'over': RHO opens 1NT, you make the Cappelletti call `want`, partner answers (dealer E).
+// dbl: the next opponent doubles the 2♣ call (the page's 1NT – 2♣ – X, where XX shows 7+).
+const capDeal = (role, want, sSpec, lo, hi, nSpec, nlo, nhi, dbl) => rng => {
+  const O = deal(rng, balL(rng), 15, 17);
+  if (!O || !opens1NT(O)) return null;
+  const cap = x => (vs1NT(x) || {}).bid === want;
+  const me = dealOther(rng, O, sSpec(rng), lo, hi, role === 'over' ? cap : null);
+  if (!me) return null;
+  const pa = dealOther(rng, merge(O, me), nSpec(rng), nlo, nhi, role === 'adv' ? cap : null);
+  if (!pa) return null;
+  const opp = restHand(O, me, pa);
+  if (dbl && hcp(opp) < 8) return null;
+  const H = role === 'over' ? { E: O, S: me, N: pa, W: opp } : { W: O, N: pa, S: me, E: opp };
+  const F = (seat, c, h, n) => {
+    if (n === 0) return OC('1N', 'Strong 1NT, 15-17.');
+    if (seat === 'E' || seat === 'W') return dbl && n === 2 ? OC('X', 'Double: values (8+), ready to defend or to compete.') : AP('');
+    return capCall(h, c.slice(1).filter((x, i) => i % 2 === 0), c[2] === 'X');
+  };
+  const what = { X: 'a penalty double (16+)', '2C': 'any one-suiter', '2D': 'both majors', '2H': 'hearts and a minor', '2S': 'spades and a minor', '2N': 'both minors' }[want];
+  return sim4(H, role === 'over' ? 'E' : 'W', F, role === 'over' ? 'RHO opened a strong 1NT (15-17). You play Cappelletti.'
+    : `LHO opened a strong 1NT (15-17); partner bid ${plain(want)}, Cappelletti (${what})${dbl ? ', and RHO doubled' : ''}.`);
+};
+
+SETS.push({
+  id: 'cap', name: 'Cappelletti: answering partner', refs: 'F · WBF', notOpt: ['landy', 'multiLandy'],
+  blurb: "Their strong 1NT and partner bids Cappelletti: relay, preference, raise or ask, then bid on. Also your rebid when partner answers you. The answers follow the WBF Youth Cappelletti page.",
+  recipes: (() => {
+    const M = r => ri(r, 2, 3), m = r => ri(r, 0, 1);
+    const one = r => sp({ [ri(r, 0, 3)]: [6, 7] }, [0, 3]);
+    const maj = () => sp({ 2: [4, 5], 3: [4, 5] }, [0, 4]);
+    const mm = (Mj, mi) => sp({ [Mj]: [5, 6], [5 - Mj]: [0, 3], [mi]: [4, 5] }, [0, 4]);
+    const minors = () => sp({ 0: [5, 6], 1: [5, 6] }, [0, 3]);
+    const any = () => sp({}, [0, 6]), flat = () => sp({}, [2, 4]);
+    // Partner made the call; you (S) answer. id: a rule this deal must ask you.
+    const A = (call, id, s, lo, hi, n, nlo, nhi, dbl) => (rng, o) => { const Mj = M(rng), mi = m(rng); return want(capDeal('adv', call || B(2, Mj), r => s(r, Mj, mi), lo, hi, r => n(r, Mj, mi), nlo, nhi, dbl), id)(rng, o); };
+    // You made the call; partner answers.
+    const O = (call, id, s, lo, hi, n, nlo, nhi, dbl) => (rng, o) => { const Mj = M(rng), mi = m(rng); return want(capDeal('over', call || B(2, Mj), r => s(r, Mj, mi), lo, hi, r => n(r, Mj, mi), nlo, nhi, dbl), id)(rng, o); };
+    const mj = (r, Mj, mi) => mm(Mj, mi);
+    return [
+      // Partner's 2♣ (one long suit)
+      A('2C', 'F.wbf-cap-2c-relay', any, 0, 10, one, 8, 13),
+      A('2C', 'F.wbf-cap-2c-pass', (r) => sp({ 0: [6, 7] }, [0, 4]), 0, 10, one, 8, 13),
+      A('2C', 'F.wbf-cap-2c-major', (r, Mj) => sp({ [Mj]: [5, 6] }, [0, 4]), 3, 10, one, 8, 13),
+      A('2C', 'F.wbf-cap-2c-2nt', flat, 11, 14, one, 8, 13),
+      A('2C', 'GUIDE.cap-2c-relay-next', (r, Mj) => sp({ [Mj]: [3, 4], [ri(r, 0, 1)]: [0, 1] }, [1, 6]), 12, 15, one, 8, 13),
+      A('2C', 'F.wbf-cap-2c-dbl-xx', flat, 7, 12, one, 8, 13, true),
+      A('2C', 'F.wbf-cap-2c-relay', any, 0, 6, one, 8, 13, true),
+      // Partner's 2♦ (both majors)
+      A('2D', 'F.wbf-cap-2d-pref', any, 0, 8, maj, 8, 14),
+      A('2D', 'F.wbf-cap-2d-invite', (r, Mj) => sp({ [Mj]: [4, 5] }, [0, 4]), 9, 12, maj, 8, 14),
+      A('2D', 'GUIDE.cap-2d-game', (r, Mj) => sp({ [Mj]: [4, 5] }, [0, 4]), 13, 16, maj, 8, 14),
+      A('2D', 'F.wbf-cap-2d-2nt', () => sp({ 0: [4, 6], 1: [4, 6], 2: [0, 2], 3: [0, 2] }), 0, 10, maj, 8, 14),
+      A('2D', 'F.wbf-cap-2d-pass', () => sp({ 1: [6, 7], 2: [0, 2], 3: [0, 2] }, [0, 4]), 0, 10, maj, 8, 14),
+      A('2D', 'F.wbf-cap-2d-3c', () => sp({ 0: [6, 7], 2: [0, 2], 3: [0, 2] }, [0, 4]), 0, 10, maj, 8, 14),
+      // Partner's 2♥/2♠ (that major and a minor)
+      ...[['F.wbf-cap-major-pass', 0, 7], ['F.wbf-cap-major-raise', 8, 9], ['F.wbf-cap-major-invite', 10, 12], ['GUIDE.cap-major-game', 13, 16]].map(([id, lo, hi]) =>
+        A(null, id, (r, Mj) => sp({ [Mj]: [3, 4] }, [0, 5]), lo, hi, mj, 8, 14)),
+      A(null, 'F.wbf-cap-major-ask', (r, Mj) => sp({ [Mj]: [0, 1] }, [1, 6]), 0, 14, mj, 8, 14),
+      A(null, 'GUIDE.cap-after-minor', (r, Mj) => sp({ [Mj]: [0, 2] }, [1, 6]), 0, 14, mj, 8, 14),
+      A(null, 'GUIDE.cap-major-pass-two', (r, Mj) => sp({ [Mj]: [2, 2], 0: [1, 3], 1: [1, 3] }, [1, 6]), 0, 14, mj, 8, 14),
+      // Partner's 2NT (both minors) and double (penalty)
+      A('2N', 'F.wbf-cap-minors-pref', any, 0, 9, minors, 8, 13),
+      A('2N', 'F.wbf-cap-minors-jump', (r, Mj, mi) => sp({ [mi]: [4, 5], [Mj]: [0, 1] }, [1, 6]), 10, 14, minors, 8, 13),
+      A('2N', 'F.wbf-cap-minors-major', (r, Mj) => sp({ [Mj]: [6, 7], 0: [0, 2], 1: [0, 2] }, [0, 4]), 0, 12, minors, 8, 13),
+      A('X', 'F.wbf-cap-x-pass', any, 0, 9, flat, 16, 18),
+      // You made the call: your rebid after partner's answer
+      O('2C', 'F.wbf-cap-2c-rebid', one, 8, 13, any, 0, 10),
+      O('2C', 'F.wbf-cap-2c-2nt-answer', one, 8, 13, flat, 11, 14),
+      O('2C', 'GUIDE.cap-2c-xx-rebid', one, 8, 13, flat, 7, 12, true),
+      O('2D', 'F.wbf-cap-2d-invite-answer', maj, 8, 14, (r, Mj) => sp({ [Mj]: [4, 5], [5 - Mj]: [0, 3] }, [0, 5]), 9, 12),
+      O('2D', 'F.wbf-cap-2d-2nt-answer', maj, 8, 14, () => sp({ 0: [4, 6], 1: [4, 6], 2: [0, 2], 3: [0, 2] }), 0, 10),
+      O(null, 'F.wbf-cap-major-ask-answer', mj, 8, 14, (r, Mj) => sp({ [Mj]: [0, 1] }, [1, 6]), 0, 14),
+      O(null, 'GUIDE.cap-major-raise-answer', mj, 8, 14, (r, Mj) => sp({ [Mj]: [3, 4] }, [0, 5]), 8, 9),
+      O(null, 'F.wbf-cap-major-invite-answer', mj, 8, 14, (r, Mj) => sp({ [Mj]: [3, 4] }, [0, 5]), 10, 12),
+      O('2N', 'F.wbf-cap-minors-jump-answer', minors, 8, 13, (r, Mj, mi) => sp({ [mi]: [4, 5], [Mj]: [0, 1] }, [1, 6]), 10, 14),
+    ];
+  })(),
+});
+
 // ---------- Landy (option): their strong 1NT, we play Landy ----------
 // role 'over': RHO opens 1NT, you act (dealer E). 'adv': LHO opens 1NT, partner bids 2♣ Landy (dealer W).
 const landyDeal = (role, sSpec, lo, hi, nSpec, nlo, nhi, want = '2C') => rng => {
