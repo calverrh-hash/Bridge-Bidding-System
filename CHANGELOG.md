@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20
+
+- After partner doubles their 1NT and they run, a hand with 8+ HCP and a five-card suit no longer gets the reason "no long suit". It still passes (forcing), and the reason now says why: a bid would be a weak sign-off (0-7 HCP), and opposite 16+ there may be a game. The 0-7 reading of the chart's "weak" is listed as trainer guide 13 in CHART-QUESTIONS.md. Chart unchanged (it says "weak" without a figure).
+
 ## 2026-12-09
 
 - **Seven more optional conventions** (5CM / 2/1, each a switch with its own drill and flowchart, all on the Options sheet, now two pages): defence to pre-empts (takeout double, natural overcalls, 2NT 15-18, Lebensohl after partner doubles a weak two); Checkback (2♣ after 1m/1♥ – 1M – 1NT); defence to their Multi 2♦ (X 13-15 balanced or strong, 2NT 16-18, pass then double their major for takeout); responsive doubles; unusual vs unusual; Drury (passed-hand 2♣, reverse answers); Puppet Stayman over 2NT (2NT may now be opened with a five-card major when it's on).

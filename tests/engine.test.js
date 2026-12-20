@@ -829,6 +829,9 @@ test('review fixes (4 Dec): 6-5 shows the second suit, splinter accepted, 5-5 ru
     same(overcall(parseHand('95.85.KQT543.A87'), 2).bid, '3D', 'good suit: weak jump overcall');
     const r = ntDblAdvance(parseHand('-.T9874.AJT82.972'), ['1N', 'X', '2S']);
     check(r.bid === '3H' && (r.also || []).includes('3D'), '5-5 runout: 3♥, and 3♦ right too');
+    const s8 = ntDblAdvance(parseHand('QJ632.QJ.JT85.J6'), ['1N', 'X', '2H']);
+    check(s8.bid === 'P' && s8.id === 'GUIDE.nt-double-strong' && !/no long suit/.test(s8.why), '8 HCP with five spades after 1NT X 2H: forcing pass, and the reason names the suit');
+    same(ntDblAdvance(parseHand('QJ632.Q2.JT85.J6'), ['1N', 'X', '2H']).bid, '2S', '7 HCP with five spades: weak, bid 2S');
     SYS.twoOne = true;
     const a3 = sysCall(['1H'], parseHand('98.AT83.2.AQT872'));
     check(a3.bid === '2C' && (a3.also || []).includes('4D'), '2♣ then support, or a 4♦ splinter');

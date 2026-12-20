@@ -250,6 +250,7 @@ function ntDblAdvance(h, calls) {
   const s2 = [0, 1, 2, 3].filter(u => u !== y && u !== s && h[u].length >= 5 && h[u].length === h[s].length)[0], b2 = s2 !== undefined ? B(cheapIn(s2, calls), s2) : null;
   if (p <= 7 && h[s].length >= 5 && b2) return RA(b, [b2], `They ran to ${plain(calls[2])}. Weak and 5-5 in ${SN[s]} and ${SN[s2]}: bid one, to play. ${s >= 2 ? `${plain(b)} is a major, which scores more and makes game easier if partner (16+) has a fit` : `${plain(b)}`}; ${plain(b2)} is right too, especially with the better suit.`, 'H.nt-double-advance');
   if (p <= 7 && h[s].length >= 5) return R(b, `They ran to ${plain(calls[2])}. Weak with ${h[s].length} ${SN[s]}: bid ${plain(b)}, to play.`, 'H.nt-double-advance');
+  if (h[s].length >= 5) return R('P', `They ran to ${plain(calls[2])}. Not enough ${SN[y]} to double. Bidding ${plain(b)} would be a weak sign-off (0-7 HCP), and with ${p} HCP opposite partner's 16+ you may have a game: pass, which is forcing, and let partner act.`, 'GUIDE.nt-double-strong');
   return R('P', `They ran to ${plain(calls[2])}. Not enough ${SN[y]} to double and no long suit: pass. Your pass is forcing, because partner has 16+.`, 'H.nt-double-advance');
 }
 // The doubler of their 1NT, next time round: after a forcing pass, double with 3+ or bid the longest suit.

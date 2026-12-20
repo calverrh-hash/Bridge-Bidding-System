@@ -33,6 +33,7 @@ Answers marked **Trainer guide** in the app come from this list. Readings 1 and 
 10. **After our redouble, if they run and we find a fit:** with 3+ support raise one level (an invitation); the redoubler bids game with 13+.
 11. **Our 1NT doubled, chart system, weak with no 5-card diamond or major suit:** the chart gives no escape, so pass and play 1NT doubled. Helvic exists to fix this hand.
 12. **5NT asks for kings only when the asker knows of the trump queen** (holding it, or after a 5♠ reply). The chart says "all five → 5NT", but also that a grand needs the trump queen. Asking without it could only end in 6, and when a king is shown above the trump suit (say ♠K with hearts trumps, 6♠) the asker would have no legal way back to 6♥. Asking only with the queen means any king shown leads straight to the grand.
+13. **Weak, after partner doubles their 1NT and they run:** chart H says "weak with a 5+ suit bid it" without a figure. The trainer reads weak as 0-7 HCP. With 8+ and a 5+ suit (and too few of their suit to double), pass, which is forcing: a 2-level bid would be a sign-off, and opposite 16+ there may be a game. (`ntDblAdvance`)
 
 ## Still open: where auctions stop
 
