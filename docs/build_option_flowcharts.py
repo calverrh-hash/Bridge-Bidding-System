@@ -68,6 +68,22 @@ CHARTS = {
             [('q', 'None of these'), ('you', '<b>Pass</b>')],
         ],
         'Landy shows the majors because that is where you want to play part-scores; a two-suiter with a minor overcalls the major naturally.'),
+    'Cappelletti_Flowchart': (
+        'Cappelletti: answering partner', 'LHO opens 1NT (15-17); partner makes a Cappelletti call', "Partner's call", [
+            [('q', '2♣: one long suit (six+)'), ('you', '<b>Pass</b>: six+ clubs<br><b>2♥ / 2♠</b>: five+, weak (0-10)<br><b>2NT</b>: 11+, no short suit (invites)<br><b>2♦</b>: relay, all other hands<br>If they double: <b>XX</b> 7+, no short suit'),
+             ('pa', 'Over 2♦: pass with diamonds, else bids his suit<br>Over 2NT: game with a maximum*, else three of his suit<br>Over XX: his suit (pass with clubs)'),
+             ('next', 'After the relay: pass, or <b>4M</b> with three+ and 12+')],
+            [('q', '2♦: both majors'), ('you', '<b>2♥ / 2♠</b>: preference (equal: 2♥)<br><b>3♥ / 3♠</b>: four+ and 9-12, invites<br><b>4♥ / 4♠</b>: four+ and 13+<br>Short in both majors: <b>pass</b> six+ ♦ · <b>3♣</b> six+ ♣ · <b>2NT</b> both minors, asks'),
+             ('pa', 'Over 3M: <b>4M</b> with a maximum*<br>Over 2NT: his better minor')],
+            [('q', '2♥ / 2♠: that major and a minor'), ('you', 'Fit (three+): <b>pass</b> 0-7 · <b>raise</b> 8-9 · <b>2NT</b> then raise, 10-12 · <b>4M</b> 13+<br>No fit: <b>2NT</b> asks for the minor<br>Two cards and no four-card minor: <b>pass</b>'),
+             ('pa', 'Over 2NT: <b>3♣ / 3♦</b>, his minor<br>Over the raise: 4M only with 5 losers or fewer'),
+             ('next', 'Fit: <b>3M</b> invites (he bids 4M with a maximum*)<br>No fit: pass his minor; with two of his major and two or fewer of his minor, <b>3M</b>')],
+            [('q', '2NT: both minors'), ('you', '<b>3♣ / 3♦</b>: preference, to play (equal: 3♣)<br><b>4♣ / 4♦</b>: four+, a short suit and 10+, invites<br><b>3♥ / 3♠</b>: own six+ major, short minors'),
+             ('pa', 'Over 4m: <b>5m</b> with a maximum*, else pass')],
+            [('q', 'X: penalty (16+)'), ('you', '<b>Pass</b>')],
+        ],
+        '*A maximum: 12+ HCP or 6 losers or fewer (partner\'s Cappelletti call shows 8-15). Partner\'s first call is on the main chart (F). The answers follow the WBF Youth page "Cappelletti Convention" (youth.worldbridge.org/cappelletti-convention/), not the main chart; figures the page leaves out are trainer guides, listed in CHART-QUESTIONS.md.',
+        'Strong NT system · answers from the WBF Youth page'),
     'MultiLandy_Flowchart': (
         'Multi-Landy', 'RHO opens 1NT; you act over it (instead of Cappelletti)', 'What do you hold? (8+ to act)', [
             [('q', 'Balanced 16+'), ('you', '<b>X</b>: penalty'), ('pa', 'Pass: leave it in')],
@@ -174,7 +190,8 @@ footer { margin-top: 10px; color: #3d4a43; font-size: 9pt; border-top: 1px solid
 '''
 
 def build_all():
-  for name, (title, ctx, top, cols, foot) in CHARTS.items():
+  for name, (title, ctx, top, cols, foot, *kind) in CHARTS.items():
+      kind = kind[0] if kind else 'Optional convention · 5CM / strong NT'
       colhtml = ''
       for col in cols:
           parts = []
@@ -186,7 +203,7 @@ def build_all():
       widths = ' '.join('2.6fr' if any('<table>' in t for _, t in c) else '1fr' for c in cols)
       html = f'''<!DOCTYPE html><html><head><meta charset="utf-8"><title>{title}</title><style>{CSS}
   .cols {{ grid-template-columns: {widths}; }}</style></head><body>
-  <header><h1>{S(title)}</h1><span class="ctx">{S(ctx)}</span><span class="date">Optional convention · 5CM / strong NT · {date}</span></header>
+  <header><h1>{S(title)}</h1><span class="ctx">{S(ctx)}</span><span class="date">{kind} · {date}</span></header>
   <div class="top">{S(top)}</div><div class="bar"></div><div class="cols">{colhtml}</div>
   <footer>{S(foot)}</footer></body></html>'''
       open(f'{name}.html', 'w').write(html)

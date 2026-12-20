@@ -58,6 +58,8 @@ Where the page gives no number or says nothing, the trainer chose (these are `GU
 9. **The 8-9 raise of 2♥/2♠** is not an invitation: the Cappelletti bidder bids game only with 5 losers or fewer (`GUIDE.cap-major-raise-answer`).
 10. **After 1NT – 2♣ – X – XX**, the Cappelletti bidder shows his suit (2♦/2♥/2♠), or passes with clubs (`GUIDE.cap-2c-xx-rebid`). Without the redouble, advancer answers as usual (2♦ still relays; pass with six+ clubs).
 
+The answers are drawn on a one-page flowchart, docs/Cappelletti_Flowchart.pdf (in `build_option_flowcharts.py`). The main A3 chart still shows only the first call.
+
 Not used: the page's 2NT rebid after the relay (six clubs and four diamonds), because the chart's 2♣ needs one six-card suit and no other four-card suit; and the page's alternatives (Cappelletti after a passed hand, over 2NT, Helms' reversed 2♣). If any of this should go on the chart, add it there and change these to chart rules.
 
 
