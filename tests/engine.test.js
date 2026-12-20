@@ -558,6 +558,18 @@ test('after the unassuming cue bid: 13+ HCP or 6 losers jumps to game', () => {
   const m = [[11, 10, 8], [9, 4], [12, 4, 3], [14, 13, 7, 5, 2]];       // 5-3-2-3, 11 HCP, 8 losers
   same(ucbOvercaller(m, '1S', '2H').bid, '2S', 'minimum: 2S');
 });
+test('after a minimum rebid: invite with 13-14, game with 15+', () => {
+  // ♠AQ8 ♥1098 ♦KQ1098 ♣Q8 after 1C (1H) P (2C) P (2H) P: 13 HCP, 7 losers -> 3H, not 4H.
+  const inv = parseHand('AQ8.1098.KQ1098.Q8');
+  same(ucbAfterMin(inv, 2, '2H').bid, '3H', '13 flat: invite');
+  same(ucbAfterMin(inv, 2, '3H').bid, 'P', 'rebid already at the 3-level: pass');
+  same(ucbAfterMin(parseHand('AQ8.1098.KQ109.KJ8'), 2, '2H').bid, '4H', '15: game');
+  same(ucbAfterMin(parseHand('A98.1098.KQ1098.Q8'), 2, '2H').bid, 'P', '11: pass');
+  // Overcaller: accept with 11-12 or 7 losers, else pass.
+  same(ucbInviteAnswer(parseHand('J652.AQ654.J72.3'), 2, '3H').bid, 'P', '8 HCP, 8 losers: decline');
+  same(ucbInviteAnswer(parseHand('K652.AQ654.J72.3'), 2, '3H').bid, '4H', '11 HCP: accept');
+  same(ucbInviteAnswer(parseHand('J652.AQ6543.72.3'), 2, '3H').bid, '4H', '7 losers: accept');
+});
 test('with a fit, shape counts: losers can push a minimum into game', () => {
   // ♠98543 ♥A ♦AKQJ73 ♣Q as 1S - 2S: 16 HCP, 4 losers -> 4S. Hands are [clubs, diamonds, hearts, spades].
   const h = [[12], [14, 13, 12, 11, 7, 3], [14], [9, 8, 5, 4, 3]];

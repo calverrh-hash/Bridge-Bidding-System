@@ -368,12 +368,23 @@ function ucbOvercaller(h, ov, cue) {
   const b = B(cheapest(y, cue), y);
   return R(b, `Partner's ${plain(cue)} shows support and 10+. With a minimum overcall (${p} HCP, ${k} losers), bid ${plain(b)}: the cheapest rebid of your suit says "minimum".`, 'H.ucb-rebid');
 }
-// Advancer after the overcaller's minimum rebid: game with 13+.
+// Advancer after the overcaller's minimum rebid (8-12): game with 15+ (or by losers),
+// invite with 13-14 if the rebid left room below three of the suit, else pass.
 function ucbAfterMin(h, y, reb) {
-  const p = hcp(h), lg = ltcGame(h, 8, "partner's minimum overcall");
-  if (p < 13 && lg) return R(B(4, y), `Partner rebid ${plain(reb)}: a minimum overcall. You have ${p} HCP, but shape counts. ${lg}: ${plain(B(4, y))}.`, 'H.ucb-after-minimum');
-  return p >= 13 ? R(B(4, y), `Partner rebid ${plain(reb)}: a minimum overcall. With ${p} HCP you still want game: ${plain(B(4, y))}.`, 'H.ucb-after-minimum')
-    : R('P', `Partner rebid ${plain(reb)}: a minimum overcall. With ${p} HCP (10-12) there's no game: pass.`, 'H.ucb-after-minimum');
+  const p = hcp(h), lg = ltcGame(h, 8, "partner's minimum overcall"), g = B(4, y), inv = B(3, y);
+  const head = `Partner rebid ${plain(reb)}: a minimum overcall (8-12).`;
+  if (p < 15 && lg) return R(g, `${head} You have ${p} HCP, but shape counts. ${lg}: ${plain(g)}.`, 'H.ucb-after-minimum');
+  if (p >= 15) return R(g, `${head} With ${p} HCP (15+) there are at least 23 points between you: ${plain(g)}.`, 'H.ucb-after-minimum');
+  if (p >= 13 && reb[0] === '2') return R(inv, `${head} With ${p} HCP (13-14) you have 21-26 together: invite with ${plain(inv)}. Partner bids game with 11-12.`, 'H.ucb-after-minimum');
+  if (p >= 13) return R('P', `${head} With ${p} HCP (13-14) you have 21-26 together, and partner's rebid is already at the 3-level, so there's no room to invite: pass.`, 'H.ucb-after-minimum');
+  return R('P', `${head} With ${p} HCP (10-12) there's no game: pass.`, 'H.ucb-after-minimum');
+}
+// Overcaller after advancer's invitation (3 of the suit, 13-14): game with 11-12 or 7 losers or fewer.
+function ucbInviteAnswer(h, y, inv) {
+  const p = hcp(h), k = losers(h), g = B(4, y);
+  if (p >= 11) return R(g, `Partner's ${plain(inv)} invites game with 13-14. With ${p} HCP (top of your 8-12), accept: ${plain(g)}.`, 'H.ucb-invite-answer');
+  if (k <= 7) return R(g, `Partner's ${plain(inv)} invites game with 13-14 (about 7 losers). You have ${p} HCP but ${k} losers (${loserBreak(h)}): 24 − (${k} + 7) = ${24 - k - 7} tricks, so accept: ${plain(g)}.`, 'H.ucb-invite-answer');
+  return R('P', `Partner's ${plain(inv)} invites game with 13-14. With ${p} HCP and ${k} losers, a minimum, decline: pass.`, 'H.ucb-invite-answer');
 }
 
 // Shape counts in competitive auctions too: tricks = 24 − (your losers + partner's shown losers).
