@@ -2,6 +2,7 @@
 
 ## 2026-12-22
 
+- The auction no longer shows a ? in your seat: your turn is the empty, pulsing box.
 - **Flag, Alternatives and Discuss with Claude** under every answer. *Flag as wrong* saves the question (with an optional note) to a list on the home page, with *Copy all* to paste into a chat, and, inside Claude, to the artifact's database. *Alternatives* asks Claude for every sensible call with a verdict and reasoning for each, and which it prefers. *Discuss with Claude* opens a chat about the call, given only what South can see (system, options, auction, hand, the chart's answer and your bid). Outside Claude only the flag appears. Answers the chart also accepts are now listed.
 
 ## 2026-12-20

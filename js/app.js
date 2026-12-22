@@ -124,7 +124,7 @@ function auctionHTML(dealer, calls, you) {
   let c = '';
   for (let i = 0; i < st; i++) c += '<div class="ac"></div>';
   calls.forEach(b => c += `<div class="ac">${fmt(b)}</div>`);
-  if (you) c += `<div class="ac you ${you === '?' ? 'ask' : ''}">${you === '?' ? '?' : fmt(you)}</div>`;
+  if (you) c += `<div class="ac you ${you === '?' ? 'ask' : ''}"${you === '?' ? ' aria-label="Your call"' : ''}>${you === '?' ? '' : fmt(you)}</div>`;
   return `<div class="table"><div class="auc"><div class="hd">W<small>LHO</small></div><div class="hd">N<small>Partner</small></div><div class="hd">E<small>RHO</small></div><div class="hd">S<small>You</small></div>${c}</div></div>`;
 }
 // Which calls South may make: min = rank of the last bid, plus whether X / XX are allowed.

@@ -64,7 +64,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--felt);outline
 .ac .r{color:#FF9AAB} .ac .k{color:var(--felt-ink)}
 .ac.you{background:var(--surface);color:var(--ink)}
 .ac.you .k{color:var(--blk)} .ac.you .r{color:var(--red)}
-.ac.ask{animation:pulse 1.6s ease-in-out infinite}
+.ac.ask{animation:pulse 1.6s ease-in-out infinite;min-height:calc(1.5em + 10px)}
 @keyframes pulse{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.ac.ask{animation:none}}
 .hand{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:2px}
