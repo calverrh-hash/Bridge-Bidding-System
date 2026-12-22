@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22
+
+- **Flag, Alternatives and Discuss with Claude** under every answer. *Flag as wrong* saves the question (with an optional note) to a list on the home page, with *Copy all* to paste into a chat, and, inside Claude, to the artifact's database. *Alternatives* asks Claude for every sensible call with a verdict and reasoning for each, and which it prefers. *Discuss with Claude* opens a chat about the call, given only what South can see (system, options, auction, hand, the chart's answer and your bid). Outside Claude only the flag appears. Answers the chart also accepts are now listed.
+
 ## 2026-12-20
 
 - **Cappelletti: partner's answers and the rest of the auction now follow the WBF Youth page** ["Cappelletti Convention"](http://youth.worldbridge.org/cappelletti-convention/), not the chart (the chart gives only the first call over their 1NT). Over 2♣: pass with six clubs, 2♦ relay, 2♥/2♠ weak five-card suit, 2NT 11+ inviting; after 1NT – 2♣ – X, XX shows 7+. Over 2♦: preference, 3♥/3♠ invite (four+ trumps), 2NT asks for the better minor, 3♣ and pass natural. Over 2♥/2♠: pass 0-7 with a fit, raise 8-9, 2NT asks for the minor then raise to invite (10-12). Over 2NT: preference, 4♣/4♦ invite, 3♥/3♠ own suit. The Cappelletti bidder accepts invitations with a maximum. These rules are labelled "WBF Youth · Cappelletti page (not on the chart)"; where the page gives no figure the trainer's choices are trainer guides, listed in CHART-QUESTIONS.md. They replace the thin trainer guides used before, in the Competitive bidding drill and Mixed too. **Not on the chart.**

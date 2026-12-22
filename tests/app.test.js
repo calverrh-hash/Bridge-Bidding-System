@@ -154,7 +154,7 @@ test('app: retry replays only the missed hands, then a fresh deal resets', () =>
 });
 test('app: damaged saved data is ignored, not fatal', () => {
   localStorage.setItem(KEY, '{not json');
-  same(loadDB(), { seed: {}, best: {}, prog: {}, opts: { helvic: false, acol: false, ogust: false, acolHelvic: false, acolOgust: true, acolTransfers: true, acolJacoby: true, twoOne: true, v21: true, fsf: false, fourWay: false, inverted: false, leb: false, landy: false, multiLandy: false, defPre: false, checkback: false, defMulti: false, responsive: false, uvu: false, drury: false, puppet: false } });
+  same(loadDB(), { seed: {}, best: {}, prog: {}, flags: [], opts: { helvic: false, acol: false, ogust: false, acolHelvic: false, acolOgust: true, acolTransfers: true, acolJacoby: true, twoOne: true, v21: true, fsf: false, fourWay: false, inverted: false, leb: false, landy: false, multiLandy: false, defPre: false, checkback: false, defMulti: false, responsive: false, uvu: false, drury: false, puppet: false } });
   localStorage.setItem(KEY, JSON.stringify({ seed: 'x', best: [1], prog: { comp: { seed: 1, res: 'oops' } }, opts: 'bad' }));
   DB = loadDB();
   same(seedOf('comp'), 1);
@@ -265,4 +265,21 @@ test('app: "New hands for every drill" moves every drill to new hands and keeps 
   same(d.seed['our-nt~helvic'], 2, 'Helvic versions move too');
   same(Object.keys(d.prog).length, 0, 'unfinished progress cleared');
   same(d.best.comp, 7, 'best score kept');
+});
+test('app: a call can be flagged; it is saved and listed on the home page', () => {
+  resetApp();
+  click('[data-set="nt-resp"]');
+  bid();
+  check(!$('#t-chat'), 'no Claude chat outside Claude');
+  click('#t-flag');
+  $('#t-note').value = 'looks odd'; $('#t-note').oninput();
+  click('#t-save');
+  same(DB.flags.length, 1);
+  same(DB.flags[0].note, 'looks odd');
+  check($('#t-flag').disabled, 'flag button shows it is flagged');
+  same(loadDB().flags.length, 1, 'flags are saved');
+  goHome();
+  check($('.flags'), 'home lists flagged questions');
+  click('#f-clear');
+  same(DB.flags.length, 0);
 });

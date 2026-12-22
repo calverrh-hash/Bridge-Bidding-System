@@ -19,7 +19,7 @@ const store = {
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 function loadDB() {
   const d = store.get(), o = (k) => isObj(d[k]) ? d[k] : {};
-  return { seed: o('seed'), best: o('best'), prog: o('prog'), opts: { helvic: o('opts').helvic === true, acol: o('opts').acol === true, ogust: o('opts').ogust === true,
+  return { seed: o('seed'), best: o('best'), prog: o('prog'), flags: Array.isArray(d.flags) ? d.flags.filter(isObj).slice(-200) : [], opts: { helvic: o('opts').helvic === true, acol: o('opts').acol === true, ogust: o('opts').ogust === true,
     acolHelvic: o('opts').acolHelvic === true, acolOgust: o('opts').acolOgust !== false, acolTransfers: o('opts').acolTransfers !== false, acolJacoby: o('opts').acolJacoby !== false,
     // 2/1 game forcing is the default (from 12 Nov 2026); a later choice of the standard chart is kept.
     twoOne: o('opts').v21 === true ? o('opts').twoOne !== false : true, v21: true,
@@ -198,7 +198,7 @@ function home() {
     ${Object.keys(OPTIONS).map(k => `<p><b>${OPTIONS[k].name}.</b> ${OPT_TEXT[k]}</p>${seg('o-' + k + '-off', 'Off', 'o-' + k + '-on', 'On', DB.opts[k] === true, OPTIONS[k].name)}`).join('')}</div></div>`;
   app.innerHTML = `<div class="intro"><span class="eyebrow">${ac ? 'Acol · weak NT' : '5-card majors · strong NT'}</span><h1>Bidding drills</h1><p class="muted">You sit South and bid the whole auction. After each call, partner bids on from a real hand by the same chart, and you make your next call. A hand counts as correct only when every call matches the chart. ${ac ? 'In the overcalls drill the opponents have opened or come in.' : 'In the doubling and cue-bid drills all four hands are dealt and the opponents bid too.'}</p>
     <div class="actions" style="margin-top:4px"><button class="ghost" id="newall">New hands for every drill</button></div></div>
-    ${sysBox}${twoOneBox}${xferBox}${jacBox}${helvicBox}${ogustBox}${optBox}
+    ${Talk.flagsHTML()}${sysBox}${twoOneBox}${xferBox}${jacBox}${helvicBox}${ogustBox}${optBox}
     <div class="sets">${cards}</div>`;
   app.querySelectorAll('.set').forEach(b => b.onclick = () => {
     const id = b.dataset.set, d = setDef(id), k = keyOf(id) + '#' + seedOf(keyOf(id));
@@ -217,6 +217,7 @@ function home() {
   on('m-std', opt('twoOne', false)); on('m-21', opt('twoOne', true));
   for (const k of Object.keys(OPTIONS)) { on('o-' + k + '-off', opt(k, false)); on('o-' + k + '-on', () => { if (OPTIONS[k].excl) DB.opts[OPTIONS[k].excl] = false; opt(k, true)(); }); }
   document.getElementById('newall').onclick = newHandsEverywhere;
+  Talk.wireFlags(app);
 }
 // Move every drill (chart and Helvic versions) to its next seed and clear unfinished progress.
 // Best scores are kept.
@@ -271,8 +272,8 @@ function play() {
     const nextLabel = !last ? (num ? 'Next step →' : 'Continue the auction →') : nextUnplayed() < 0 ? 'See results' : 'Next hand →';
     lower = `<div class="fb ${good ? 'ok' : 'no'}" role="status"><div class="verdict">${good ? 'Correct' : num ? `It's ${a.bid}` : `Chart says ${fmt(a.bid)}`}</div>
       ${alsoOk ? `<p>Your ${fmt(S.answered)} is right too. The chart's first choice is ${fmt(a.bid)}, and the auction continues with it.</p>` : ''}
-      ${good ? '' : `<p>You ${num ? 'said' : 'bid'} ${showA(st, S.answered)}.${last || num ? '' : ' The auction continues with the chart call.'}</p>`}<p>${rich(a.why)}</p><span class="ref">${rich(refOf(a.ref, a.id))}</span></div>
-      ${fin}`;
+      ${good ? '' : `<p>You ${num ? 'said' : 'bid'} ${showA(st, S.answered)}.${last || num ? '' : ' The auction continues with the chart call.'}</p>`}<p>${rich(a.why)}</p>${(a.also || []).filter(b => b !== S.answered).length ? `<p>Also accepted: ${a.also.filter(b => b !== S.answered).map(fmt).join(', ')}.</p>` : ''}<span class="ref">${rich(refOf(a.ref, a.id))}</span></div>
+      ${Talk.html(S.key + '#' + i + '#' + S.step)}${fin}`;
     top = `<div class="actions"><button class="primary" id="next">${nextLabel}</button></div>`;
   } else if (num) {
     // The number pad, for counting losers and tricks.
@@ -293,6 +294,7 @@ function play() {
     ${dots}<div class="lead"><span class="eyebrow">${S.retry ? 'Retrying misses · ' : S.practice ? 'Practice: the first result stands · ' : ''}${rich(d.name)}</span>${pips}<p class="note">${rich(st.note)}${prevWrong ? ' <span class="muted">(The auction went on with the chart call.)</span>' : ''}</p></div>
     ${top}${auctionHTML(q.dealer, st.calls, num ? '?' : S.answered || '?')}${handHTML(q.hand, !!S.answered, '', q.ltc && !!S.answered)}${lower}`;
   document.getElementById('back').onclick = goHome;
+  if (S.answered) Talk.wire(app);
   app.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => jumpTo(+b.dataset.jump));
   app.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { S.level = +b.dataset.lv; render(); });
   app.querySelectorAll('[data-st]').forEach(b => b.onclick = () => answer(S.level + ST[+b.dataset.st]));
