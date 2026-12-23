@@ -23,19 +23,19 @@ function overcall(h, x) {
     if (stop(h, x)) return R('1N', `${p} HCP balanced with a ${SN[x]} stopper: 1NT overcall (15-18).`, 'F.1nt-overcall');
     return gap('Balanced 15-18 without a stopper: the chart gives no call.');
   }
-  if (p >= 12 && five.length === 0 && un.every(s => l[s] >= 3)) return R('X', `${p} HCP with 3+ cards in every unbid suit: takeout double.`, 'F.takeout-double');
+  if (p + shapeUp(h) >= 12 && five.length === 0 && un.every(s => l[s] >= 3)) return R('X', `${p} HCP with 3+ cards in every unbid suit:${shapeNote(h, 12)} takeout double.`, 'F.takeout-double');
   if (five.length === 1) {
     const s = five[0], n = l[s], lv = s > x ? 1 : 2;
     if (lv === 1) {
       if (n >= 6 && p >= 6 && p <= 7 && !wjoSuit(h, s)) return R('P', `${Num(n)} ${SN[s]} but a poor suit (${h[s].map(c => RANK[c] || c).join('')}): a weak jump overcall needs two of the top five honours, so partner can lead it and judge the fit. Pass.`, 'F.overcall-pass');
       if (n >= 6 && p >= 6 && p <= 7) return R(B(2, s), `${Num(n)} ${SN[s]} and ${p} HCP: weak jump overcall 2${SY[s]} (6+ suit, 6-10).`, 'F.weak-jump-overcall');
       if (n >= 6 && p >= 8 && p <= 10) return amb('A six-card suit with 8-10 could make a simple or a jump overcall.');
-      if (p >= 8 && p <= 15 && good(h, s)) return R(B(1, s), `${n} good ${SN[s]} and ${p} HCP: 1${SY[s]} overcall (5+ good suit, 8+).`, 'F.overcall');
+      if (p + shapeUp(h) >= 8 && p <= 15 && good(h, s)) return R(B(1, s), `${n} good ${SN[s]} and ${p} HCP:${shapeNote(h, 8)} 1${SY[s]} overcall (5+ good suit, 8+).`, 'F.overcall');
       return gap('The chart has no overcall for this hand.');
     }
     if (n >= 6 && p >= 6 && p <= 9 && !wjoSuit(h, s)) return R('P', `${Num(n)} ${SN[s]} but a poor suit (${h[s].map(c => RANK[c] || c).join('')}): a weak jump overcall needs two of the top five honours, so partner can lead it and judge the fit. Pass.`, 'F.overcall-pass');
     if (n >= 6 && p >= 6 && p <= 9) return R(B(3, s), `${Num(n)} ${SN[s]} and ${p} HCP: weak jump overcall 3${SY[s]} (6+ suit, 6-10).`, 'F.weak-jump-overcall');
-    if (n >= 6 && p >= 11 && p <= 15 && good(h, s)) return R(B(2, s), `${Num(n)} good ${SN[s]}, ${p} HCP: 2-level overcall 2${SY[s]} (6+ suit, 10+).`, 'F.overcall');
+    if (n >= 6 && p + shapeUp(h) >= 11 && p <= 15 && good(h, s)) return R(B(2, s), `${Num(n)} good ${SN[s]}, ${p} HCP:${shapeNote(h, 11)} 2-level overcall 2${SY[s]} (6+ suit, 10+).`, 'F.overcall');
     return gap('The chart has no overcall for this hand.');
   }
   if (p <= 9) return R('P', `${p} HCP with no 5-card suit of your own and not enough to double: pass.`, 'F.overcall-pass');

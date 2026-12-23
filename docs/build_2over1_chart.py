@@ -29,7 +29,7 @@ B = f'''{box('obk','Partner opens <b>1♥</b> or <b>1♠</b>')}
 <div>{lab('3 trumps')}{box('rsp','2M 6-9 · 3M 10-12 · 3NT 13-15 balanced · 13+: <b>2-over-1 first</b>, then support.')}</div>
 <div>{lab('0-2 trumps')}{box('rsp','1♠ over 1♥ with 4+ ♠ (6+) · <b>6-12: 1NT semi-forcing</b> · <b>13+: new suit at the 2-level (GF)</b>.')}</div>
 </div>
-{box('note','With 6-12 and a long suit of your own, bid <b>1NT first</b> and show the suit next (to play with 6-9, a jump with 10-12). A 2-level new suit would promise game.')}'''
+{box('note','With 6-12 and a long suit of your own, bid <b>1NT first</b> and show the suit next (to play with 6-9, a jump with 10-12). A 2-level new suit would promise game. <b>Shape:</b> 4+ distribution points (5CM chart, E) count a 12 as 13.')}'''
 
 # ---------------- C: 1M – 1NT SEMI-FORCING ----------------
 C = f'''{box('obk','1M – <b>1NT semi-forcing</b> (6-12)')}

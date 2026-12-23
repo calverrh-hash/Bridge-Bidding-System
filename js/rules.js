@@ -255,9 +255,9 @@ function r1M(h, M) {
   const sw = p <= 5 ? shapeWhy(h) : '';
   if (M === 2 && l[3] >= 4) return R('1S', `${sw}Fewer than 3 hearts and ${l[3]} spades: 1♠ (4+ spades, 6+, forcing).`, 'B.one-spade');
   if (SYS.twoOne) {   // 2/1 game forcing: 1NT is semi-forcing (6-12); a new suit at the 2-level is game forcing (13+)
-    if (p <= 12) return R('1N', `${sw}Fewer than 3 ${SN[M]} and ${p} HCP: 1NT, semi-forcing (6-12): opener passes only with a poor balanced 11-12. In 2/1 a new suit at the 2-level would be game forcing, so with ${p} you start with 1NT and show a long suit next.`, 'B.21-1nt-forcing');
+    if (p + shapeUp(h) <= 12) return R('1N', `${sw}Fewer than 3 ${SN[M]} and ${p} HCP: 1NT, semi-forcing (6-12): opener passes only with a poor balanced 11-12. In 2/1 a new suit at the 2-level would be game forcing, so with ${p} you start with 1NT and show a long suit next.`, 'B.21-1nt-forcing');
     const n = newSuitM(h, M);
-    return R(n, `Fewer than 3 ${SN[M]} and ${p} HCP (13+): ${plain(n)}, a 2-over-1. It forces to game, so neither of you can stop below game; now you can both bid naturally and slowly.`, 'B.21-gf');
+    return R(n, `Fewer than 3 ${SN[M]} and ${p} HCP${p < 13 ? '' : ' (13+)'}:${shapeNote(h, 13)} ${plain(n)}, a 2-over-1. It forces to game, so neither of you can stop below game; now you can both bid naturally and slowly.`, 'B.21-gf');
   }
   if (p <= 8) return R('1N', `${sw}Fewer than 3 ${SN[M]} and ${p} HCP: 1NT (6-10, any shape, not forcing).`, 'B.1nt');
   if (p <= 10) return amb('With 9-10 and fewer than three trumps, the chart allows 1NT or a new suit.');
@@ -810,20 +810,20 @@ function respAfterRebid(h, seq) {
       const fw = hx ? `${SN[o].replace(/s$/, '')} doubleton honour (${h[o].map(c => RANK[c] || c).join('')}): opposite six, that's a fit` : `${l[o]} ${SN[o]}: a fit`;
       if (fit && p >= 13) return ltcSlam(h, o, 7, `Opener's ${plain(x)} shows six ${SN[o]}`) || R(B(4, o), `Opener's ${plain(x)} shows 11-14 with six ${SN[o]}. ${fw[0].toUpperCase() + fw.slice(1)}, and with ${p} (13+) bid game: 4${SY[o]}.`, 'D.after-major-rebid');
       if (fit && p >= 10 && xl === 2) return R(B(3, o), `Opener's ${plain(x)} shows 11-14 with six ${SN[o]}. ${fw[0].toUpperCase() + fw.slice(1)}. With ${p} (10-12), invite with 3${SY[o]}.`, 'D.after-major-rebid');
-      if (p <= 10) return R('P', `Opener's ${plain(x)} is a minimum rebid (11-14). With ${p} (10 or less), pass.`, 'D.after-minimum');
+      if (p + shapeUp(h) <= 10) return R('P', `Opener's ${plain(x)} is a minimum rebid (11-14). With ${p} (10 or less), pass.`, 'D.after-minimum');
       const own6 = l[rs] >= 6 && rs !== o;
-      if (p <= 12) {
+      if (p + shapeUp(h) <= 12) {
         if (l[o] >= 3) return R(B(3, o), `Opener's ${plain(x)} is a minimum (11-14). With ${p} (11-12) and ${l[o]} ${SN[o]}, invite with 3${SY[o]}.`, 'D.after-minimum');
         const sec5 = [0, 1, 2, 3].filter(u => u !== o && u !== rs && l[u] >= 5 && l[rs] >= 5 && bv(B(cheapest(u, x), u)) < bv('3N'))[0];
         if (sec5 !== undefined && l[o] <= 1) { const b = B(cheapest(sec5, x), sec5); return R(b, `Opener's ${plain(x)} is a minimum (11-14), and you have ${cardsOf(l[o], o)}: no fit yet. With ${l[rs]}-${l[sec5]} shape, show your second suit before settling: ${plain(b)}, forcing. If a fit turns up your losers (${losers(h)}) make the hand far better than ${p} points.`, 'D.after-minimum'); }
         if (own6) return R(B(3, rs), `Opener's ${plain(x)} is a minimum (11-14). With ${p} (11-12) and ${NUM[l[rs]]} ${SN[rs]}, invite with 3${SY[rs]}.`, 'D.after-minimum');
-        return R('2N', `Opener's ${plain(x)} is a minimum (11-14). With ${p} (11-12), invite with 2NT.`, 'D.after-minimum');
+        return R('2N', `Opener's ${plain(x)} is a minimum (11-14). With ${p} (11-12),${shapeNote(h, 11)} invite with 2NT.`, 'D.after-minimum');
       }
       if (o >= 2 && l[o] >= 2) return R(B(4, o), `Opener's ${plain(x)} shows six ${SN[o]}. With ${p} (13+) and ${l[o]} of them, bid 4${SY[o]}.`, 'D.after-minimum');
       if (own6 && rs >= 2 && SYS.twoOne && rl === 2 && (p >= 16 || losers(h) <= 5)) return RA(B(3, rs), [0, 1].filter(u => u !== o && l[u] >= 4 && bv(B(cheapest(u, x), u)) < bv('3N')).map(u => B(cheapest(u, x), u)), `Opener's ${plain(x)} is a minimum, but game is already forced. With ${p} HCP and ${losers(h)} losers you have slam interest: bid slowly, 3${SY[rs]} (a good six-card suit, forcing). Jumping to 4${SY[rs]} would show a minimum (fast arrival).`, 'D.21-slow');
       if (own6 && rs >= 2) return R(B(4, rs), `Opener's ${plain(x)} is a minimum. With ${p} (13+) and ${NUM[l[rs]]} ${SN[rs]}, bid 4${SY[rs]}.`, 'D.after-minimum');
       if (o < 2 && l[o] >= 3) { const sl = minorSlamTry(h, o, 7, `Opener rebid his ${SN[o]} and you hold ${l[o]}`); if (sl) return sl; }
-      return gameChoice(h, x, [o, rs], o < 2 && l[o] >= 3 ? o : -1, `Opener's ${plain(x)} is a minimum (11-14) and you have game values (${p})`, 'D.after-minimum', rl === 1, rl) || R('3N', `Opener's ${plain(x)} is a minimum (11-14). With ${p} (13+), bid 3NT.`, 'D.after-minimum');
+      return gameChoice(h, x, [o, rs], o < 2 && l[o] >= 3 ? o : -1, `Opener's ${plain(x)} is a minimum (11-14) and you have game values (${p})`, 'D.after-minimum', rl === 1, rl) || R('3N', `Opener's ${plain(x)} is a minimum (11-14). With ${p}${p < 13 ? '' : ' (13+)'},${shapeNote(h, 13)} bid 3NT.`, 'D.after-minimum');
     }
     if (xl === 3 && o < 2 && x === B(cheapest(o, r) + 1, o)) {   // jump rebid of a minor: 15-19, 6+ cards
       const unsafe = [0, 1, 2, 3].filter(u => u !== o && u !== rs).some(u => !stop(h, u)) || l.some(n => n === 0);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23
+
+- **Distribution points, as a rough guide before a fit:** void 3, singleton 2, doubleton 1 (none in a suit with a K, Q or J), +1 per card over four, ½ per ten. Shown under every hand. With 4+ they count as one extra point at a borderline call, never more: the 2/1 game force (a 12 counts as 13), responder's invite / game after opener's minimum rebid with no fit, overcalls and takeout doubles (both systems). Once a fit is found, losers still decide. On the 5CM, Acol and 2/1 charts. The 5CM chart's panel H fits again.
+
 ## 2026-12-22
 
 - The auction no longer shows a ? in your seat: your turn is the empty, pulsing box.

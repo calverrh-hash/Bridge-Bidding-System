@@ -665,11 +665,11 @@ function acolOvercall(h, x) {
   if (best !== undefined && l[best] >= 6 && p >= 13 && p <= 16) { const b = B(cheapest(best, B(1, x)) + 1, best); return R(b, `${p} HCP with a good ${NUM[l[best]]}-card suit: jump overcall ${plain(b)} (strong, 13+).`, 'F.acol-overcall'); }
   if (best !== undefined) {
     const lv = best > x ? 1 : 2;
-    if (lv === 1 && p >= 8 && p <= 15) return R(B(1, best), `${p} HCP with ${l[best]} good ${SN[best]}: 1${SY[best]} overcall (5+ good suit, 8+).`, 'F.acol-overcall');
-    if (lv === 2 && l[best] >= 6 && p >= 10 && p <= 15) return R(B(2, best), `${p} HCP with ${NUM[l[best]]} good ${SN[best]}: 2${SY[best]} overcall (6+ good suit, 10+).`, 'F.acol-overcall');
+    if (lv === 1 && p + shapeUp(h) >= 8 && p <= 15) return R(B(1, best), `${p} HCP with ${l[best]} good ${SN[best]}:${shapeNote(h, 8)} 1${SY[best]} overcall (5+ good suit, 8+).`, 'F.acol-overcall');
+    if (lv === 2 && l[best] >= 6 && p + shapeUp(h) >= 10 && p <= 15) return R(B(2, best), `${p} HCP with ${NUM[l[best]]} good ${SN[best]}:${shapeNote(h, 10)} 2${SY[best]} overcall (6+ good suit, 10+).`, 'F.acol-overcall');
   }
-  if (p >= 12 && un.every(s => l[s] >= 3)) return R('X', `${p} HCP with 3+ cards in every unbid suit: takeout double.`, 'F.acol-takeout');
-  if (p <= 11) return R('P', `${p} HCP with no good suit to overcall and not enough to double: pass.`, 'F.acol-overcall-pass');
+  if (p + shapeUp(h) >= 12 && un.every(s => l[s] >= 3)) return R('X', `${p} HCP with 3+ cards in every unbid suit:${shapeNote(h, 12)} takeout double.`, 'F.acol-takeout');
+  if (p + shapeUp(h) <= 11) return R('P', `${p} HCP with no good suit to overcall and not enough to double: pass.`, 'F.acol-overcall-pass');
   return gap('The chart has no call for this hand over the opening.');
 }
 function acolVs1NT(h) {

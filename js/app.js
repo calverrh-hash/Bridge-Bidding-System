@@ -115,7 +115,7 @@ const countOk = (order, res) => order.filter(j => ok(res[j])).length;
 
 function handHTML(h, showStats, label, ltc) {
   const rows = [3, 2, 1, 0].map(s => `<div class="row"><span class="s ${suitClass(s)}">${SY[s]}</span><span class="cards">${h[s].length ? h[s].map(r => RANK[r] || r).join(' ') : '<span class="void">—</span>'}</span></div>`).join('');
-  const stats = showStats ? `<div class="stats"><span>${hcp(h)} HCP</span><span>Shape ${shapeStr(h)} (♠-♥-♦-♣)</span>${ltc ? `<span>${losers(h)} losers</span>` : ''}</div>` : '';
+  const stats = showStats ? `<div class="stats"><span>${hcp(h)} HCP</span>${distPts(h) ? `<span title="${distBreak(h)}">+${String(distPts(h)).replace('.5', '½')} distribution</span>` : ''}<span>Shape ${shapeStr(h)} (♠-♥-♦-♣)</span>${ltc ? `<span>${losers(h)} losers</span>` : ''}</div>` : '';
   return `<div class="hand">${label ? `<span class="eyebrow">${label}</span>` : ''}${rows}${stats}</div>`;
 }
 // you: undefined = no extra cell, '?' = your turn, a call = your call.

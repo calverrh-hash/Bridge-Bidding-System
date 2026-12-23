@@ -1093,3 +1093,10 @@ test('options: defence to pre-empts, Multi, responsive, UvU, Checkback, Drury, P
     same(puppetCall(['2N', '3C', '3D'], parseHand('8654.AT52.5.T963'), 3).bid, '4D', 'both majors: 4♦');
   } finally { Object.assign(SYS, was); }
 });
+
+test('distribution points: void 3, singleton 2, doubleton 1 (not with a picture card), +1 a card over four, tens ½', () => {
+  same(distPts(parseHand('AKQT87.Q85.K8.T6')), 4, 'six spades 2, ♣ doubleton 1, two tens 1; ♦K8 has a picture');
+  same(distPts(parseHand('-.KQJ54.AK743.Q74')), 5, 'void 3, two five-card suits');
+  same(distPts(parseHand('K.QJ986.A8754.32')), 3, 'singleton K: no shortness');
+  same(shapeUp(parseHand('AKQT87.Q85.K8.T6')), 1);
+});

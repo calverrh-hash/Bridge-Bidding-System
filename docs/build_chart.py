@@ -121,7 +121,8 @@ E = f'''<div class="g2">{box('cnv','<b>2NT 20-22 bal:</b> pass 0-3 · 3NT 4+ · 
 <div class="sp"></div>
 {box('cnv','<b>Weak two (5-10 HCP, 6-card suit, 2 of the top 5).</b> Responder: pass (2-card, under 14) · 3M with 3 trumps · 4M with 4+ trumps · <b>2NT ask with 14+</b>. Opener: 3M = minimum or no feature · bid an outside A/K = feature (8-10) · 3NT = solid AKQ suit. <b>Or Ogust:</b> 3♣ min poor suit · 3♦ min good · 3♥ max poor · 3♠ max good (good = 2 of the top 3).')}
 <div class="sp"></div>
-{box('cnv','<b>Pre-empts:</b> 3♣-3♠ = 7-card suit · 4♣-4♠ = 8-card suit · 0-10 HCP · 2 of the top 5 honours. Partner: change suit only if longer; with 3-4 top honours bid game (3♣/3♦ → 3NT, 4m → 5m, 4M: pass). <b>Over an opposing pre-empt (12+):</b> 6-card suit overcall at the 3-level, 7-card suit at the 4-level; double = takeout (3+ in all unbid suits).')}'''
+{box('cnv','<b>Pre-empts:</b> 3♣-3♠ = 7-card suit · 4♣-4♠ = 8-card suit · 0-10 HCP · 2 of the top 5 honours. Partner: change suit only if longer; with 3-4 top honours bid game (3♣/3♦ → 3NT, 4m → 5m, 4M: pass). <b>Over an opposing pre-empt (12+):</b> 6-card suit overcall at the 3-level, 7-card suit at the 4-level; double = takeout (3+ in all unbid suits).')}
+<div class="b cnv"><b>DISTRIBUTION POINTS</b> (a rough guide before a fit, never decisive): void 3 · singleton 2 · doubleton 1 (none if the suit holds a K, Q or J) · +1 per card over four · each 10 ½. With 4+, count one point more at a borderline call (2/1, overcall, takeout double, invite or game). Once a fit is found, use losers instead.</div>'''
 
 # ---------------- F ----------------
 F = f'''{box('cmp','<b>Overcalls:</b> 1-level 5+ good suit, 8+ · 2-level 6+ suit, 10+ · weak jump 6+ suit with 2 of the top 5, 6-10 (partner raises to the fit\'s level: 3 with 3, 4 with 4) · <b>1NT 15-18</b> balanced with a stopper.')}
@@ -145,11 +146,11 @@ G = f'''{box('cnv','<b>After a splinter</b> opener counts K/Q/J there as wasted:
 
 # ---------------- H (new) ----------------
 Hp = f'''<div class="g2">
-<div>{box('cmp','<b>SUPPORT DOUBLE</b> (the "positive" double): 1♣/♦/♥ – 1♥/♠ – (overcall up to 2 of responder\'s suit) – <b>X = exactly 3-card support</b>. If RHO doubled: <b>XX = exactly 3</b>. With 4+, raise by losers (partner ~9): 9 tricks → 3M, 10 → 4M.')}
-{box('cmp','<b>Responder after the support double:</b> 0-9 cheapest bid in the major · 10-12 jump to 3M (or 2NT with 4 cards and a stopper) · 13+ 4M (or 3NT with 4 cards and a stopper). Opener accepts an invitation with 13+ or ≤6 losers.')}
-{box('cmp','<b>UNASSUMING CUE BID</b> (partner overcalls): cue-bid opener\'s suit = 3+ support, 10+ or ≤7 losers (limit raise or better) · simple raise 3+, 6-9 · jump raise 4+, 4-8 (pre-emptive). Overcaller: cheapest rebid of the suit = minimum (8-12), jump to game = 13+ or ≤6 losers. After a minimum, advancer: game 15+ · 13-14 invite with 3 of the suit (overcaller accepts with 11-12 or ≤7 losers) · else pass. A <i>direct</i> cue bid is still Michaels.')}</div>
-<div>{box('cnv','<b>HELVIC WRIGGLE</b> (option when our 1NT is doubled): <b>pass</b> = 7+ values (pass the forced redouble) or a wriggle (after opener\'s forced XX, bid 4-card suits up the line) · <b>XX</b> = weak one-suiter (opener bids 2♣, pass or correct) · <b>2♣/2♦/2♥</b> = this suit + the next one up. Opener: pass with 3+ in the suit shown, else bid the next suit up.')}
-{box('cmp','<b>OPENER REOPENING</b> (their overcall passed round): 3+ in their suit pass · 5-card second suit: bid it · 6+ own suit: rebid · else short in theirs: <b>double</b>. <b>AFTER OUR PENALTY DOUBLE / REDOUBLE:</b> double their escape with 4+ cards in it. <b>After we double their 1NT:</b> partner leaves it in unless 0-4 with a 5+ suit (take out, to play). If they run: double with 4+ in their suit, weak with a 5+ suit bid it, otherwise pass (forcing); doubler then doubles with 3+ or bids his longest suit.')}</div>
+<div>{box('cmp','<b>SUPPORT DOUBLE</b>: 1♣/♦/♥ – 1♥/♠ – (overcall up to 2 of responder\'s suit) – <b>X = exactly 3-card support</b>. If RHO doubled: <b>XX = exactly 3</b>. With 4+, raise by losers: 9 tricks → 3M, 10 → 4M.')}
+{box('cmp','<b>Responder after the support double:</b> 0-9 cheapest major bid · 10-12 jump to 3M (or 2NT with 4 cards and a stopper) · 13+ 4M (or 3NT with 4 cards and a stopper). Opener accepts an invitation with 13+ or ≤6 losers.')}
+{box('cmp','<b>UNASSUMING CUE BID</b> (partner overcalls): cue-bid opener\'s suit = 3+ support, 10+ or ≤7 losers · raise 3+, 6-9 · jump raise 4+, 4-8 (pre-emptive). Overcaller: cheapest rebid = minimum (8-12), game = 13+ or ≤6 losers. After a minimum, advancer: game 15+ · 13-14 invite with 3 (overcaller accepts 11-12 or ≤7 losers) · else pass. A <i>direct</i> cue bid is still Michaels.')}</div>
+<div>{box('cnv','<b>HELVIC WRIGGLE</b> (option when our 1NT is doubled): <b>pass</b> = 7+ values (pass the forced redouble) or a wriggle (after the forced XX, bid 4-card suits up the line) · <b>XX</b> = weak one-suiter (opener bids 2♣, pass or correct) · <b>2♣/2♦/2♥</b> = this suit + the next one up. Opener: pass with 3+ in the suit shown, else bid the next suit up.')}
+{box('cmp','<b>OPENER REOPENING</b> (their overcall passed round): 3+ in their suit pass · 5-card second suit: bid it · 6+ own suit: rebid · else short in theirs: <b>double</b>. <b>AFTER OUR PENALTY DOUBLE / REDOUBLE:</b> double their escape with 4+ cards in it. <b>After we double their 1NT:</b> partner leaves it in unless 0-4 with a 5+ suit (bid it). If they run: double with 4+ in their suit, weak with a 5+ suit bid it, else pass (forcing): doubler doubles with 3+, else bids his longest suit.')}</div>
 </div>'''
 
 legend = ''.join(f'<span class="lg"><i class="sw {c}"></i>{t}</span>' for c, t in [('obk','Opening'),('rsp','Response'),('reb','Opener rebid'),('cnv','Convention'),('cmp','Competitive'),('note','Note')])
@@ -193,7 +194,7 @@ table.lt th{{background:#f3d98b;border:.6pt solid #b08c2f;padding:1pt 6pt}} tabl
 .foot{{position:absolute;right:16pt;top:819pt;font-size:7.4pt;color:#333}}
 </style></head><body>
 <div class="top"><h1>5-CARD MAJORS · STRONG NT  -  CORRECTED BIDDING FLOWCHART</h1>
-<p>Letters A-H link each opening bid to its response flowchart. Points are HCP. Alertable: transfers, Smolen, McKendrick, Jacoby, 3♣/3♦ raises, weak twos, 2♣, negative and support doubles, unassuming cue bid, Helvic.</p><span class="ver">Updated 7 Dec 2026</span></div>
+<p>Letters A-H link each opening bid to its response flowchart. Points are HCP. Alertable: transfers, Smolen, McKendrick, Jacoby, 3♣/3♦ raises, weak twos, 2♣, negative and support doubles, unassuming cue bid, Helvic.</p><span class="ver">Updated 23 Dec 2026</span></div>
 {panel(16,60,204,338,'pO','','OPENING BIDS','<div class="pb" style="gap:5pt;padding:0">'+op+'</div>')}
 {panel(212,60,689,375,'pA','A','RESPONSES TO 1NT (15-17)',A)}
 {panel(697,60,932,375,'pB','B','RESPONSES TO 1♥/♠',B)}

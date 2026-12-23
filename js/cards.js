@@ -89,6 +89,24 @@ const cheapIn = (s, calls) => { const lb = lastBid(calls); return lb ? cheapest(
 
 // ---------- Hand evaluation ----------
 const hcp = h => h.reduce((a, s) => a + s.reduce((b, r) => b + (r > 10 ? r - 10 : 0), 0), 0);
+// Distribution points: a rough guide before a fit is found, never the deciding factor on their own.
+// Shortness: void 3, singleton 2, doubleton 1, but none in a suit holding a picture card (K, Q, J).
+// Length: 1 for each card over four in a suit. Tens: ½ each.
+const distParts = h => {
+  const out = [];
+  [3, 2, 1, 0].forEach(i => {
+    const s = h[i], pic = s.some(r => r >= 11 && r <= 13);
+    if (s.length <= 2 && !pic) out.push([[3, 2, 1][s.length], s.length === 0 ? `void ${SY[i]}` : s.length === 1 ? `singleton ${SY[i]}` : `doubleton ${SY[i]}`]);
+    if (s.length > 4) out.push([s.length - 4, `${NUM[s.length]} ${SN[i]}`]);
+    if (s.includes(10)) out.push([0.5, `${SY[i]}10`]);
+  });
+  return out;
+};
+const distPts = h => distParts(h).reduce((a, [v]) => a + v, 0);
+const distBreak = h => distParts(h).map(([v, w]) => `${w} ${v === 0.5 ? '½' : v}`).join(' · ');
+// At a borderline decision before a fit, a shapely hand (4+ distribution points) counts one point more. Never more than one.
+const shapeUp = h => distPts(h) >= 4 ? 1 : 0;
+const shapeNote = (h, need) => hcp(h) < need && hcp(h) + shapeUp(h) >= need ? ` With ${distPts(h)} distribution points (${distBreak(h)}), count it as ${need}.` : '';
 const L = h => h.map(s => s.length);                    // suit lengths [C, D, H, S]
 const isBal = h => {
   const k = L(h).slice().sort((a, b) => b - a).join('');
