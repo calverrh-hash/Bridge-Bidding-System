@@ -159,6 +159,15 @@ CHARTS = {
             [('q', 'No major'), ('you', '<b>3NT</b>')],
         ],
         'After 3♦ responder bids the major he does NOT hold, so the 2NT opener declares the 4-4 fit.'),
+    'Jordan_2NT_Flowchart': (
+        'Jordan 2NT', 'Partner opens 1♥/1♠ and RHO doubles (takeout)', 'What do you hold?', [
+            [('q', 'Three+ trumps, 10+'), ('you', '<b>2NT</b>: Jordan (limit raise or better)'), ('pa', '<b>3M</b>: minimum<br><b>4M</b>: 15+ or ≤6 losers'), ('next', 'Over 3M: 4M with 13+ (or ≤7 losers), else pass')],
+            [('q', 'Three+ trumps, 6-9'), ('you', '<b>2M</b>')],
+            [('q', 'Four trumps, weak (2-6)'), ('you', '<b>3M</b>: pre-emptive')],
+            [('q', 'Five+ trumps, weak'), ('you', '<b>4M</b>: pre-emptive')],
+            [('q', 'No fit, 10+'), ('you', '<b>XX</b>: penalty-minded (denies a fit)')],
+        ],
+        'Without Jordan, a good raise redoubles first and supports next time.'),
 }
 
 CSS = '''
