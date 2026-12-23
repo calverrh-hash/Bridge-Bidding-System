@@ -451,6 +451,10 @@ SETS.push({
       O(null, 'GUIDE.cap-major-raise-answer', mj, 8, 14, (r, Mj) => sp({ [Mj]: [3, 4] }, [0, 5]), 8, 9),
       O(null, 'F.wbf-cap-major-invite-answer', mj, 8, 14, (r, Mj) => sp({ [Mj]: [3, 4] }, [0, 5]), 10, 12),
       O('2N', 'F.wbf-cap-minors-jump-answer', minors, 8, 13, (r, Mj, mi) => sp({ [mi]: [4, 5], [Mj]: [0, 1] }, [1, 6]), 10, 14),
+      // A forced preference (trainer guide): you bid 2♦, partner chose a major; bid on with a good hand.
+      O('2D', 'GUIDE.cap-pref-rebid', (r, Mj) => sp({ [Mj]: [5, 6], [5 - Mj]: [4, 5] }, [0, 3]), 11, 15, (r, Mj) => sp({ [Mj]: [3, 3], [5 - Mj]: [0, 2] }, [1, 6]), 0, 8),
+      // Partner bid 2♦, you gave preference, partner invited: accept or pass.
+      A('2D', 'GUIDE.cap-pref-invite-answer', (r, Mj) => sp({ [Mj]: [3, 4], [5 - Mj]: [0, 2] }, [1, 6]), 0, 8, (r, Mj) => sp({ [Mj]: [5, 6], [5 - Mj]: [4, 5] }, [0, 3]), 11, 15),
     ];
   })(),
 });

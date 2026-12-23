@@ -34,6 +34,7 @@ Answers marked **Trainer guide** in the app come from this list. Readings 1 and 
 11. **Our 1NT doubled, chart system, weak with no 5-card diamond or major suit:** the chart gives no escape, so pass and play 1NT doubled. Helvic exists to fix this hand.
 12. **5NT asks for kings only when the asker knows of the trump queen** (holding it, or after a 5♠ reply). The chart says "all five → 5NT", but also that a grand needs the trump queen. Asking without it could only end in 6, and when a king is shown above the trump suit (say ♠K with hearts trumps, 6♠) the asker would have no legal way back to 6♥. Asking only with the queen means any king shown leads straight to the grand.
 13. **Weak, after partner doubles their 1NT and they run:** chart H says "weak with a 5+ suit bid it" without a figure. The trainer reads weak as 0-7 HCP. With 8+ and a 5+ suit (and too few of their suit to double), pass, which is forcing: a 2-level bid would be a sign-off, and opposite 16+ there may be a game. (`ntDblAdvance`)
+14. **A forced preference after Michaels or the Unusual 2NT:** partner's cheapest choice of our suits counts as about 10 losers, not 9: game with 4 losers or fewer, an invitation one level up (if still below game) with 5, else pass; partner accepts with 9 losers or fewer. Same rule as Cappelletti guide 11 below. (`prefRebid`, `prefInviteAnswer` in competitive.js)
 
 ## Cappelletti after the first call: the WBF Youth page
 
@@ -57,6 +58,7 @@ Where the page gives no number or says nothing, the trainer chose (these are `GU
 8. **After the 2♣ – 2♦ relay:** advancer passes partner's suit, or bids game in his major with three+ support and 12+ HCP (`GUIDE.cap-2c-relay-next`). Balanced 11+ hands bid 2NT first, so this is for shapely hands.
 9. **The 8-9 raise of 2♥/2♠** is not an invitation: the Cappelletti bidder bids game only with 5 losers or fewer (`GUIDE.cap-major-raise-answer`).
 10. **After 1NT – 2♣ – X – XX**, the Cappelletti bidder shows his suit (2♦/2♥/2♠), or passes with clubs (`GUIDE.cap-2c-xx-rebid`). Without the redouble, advancer answers as usual (2♦ still relays; pass with six+ clubs).
+11. **After a preference (2♦ – 2♥/2♠, 2NT – 3♣/3♦):** the page calls it a preference and says nothing more. The preference is forced and can be very weak, so the Cappelletti bidder counts partner as about 10 losers (not the 9 of a free bid): game with 4 losers or fewer, an invitation one level up with 5 (majors: only with five+ cards in partner's choice; with four, pass), else pass. Partner accepts the invitation with 9 losers or fewer, since it shows about 5 (`GUIDE.cap-pref-rebid`, `GUIDE.cap-pref-invite-answer`). Lawrence's hand, 1NT – 2♦ – P – 2♠ – P – ? with ♠AK1096 ♥10952 ♦— ♣AK43, invites with 3♠. Chosen by Lawrence on 2026-12-23. The same count is used after Michaels and Unusual 2NT (guide 14 above).
 
 The answers are drawn on a one-page flowchart, docs/Cappelletti_Flowchart.pdf (in `build_option_flowcharts.py`). The main A3 chart still shows only the first call.
 

@@ -1069,6 +1069,29 @@ test('Cappelletti answers follow the WBF Youth page (F.wbf-cap-*), with trainer 
   } finally { Object.assign(SYS, was); }
 });
 
+test('a forced preference counts as a weak hand (about 10 losers): Cappelletti, Michaels, Unusual 2NT', () => {
+  const was = { ...SYS };
+  try {
+    SYS.acol = false; SYS.landy = false; SYS.multiLandy = false;
+    const a = (hand, ours) => capCall(parseHand(hand), ours, false);
+    // Lawrence's hand, 20 Dec: 1NT – 2♦ – P – 2♠ – P – ? with 5 losers invites (it used to bid 4♠).
+    const inv = a('AK1096.10952.-.AK43', ['2D', '2S']);
+    same([inv.bid, inv.id], ['3S', 'GUIDE.cap-pref-rebid']);
+    check(/preference/.test(inv.why) && /24 − \(5 \+ 10\) = 9/.test(inv.why), 'the reason counts partner as 10 losers');
+    same(a('AKQ96.AKJ2.-.K432', ['2D', '2S']).bid, '4S', '3 losers: game');
+    same(a('KJ1096.QJ52.Q2.43', ['2D', '2S']).bid, 'P', '7 losers: pass');
+    same(a('AK1096.10952.-.AK43', ['2D', '2H']).bid, 'P', 'only four hearts: pass');
+    same(a('Q32.432.KJ32.Q32', ['2D', '2S', '3S']).bid, '4S', 'invited, 9 losers: accept');
+    same(a('432.432.5432.432', ['2D', '2S', '3S']).bid, 'P', 'invited, 12 losers: pass');
+    // Michaels and Unusual 2NT: the same count (contCall).
+    CONT = true;
+    const c = (calls, hs) => chartCall(auctionState('E', calls), parseHand(hs));
+    same(c(['1H', '2H', 'P', '2S', 'P'], 'AK1096.5.AKJ43.43').bid, '3S', 'Michaels, 5 losers: invite');
+    same(c(['1H', '2H', 'P', '2S', 'P', '3S', 'P'], 'Q32.K432.5432.32').bid, '4S', 'Michaels invite, 9 losers: accept');
+    same(c(['1H', '2H', 'P', '4S', 'P'], 'AK1096.5.AKJ43.43').bid, 'P', 'partner jumped to game: pass');
+  } finally { CONT = false; Object.assign(SYS, was); }
+});
+
 test('options: defence to pre-empts, Multi, responsive, UvU, Checkback, Drury, Puppet', () => {
   const was = { ...SYS };
   try {
