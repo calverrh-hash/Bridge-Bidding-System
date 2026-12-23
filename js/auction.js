@@ -327,7 +327,7 @@ function after1Major(seq, h) {
   if (n === 1) return r1M(h, M);
   if (n === 2) {   // opener's rebid
     // A raise: the fit is known, so the losers decide. Partner's losers: about 9 for 6-9, 8 for 10-12.
-    const plR = r === B(2, M) || r === '3D' ? 9 : r === B(3, M) || r === '3C' ? 8 : 0;
+    const plR = r === B(2, M) || r === '3D' ? 9 : r === '3C' ? 8 : r === B(3, M) ? 10 : 0;
     if (plR) { const sl = ltcSlam(h, M, plR, `Partner's ${plain(r)} raise`); if (sl) return sl; }
     if (r === B(2, M)) {
       // Partner's simple raise is about 9 losers. 24 − (yours + 9) = tricks.
@@ -336,13 +336,7 @@ function after1Major(seq, h) {
       if (t === 9 && p <= 15) return R(B(3, M), `Partner's 2${SY[M]} shows 6-9. You have ${p} HCP, but ${lb}: try for game with 3${SY[M]}.`, 'B.after-raise');
     }
     if (r === B(2, M)) return p <= 15 ? R('P', `Partner's 2${SY[M]} shows 6-9 with 3 trumps. With ${p} (11-15), pass.`, 'B.after-raise') : p <= 18 ? R(B(3, M), `Partner's 2${SY[M]} shows 6-9. With ${p} (16-18), try for game with 3${SY[M]}.`, 'B.after-raise') : R(B(4, M), `Partner's 2${SY[M]} shows 6-9. With ${p} (19+), bid 4${SY[M]}.`, 'B.after-raise');
-    if (r === B(3, M)) {
-      const s = slamTry(h, M, 10, `Partner's limit raise (10-12)`);
-      if (s) return s;
-      if (p >= 15) return R(B(4, M), `Partner's 3${SY[M]} shows 10-12. With ${p} (15+), bid 4${SY[M]}.`, 'B.after-limit-raise');
-      if (p <= 12) return losers(h) <= 6 ? R(B(4, M), `Partner's 3${SY[M]} shows 10-12 (about 8 losers). You have ${p} HCP but ${losers(h)} losers (${loserBreak(h)}): 24 − (${losers(h)} + 8) = ${16 - losers(h)} tricks, so bid 4${SY[M]}.`, 'B.after-limit-raise') : R('P', `Partner's 3${SY[M]} shows 10-12. With ${p} (11-12) and ${losers(h)} losers, pass.`, 'B.after-limit-raise');
-      return ltcLimit(h, M);
-    }
+    if (r === B(3, M)) return preemptAnswer(h, M, `Partner's 3${SY[M]} is pre-emptive (4 trumps, 2-6)`, 'B.preempt-raise-answer');
     if (r === '3D' && p <= 15 && losers(h) <= 5) return R(B(4, M), `Partner's 3♦ shows 4+ trumps, 7-9 (about 9 losers). You have ${p} HCP but ${losers(h)} losers (${loserBreak(h)}): 24 − (${losers(h)} + 9) = ${15 - losers(h)} tricks, so bid 4${SY[M]}.`, 'B.after-bergen');
     if (r === '3C' && p <= 13 && losers(h) <= 6 && !slamTry(h, M, 10, '')) return R(B(4, M), `Partner's 3♣ shows 4+ trumps, 10-12 (about 8 losers). You have ${p} HCP but ${losers(h)} losers (${loserBreak(h)}): 24 − (${losers(h)} + 8) = ${16 - losers(h)} tricks, so bid 4${SY[M]}.`, 'B.after-bergen');
     if (r === '3D') return p <= 15 ? R(B(3, M), `Partner's 3♦ shows 4+ trumps, 7-9. With ${p} (11-15), sign off in 3${SY[M]}.`, 'B.after-bergen') : R(B(4, M), `Partner's 3♦ shows 4+ trumps, 7-9. With ${p} (16+), bid 4${SY[M]}.`, 'B.after-bergen');
@@ -364,8 +358,12 @@ function after1Major(seq, h) {
     }
     return rebid(h, M, ST.indexOf(r[1]), +r[0]);
   }
-  if (n === 3 && r === '1N' && SYS.twoOne && seq[2] === 'P') return AP('Opener passed 1NT.');
+  if (n === 3 && r === '1N' && seq[2] === 'P') return AP('Opener passed 1NT.');
+  // The 3-card limit raise went through 1NT: now jump to 3M (or bid game over extras).
+  if (n === 3 && r === '1N' && !gameBid(seq[2]) && r1M(h, M).id === 'B.limit-1nt') return limitNext(h, M, seq[2]);
   if (n === 3 && r === '1N') return SYS.twoOne ? respAfter1NTF(h, M, seq[2]) : respOver1NTRebid(h, M, seq[2]);
+  // Opener: responder's 3M after a minimum rebid is the limit raise (after a reverse it's preference).
+  if (n === 4 && r === '1N' && seq[3] === B(3, M) && +seq[2][0] === 2 && !(seq[2][1] !== seq[0][1] && bv(seq[2]) > bv(B(2, M)))) return limitAnswer(h, M, seq[2]);
   if (n === 4 && r === '1N' && SYS.twoOne) return opener1NTF(h, M, seq[2], seq[3]);
   if (n === 4 && r === '1N') {
     const a = seq[3];
@@ -473,13 +471,19 @@ function opener1NTF(h, M, x, a) {
 }
 function rebidOver1NT(h, M) {
   const p = hcp(h), l = L(h);
-  const why = t => `Partner's 1NT shows 6-10 with fewer than three ${SN[M]}. ${t}`;
+  const why = t => `Partner's 1NT shows 6-10 with fewer than three ${SN[M]}, or a three-card limit raise (10-12). ${t}`;
+  const second = [0, 1, 2, 3].filter(s => s !== M && l[s] >= 4).sort((a, b) => l[b] - l[a] || a - b)[0];
   if (isBal(h)) {
-    if (p <= 16) return R('P', why(`Balanced ${p}: pass.`), 'B.1nt-rebid');
+    // Partner may hold the limit raise, so only a poor 11-12 passes; 13-16 bids on, as in 2/1.
+    if (p <= 12 && !(second !== undefined && second < M)) return R('P', why(`Balanced ${p}: pass. Even opposite the limit raise there's no game.`), 'B.1nt-rebid');
+    if (p <= 16) {
+      if (second !== undefined && second < M) return R(B(2, second), why(`Balanced ${p}: don't pass (partner may have the limit raise). Show your ${SN[second]}: 2${SY[second]}.`), 'B.1nt-rebid');
+      const m = l[1] > l[0] ? 1 : 0;
+      return R(B(2, m), why(`Balanced ${p}: don't pass, partner may have the limit raise. With no second suit to show, bid your longer minor, 2${SY[m]}${l[m] === 3 ? ', even with only three' : ''}.`), 'B.1nt-rebid');
+    }
     if (p <= 18) return R('2N', why(`Balanced ${p} (17-18): invite with 2NT.`), 'B.1nt-rebid');
     return R('3N', why(`Balanced ${p} (19+): 3NT.`), 'B.1nt-rebid');
   }
-  const second = [0, 1, 2, 3].filter(s => s !== M && l[s] >= 4).sort((a, b) => l[b] - l[a] || a - b)[0];
   if (p >= 20) {
     if (l[M] >= 6 || second === undefined) return R(B(4, M), why(`${p} (20+) with ${NUM[l[M]]} ${SN[M]}: 4${SY[M]}.`), 'B.1nt-rebid');
     return R(B(3, second), why(`${p} (20-22) with ${SN[second]}: jump shift to 3${SY[second]}, game forcing.`), 'B.1nt-rebid');
@@ -603,6 +607,7 @@ function partnerShows(seq) {
     const s = ST.indexOf(c[1]), lv = +c[0];
     if (i === 0) { len[s] = SYS.acol ? 4 : s >= 2 ? 5 : s === 1 ? 4 : 3; continue; }   // Acol: four-card suits
     if (i === 1 && o >= 2 && (c === '3C' || c === '3D')) { len[o] = 4; los = c === '3C' ? 8 : 9; continue; }   // Bergen
+    if (i === 1 && o >= 2 && !SYS.acol && c === B(3, o)) { len[o] = 4; los = 10; continue; }   // pre-emptive raise (4 trumps, 2-6)
     const ours = seq.some((x, j) => (n - j) % 2 === 0 && NAT(x) && x[1] === c[1]);
     const mine = pIdx.some(j => j < i && NAT(seq[j]) && seq[j][1] === c[1]);
     if (ours) { len[s] = Math.max(len[s], popener ? 4 : SYS.twoOne && seq[1] === '1N' && i === 3 && s === o && +c[0] === 2 ? 2 : 3); }   // a raise of our suit (2/1: preference after 1NT forcing shows two)
@@ -617,7 +622,7 @@ function partnerShows(seq) {
 }
 function fitGame(seq, h, c) {
   if (!isCall(c) || !c.bid || seq.length < 2 || !/^1[CDHS]$/.test(seq[0]) || seq.includes('4N')) return c;
-  if (/^(G\.|B\.jacoby|B\.bergen|B\.new-suit-then-support|LTC\.|D\.game-choice)/.test(c.id || '') || c.bid === '4N') return c;
+  if (/^(G\.|B\.jacoby|B\.bergen|B\.new-suit-then-support|B\.preempt-raise-answer|B\.after-limit-raise|B\.limit-1nt|LTC\.|D\.game-choice|F\.int-|GUIDE\.int-|F\.jordan)/.test(c.id || '') || c.bid === '4N') return c;
   const last = seq[seq.length - 1];
   if (last === 'P' || /^(3N|4[HS]|5[CD])$/.test(last) || /^[67]/.test(last)) return c;
   // Inverted minors: the raises have their own continuations (the jump raise is weak).
@@ -705,6 +710,12 @@ function competitive(st, h) {
   if (SYS.defPre && bids.length === 2 && open.by === lho && /^(2[DHS]|3[CDHS])$/.test(open.call) && bids[1].by === partner && bids[1].call === 'X' && last.by === rho && last.call === 'P') return preAdvance(h, suit(open.call), +open.call[0]);
   if (SYS.responsive && bids.length === 3 && open.by === lho && oneSuit(open.call) && bids[1].by === partner && bids[2].by === rho && last === bids[2] && /^[23]/.test(bids[2].call) && bids[2].call[1] === open.call[1] && (bids[1].call === 'X' || /^[12][CDHS]$/.test(bids[1].call))) return respDbl(h, suit(open.call), bids[1].call, bids[2].call);
   if (SYS.uvu && bids.length === 2 && open.by === partner && /^1[HS]$/.test(open.call) && bids[1].by === rho && last === bids[1] && (bids[1].call === '2N' || bids[1].call === open.call.replace('1', '2'))) return uvuCall(h, suit(open.call), bids[1].call);
+  // Partner opened 1♥/1♠ and RHO doubled or overcalled: raise (2M / pre-emptive 3M, 4M / XX / cue).
+  if (bids.length === 2 && open.by === partner && /^1[HS]$/.test(open.call) && bids[1].by === rho && last === bids[1]
+    && (bids[1].call === 'X' || (/^[12][CDHS]$/.test(bids[1].call) && bids[1].call[1] !== open.call[1]))) {
+    const r = intRaise(h, suit(open.call), bids[1].call);
+    if (r) return r;
+  }
   // Partner opened 1 of a suit and RHO has just overcalled at the 1-level: negative double.
   if (bids.length === 2 && open.by === partner && oneSuit(open.call) && bids[1].by === rho && oneSuit(bids[1].call) && last === bids[1]) {
     return negDbl(h, suit(open.call), suit(bids[1].call));

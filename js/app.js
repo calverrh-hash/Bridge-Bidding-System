@@ -80,7 +80,7 @@ const REF_ACOL = {
   OB: 'Acol chart · Opening bids', LTC: 'Acol chart G · Losing trick count', GUIDE: 'Trainer guide (the chart is silent here)',
 };
 // Options played in Acol that its chart doesn't have are labelled as such.
-const OPT_REF = [[/^A\.4way-/, 'Options sheet · Four-way transfers'], [/^C\.inverted-/, 'Options sheet · Inverted minors'], [/^D\.fsf/, 'Options sheet · Fourth suit forcing'], [/^F\.leb-/, 'Options sheet · Lebensohl'], [/^F\.landy-/, 'Options sheet · Landy'], [/^F\.mlandy-/, 'Options sheet · Multi-Landy'], [/^F\.pre-/, 'Options sheet · Defence to pre-empts'], [/^D\.checkback/, 'Options sheet · Checkback'], [/^F\.multi-/, 'Options sheet · Defence to their Multi'], [/^F\.responsive-/, 'Options sheet · Responsive doubles'], [/^F\.uvu-/, 'Options sheet · Unusual vs unusual'], [/^B\.drury/, 'Options sheet · Drury'], [/^E\.puppet/, 'Options sheet · Puppet Stayman'], [/^F\.wbf-cap-/, 'WBF Youth · Cappelletti page (not on the chart)']];
+const OPT_REF = [[/^A\.4way-/, 'Options sheet · Four-way transfers'], [/^C\.inverted-/, 'Options sheet · Inverted minors'], [/^D\.fsf/, 'Options sheet · Fourth suit forcing'], [/^F\.leb-/, 'Options sheet · Lebensohl'], [/^F\.landy-/, 'Options sheet · Landy'], [/^F\.mlandy-/, 'Options sheet · Multi-Landy'], [/^F\.pre-/, 'Options sheet · Defence to pre-empts'], [/^D\.checkback/, 'Options sheet · Checkback'], [/^F\.multi-/, 'Options sheet · Defence to their Multi'], [/^F\.responsive-/, 'Options sheet · Responsive doubles'], [/^F\.uvu-/, 'Options sheet · Unusual vs unusual'], [/^B\.drury/, 'Options sheet · Drury'], [/^E\.puppet/, 'Options sheet · Puppet Stayman'], [/^F\.jordan/, 'Options sheet · Jordan 2NT'], [/^F\.wbf-cap-/, 'WBF Youth · Cappelletti page (not on the chart)']];
 const refOf = (id, rule) => {
   for (const [re, t] of OPT_REF) if (re.test(rule || '')) return t;
   if (DB.opts.acol && rule === 'A.acol-open-1nt') return 'Acol chart · Opening bids';
@@ -192,6 +192,7 @@ function home() {
     uvu: 'Partner opens 1♥/1♠ and RHO bids 2NT or Michaels: over 2NT, 3♣ shows hearts and 3♦ spades (a good raise or a forcing suit) · over Michaels, cue their major = a good raise · 3M competitive · 4M to play · X = 10+, no fit.',
     drury: 'You passed; partner opens 1♥/1♠ in third or fourth seat: 2♣ = three+ trumps, 10-11 (a passed-hand limit raise). Opener: 2M = light or minimum, to play · 4M = a full opening.',
     puppet: 'Over 2NT (opened with a five-card major too): 3♣ = Puppet Stayman. Opener: 3♥/3♠ = five · 3♦ = a four-card major · 3NT = neither. After 3♦: 3♥ = four spades, 3♠ = four hearts, 4♦ = both.',
+    jordan: 'Partner opens 1♥/1♠ and RHO doubles: 2NT (Jordan) = 3+ trumps and 10+, a limit raise or better. Opener: 3M with a minimum, 4M with 15+ (or 6 losers or fewer); you then bid game with 13+. Without it, a good raise redoubles first, then supports. Redouble now denies a fit.',
     leb: 'They overcall our 1NT at the 2-level: 2-level suit to play · 2NT relay to 3♣ · 3-level suit forcing · cue bid = Stayman · fast denies a stopper, slow shows one · X = penalty.',
   };
   const optBox = ac ? '' : `<div class="sys"><div><span class="eyebrow">Optional conventions</span><p>Switch on any you want to practise. Each adds its own drill, joins Mixed, and changes the answers in the other drills. The chart is unchanged; see the Options sheet.</p>

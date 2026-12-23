@@ -355,6 +355,7 @@ function ucbAdvance(h, x, ov) {
   if (t < 3) return gap('Without three-card support, the unassuming cue bid section has no call.');
   const kU = losers(h);
   if (p >= 10 || (p >= 6 && 24 - kU - 8 >= 9)) { const cue = B(cheapest(x, ov), x); return R(cue, `Partner overcalled ${plain(ov)} and you have ${t}-card support with ${p} HCP${p >= 10 ? ' (10+)' : ` and ${kU} losers (24 − (${kU} + 8) = ${24 - kU - 8} tricks, a limit raise or better)`}: cue-bid opener's suit, ${plain(cue)}. That's the unassuming cue bid: a limit raise or better. It says nothing about ${SN[x]}.`, 'H.ucb'); }
+  if (t >= 5 && p <= 8 && lv === 1) return R(B(4, y), `${t}-card support and only ${p} HCP: jump to ${plain(B(4, y))}${y >= 2 ? ' (game)' : ''}. It's pre-emptive: with five trumps, take their room away at once. Partner passes.`, 'H.ucb-jump-four');
   if (t >= 4 && p >= 4 && p <= 8) return R(B(lv + 2, y), `${t}-card support and only ${p} HCP: jump raise to ${plain(B(lv + 2, y))}. It's pre-emptive, not a limit raise; that's what the cue bid is for.`, 'H.ucb-jump-raise');
   if (p >= 6) return R(B(lv + 1, y), `${t}-card support and ${p} HCP (6-9): simple raise to ${plain(B(lv + 1, y))}.`, 'H.ucb-raise');
   return R('P', `Only ${p} HCP: pass partner's overcall.`, 'H.ucb-raise');
@@ -703,6 +704,78 @@ function capRebid2(h, ours) {
   return AP('The auction is over for your side.');
 }
 
+// ---------- F: raising partner's 1♥/1♠ after their double or overcall ----------
+// opp is RHO's call: 'X' (takeout double) or their natural overcall.
+//   4M = weak (0-6) with 5+ trumps · 3M = weak (2-6) with 4+ · 2M = 6-9 with 3+
+//   over X: XX = 10+ (with a fit, support next time); Jordan option: 2NT = 3+ trumps, 10+
+//   over an overcall: cue bid of their suit = 3+ trumps, 10+ (a limit raise or better)
+// Without a fit over an overcall the negative double rules apply (negDbl); returns null there.
+function intRaise(h, M, opp) {
+  const p = hcp(h), l = L(h), t = l[M], dbl = opp === 'X', y = dbl ? -1 : ST.indexOf(opp[1]);
+  const what = dbl ? `RHO doubled partner's 1${SY[M]}` : `RHO overcalled ${plain(opp)}`;
+  const low = B(dbl ? 2 : cheapest(M, opp), M);   // the cheapest raise
+  if (t >= 5 && p <= 6) return R(B(4, M), `${what}. With ${t} trumps and only ${p} HCP, jump to game: 4${SY[M]}, pre-emptive (5+ trumps, weak). It takes their room away; partner passes.`, 'F.int-raise-4');
+  if (t >= 4 && p >= 2 && p <= 6) return R(B(3, M), `${what}. With ${t} trumps and only ${p} HCP: 3${SY[M]}, pre-emptive (4+ trumps, weak).${+low[0] === 3 ? ` (2${SY[M]} isn't available, so 3${SY[M]} is also the competitive raise.)` : ''}`, 'F.int-raise-3');
+  if (t >= 3 && p >= 10) {
+    if (dbl && SYS.jordan) return R('2N', `${what}. With ${t} trumps and ${p} HCP: 2NT, Jordan, a limit raise or better (3+ trumps, 10+). Partner bids 3${SY[M]} with a minimum, or game.`, 'F.jordan');
+    if (dbl) return R('XX', `${what}. With ${p} HCP (10+): redouble first, then support ${SN[M]}. ${t}-card support and 10+ shows a limit raise or better.`, 'F.int-redouble');
+    const cue = B(cheapest(y, opp), y);
+    return R(cue, `${what}. With ${t} trumps and ${p} HCP: cue-bid their suit, ${plain(cue)}, a limit raise or better (3+ trumps, 10+). Partner bids ${SN[M]} with a minimum, or game.`, 'F.int-cue');
+  }
+  if (t >= 3 && p >= 6) return R(low, `${what}. With ${t} trumps and ${p} HCP (6-9): raise to ${plain(low)}.`, 'F.int-raise');
+  if (t >= 3) return R('P', `${what}. ${t} trumps but only ${p} HCP: too weak to raise (${t >= 4 ? '3' : '2'}${SY[M]} needs ${t >= 4 ? '2' : '6'}+). Pass.`, 'F.int-pass');
+  if (!dbl) return null;
+  // No fit, over their double.
+  if (p >= 10) return R('XX', `${what}. No fit, but ${p} HCP (10+): redouble. We have the balance of the points; you can double their escape.`, 'F.int-redouble');
+  if (p <= 5) return R('P', `${what}. Only ${p} HCP and ${cardsOf(t, M)}: pass.`, 'GUIDE.int-x-nofit');
+  const five = [3, 2, 1, 0].filter(s => s !== M && l[s] >= 5 && cheapest(s, B(1, M)) <= 2).sort((a, b) => l[b] - l[a] || b - a)[0];
+  if (five !== undefined) { const b = B(cheapest(five, B(1, M)), five); return R(b, `${what}. No fit, ${p} HCP and ${NUM[l[five]]} ${SN[five]}: bid them, ${plain(b)} (6-9, not forcing).`, 'GUIDE.int-x-nofit'); }
+  if (M === 2 && l[3] >= 4) return R('1S', `${what}. No fit, ${p} HCP and four spades: 1♠.`, 'GUIDE.int-x-nofit');
+  return R('1N', `${what}. No fit and ${p} HCP (6-9): 1NT.`, 'GUIDE.int-x-nofit');
+}
+// The responder's first call r over their opp is one of the raises above (2M/3M/4M/XX/cue/2NT)?
+const intKind = (M, opp, r) => r === B(4, M) ? '4' : r === 'XX' && opp === 'X' ? 'XX' : r === '2N' && opp === 'X' && SYS.jordan ? 'J'
+  : opp !== 'X' && /^\d[CDHS]$/.test(r) && r[1] === opp[1] ? 'cue' : r === B(3, M) ? '3' : r === B(2, M) ? '2' : null;
+// Opener's next call after partner's raise (the opponents passed). Trainer guide except Jordan and the cue bid.
+function intOpener(h, M, opp, r) {
+  const p = hcp(h), k = losers(h), kind = intKind(M, opp, r), comp = +r[0] === 3 && opp !== 'X' && bv(B(2, M)) < bv(opp);
+  if (kind === '4') return R('P', `Partner's 4${SY[M]} is pre-emptive: pass.`, 'GUIDE.int-raise-answer');
+  if (kind === '3' && !comp) return preemptAnswer(h, M, `Partner's 3${SY[M]} over their ${opp === 'X' ? 'double' : 'overcall'} is pre-emptive (4+ trumps, weak)`, 'GUIDE.int-raise-answer');
+  if (kind === '2' || kind === '3') {
+    const t = 24 - (k + 9);
+    if (t >= 10 || p >= 19) return R(B(4, M), `Partner's ${plain(r)} is a competitive raise (6-9, about 9 losers). ${t >= 10 ? `Your ${k} losers: 24 − (${k} + 9) = ${t} tricks` : `With ${p} HCP`}: bid game, 4${SY[M]}.`, 'GUIDE.int-raise-answer');
+    return R('P', `Partner's ${plain(r)} is a competitive raise (6-9). Your ${k} losers: 24 − (${k} + 9) = ${t} tricks, not enough for game. Pass: there are no game tries in competition.`, 'GUIDE.int-raise-answer');
+  }
+  if (kind === 'J' || kind === 'cue') {
+    const id = kind === 'J' ? 'F.jordan-answer' : 'F.int-cue-answer', what = kind === 'J' ? "Partner's 2NT (Jordan)" : `Partner's cue bid, ${plain(r)},`;
+    const min = B(cheapest(M, r), M);
+    if (p >= 15 || k <= 6) return R(B(4, M), `${what} shows 3+ trumps and 10+. With ${p >= 15 ? `${p} HCP (15+)` : `${k} losers (24 − (${k} + 8) = ${16 - k} tricks)`}, bid game: 4${SY[M]}.`, id);
+    return R(min, `${what} shows 3+ trumps and 10+. With a minimum (${p} HCP, ${k} losers), sign off in ${plain(min)}: partner goes on with 13+.`, id);
+  }
+  return null;
+}
+// Responder's second call: after his Jordan 2NT or cue bid, opener signed off below game.
+function intResp2(h, M, opp, r, x) {
+  const p = hcp(h), k = losers(h), kind = intKind(M, opp, r);
+  if (kind !== 'J' && kind !== 'cue') return null;
+  const id = kind === 'J' ? 'F.jordan-continue' : 'F.int-cue-continue';
+  if (x === 'P' || /^(4[HS]|3N|[567].)$/.test(x)) return R('P', `Opener chose the contract: pass.`, id);
+  if (p >= 13 || 24 - (k + 7) >= 10) return R(B(4, M), `Opener's ${plain(x)} shows a minimum. With ${p >= 13 ? `${p} HCP (13+)` : `${k} losers (opener about 7: 24 − ${k + 7} = ${17 - k} tricks)`}, bid game anyway: 4${SY[M]}.`, id);
+  return R('P', `Opener's ${plain(x)} shows a minimum. With ${p} (10-12), pass: your limit raise has been turned down.`, id);
+}
+// After 1M – (X) – XX – (they run to y) – P – (P): the redoubler held a fit (3+ trumps, 10+).
+// Without 4+ of their suit to double, he now supports: 3M = 10-12, 4M = 13+. Opener answers 3M.
+// Everything else after the run is chart F/H (penaltyFollow).
+function xxRunSupport(h, M, run) {
+  const p = hcp(h), b = B(p >= 13 ? 4 : 3, M);
+  return R(b, `They ran to ${plain(run)}. You redoubled with 10+ and you have ${L(h)[M]} ${SN[M]}: now show the fit, ${plain(b)} (${p >= 13 ? 'game, 13+' : 'a limit raise, 10-12'}).`, 'GUIDE.xx-run-support');
+}
+function xxRunAnswer(h, M) {
+  const p = hcp(h), k = losers(h);
+  return p >= 14 || k <= 6 ? R(B(4, M), `Partner's 3${SY[M]} after his redouble is a limit raise (10-12). With ${p} HCP and ${k} losers, accept: 4${SY[M]}.`, 'GUIDE.xx-run-answer')
+    : R('P', `Partner's 3${SY[M]} after his redouble is a limit raise (10-12). With a minimum (${p} HCP, ${k} losers), pass.`, 'GUIDE.xx-run-answer');
+}
+
 // ---------- After the first call over the opponents: bidding on to the end ----------
 // The chart covers only the first call in a contested auction. Drills bid every hand to the
 // end, so these trainer guides (labelled as such in the app) carry on: conventional answers
@@ -727,6 +800,19 @@ function contCall(st, h) {
   if (lastOurs.by === seat) return pass('Partner passed your bid: the auction is over for your side.');
   const first = ob[0], firstIdx = tagged.indexOf(first), overTheir = tagged[firstIdx - 1];
   const iFirst = first.by === seat;
+
+  // Our 1♥/1♠, their double or overcall, partner's raise (2M/3M/4M, XX, a cue bid, Jordan 2NT).
+  const after = tagged.slice(firstIdx);
+  if (!SYS.acol && /^1[HS]$/.test(first.call) && tagged.slice(0, firstIdx).every(x => x.call === 'P') && after[1] && !us(after[1])
+    && tb.length === 1 && tb[0] === after[1] && (after[1].call === 'X' || /^[12][CDHS]$/.test(after[1].call)) && his.length + mine.length >= 2) {
+    const M = sOf(first.call), opp = after[1].call, resp = ob[1];
+    if (resp && resp === after[2] && resp.by !== first.by && intKind(M, opp, resp.call)) {
+      const r = resp.call;
+      if (iFirst && mine.length === 1 && his.length === 1) { const c = intOpener(h, M, opp, r); if (c) return c; }
+      if (!iFirst && mine.length === 1 && his.length === 2 && his[1] === ob[2]) { const c = intResp2(h, M, opp, r, his[1].call); if (c) return c; }
+      if (['J', 'cue', 'XX', '2', '3', '4'].includes(intKind(M, opp, r))) return pass('Your side has reached its contract: pass.');
+    }
+  }
 
   // Landy (option): our first bid directly over their 1NT.
   if ((SYS.landy || SYS.multiLandy) && !SYS.acol && tb[0] && tb[0].call === '1N' && overTheir === tb[0]) {

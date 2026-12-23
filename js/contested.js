@@ -293,7 +293,37 @@ function supDeal(role, kind, oppX) {
   };
 }
 
+// ---------- Our 1♥/1♠ doubled, partner redoubles, they run ----------
+// role 'resp': partner opens (dealer N) and you redouble; 'open': you open (dealer S).
+// fit: the redoubler holds 3+ trumps (he supports next time) or not.
+function xxRun(role, fit) {
+  return rng => {
+    if (fit && SYS.jordan) return null;   // with Jordan a fitting hand bids 2NT, not XX
+    const M = ri(rng, 2, 3), O = deal(rng, rl(rng, sp({ [M]: [5, 6] }, [0, 5])), 11, 15);
+    if (!O || (openingBid(O) || {}).bid !== B(1, M)) return null;
+    const y = pick(rng, [0, 1, 2, 3].filter(s => s !== M)), run = B(y > M ? 1 : 2, y);
+    const Rh = dealOther(rng, O, sp({ [M]: fit ? [3, 4] : [0, 2], [y]: [0, 3] }, [0, 5]), 10, 14, h => (intRaise(h, M, 'X') || {}).bid === 'XX');
+    if (!Rh) return null;
+    const W = dealOther(rng, merge(O, Rh), sp({ [y]: [5, 6], [M]: [0, 3] }, [0, 4]), 0, 7);
+    if (!W) return null;
+    const D = restHand(O, Rh, W);   // the doubler
+    if (hcp(D) < 11 || D[M].length > 3) return null;
+    const H = role === 'resp' ? { N: O, E: D, S: Rh, W } : { S: O, W: D, N: Rh, E: W };
+    const F = (seat, c, h, n) => {
+      if (n === 0) return openingBid(h);
+      if (n === 1) return OC('X', 'Takeout double.');
+      if (n === 2) return intRaise(h, M, 'X');
+      if (n === 3) return OC(run, `Runs from the redouble with ${NUM[W[y].length]} ${SN[y]}.`);
+      if (n === 6 && c[4] === 'P' && c[5] === 'P' && L(h)[M] >= 3 && h[ST.indexOf(run[1])].length < 4) return xxRunSupport(h, M, run);
+      if (n === 8 && c[6] === B(3, M) && c[7] === 'P') return xxRunAnswer(h, M);
+      return penaltyFollow(seat, c, h, role === 'resp' ? 'N' : 'S');
+    };
+    return sim4(H, role === 'resp' ? 'N' : 'S', F, role === 'resp' ? `Partner opened 1${SY[M]}.` : 'You are dealer.');
+  };
+}
+
 // ---------- The sets ----------
+SETS.find(d => d.id === 'major-comp').recipes.push(xxRun('resp', true), xxRun('resp', false), xxRun('open', true), xxRun('open', false));
 SETS.find(d => d.id === 'comp').recipes.push(cueDeal('adv'), cueDeal('adv'), cueDeal('dbl'));
 SETS.push(
   {
@@ -319,7 +349,7 @@ SETS.push(
     recipes: [
       ucbDeal('adv', { t: [3, 4], lo: 10, hi: 12 }), ucbDeal('adv', { t: [3, 4], lo: 10, hi: 12 }),
       ucbDeal('adv', { t: [3, 4], lo: 13, hi: 16 }), ucbDeal('adv', { t: [3, 4], lo: 13, hi: 16 }),
-      ucbDeal('adv', { t: [3, 3], lo: 6, hi: 9 }), ucbDeal('adv', { t: [4, 5], lo: 4, hi: 8 }),
+      ucbDeal('adv', { t: [3, 3], lo: 6, hi: 9 }), ucbDeal('adv', { t: [4, 5], lo: 4, hi: 8 }), want(ucbDeal('adv', { t: [5, 5], lo: 1, hi: 8 }), 'H.ucb-jump-four', 60),
       ucbDeal('ov', { t: [3, 4], lo: 10, hi: 14 }), ucbDeal('ov', { t: [3, 4], lo: 10, hi: 14 }),
       // Partner invites (3 of your suit, 13-14) after your minimum rebid: accept or decline.
       want(ucbDeal('ov', { t: [3, 4], lo: 13, hi: 14 }), 'H.ucb-invite-answer', 60),

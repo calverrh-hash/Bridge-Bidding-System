@@ -223,7 +223,8 @@ function r1M(h, M) {
   const p = hcp(h), l = L(h), t = l[M];
   if (t >= 5 && p <= 6) return R(B(4, M), `${t} trumps and only ${p} HCP: jump to 4${SY[M]}, the weak raise (5+ trumps, to play).`, 'B.weak-raise');
   if (t >= 4) {
-    if (p <= 5 && !shapeResp(h)) return R('P', `${p} HCP is too weak to respond. Pass.`, 'B.pass');
+    if (p <= 1) return R('P', `${p} HCP is too weak even for a pre-emptive raise (2-6). Pass.`, 'B.pass');
+    if (p <= 6) return R(B(3, M), `${t}-card support and only ${p} HCP: jump to 3${SY[M]}, the pre-emptive raise (4 trumps, 2-6). It takes away the opponents' bidding room; opener passes unless his losers say game.`, 'B.preempt-raise');
     // Shape counts: 7 losers or fewer plays like 13+ (game opposite an opener's 7 losers).
     const k = losers(h), gf = p >= 13 || (p >= 7 && k <= 7);
     if (gf) {
@@ -243,7 +244,6 @@ function r1M(h, M) {
       }
       return R('2N', `${t}-card support and ${why}: Jacoby 2NT (4+ trumps, game forcing).`, 'B.jacoby');
     }
-    if (p <= 6) return R(B(2, M), `${p <= 5 ? shapeWhy(h) : ''}${t}-card support and ${p} HCP: simple raise to 2${SY[M]} (6-9). 3♦ needs 7+.`, 'B.raise');
     if (p <= 9) return R('3D', `${t}-card support and ${p} HCP: 3♦ shows 4+ trumps, 7-9.`, 'B.bergen-3d');
     if (p <= 12) return R('3C', `${t}-card support and ${p} HCP: 3♣ shows 4+ trumps, 10-12.`, 'B.bergen-3c');
     return R('2N', `${t}-card support and ${p} HCP: Jacoby 2NT (4+ trumps, 13+, game forcing).`, 'B.jacoby');
@@ -251,7 +251,8 @@ function r1M(h, M) {
   if (t === 3) {
     if (p <= 5 && !shapeResp(h)) return R('P', `${p} HCP is too weak to respond. Pass.`, 'B.pass');
     if (p <= 9) return R(B(2, M), `${p <= 5 ? shapeWhy(h) : ''}3-card support, ${p} HCP: simple raise to 2${SY[M]} (6-9).`, 'B.raise');
-    if (p <= 12) return R(B(3, M), `3-card support, ${p} HCP: limit raise to 3${SY[M]} (10-12).`, 'B.limit-raise');
+    // The 3-card limit raise goes through 1NT (3M is pre-emptive, 3♣ is the 4-card limit raise).
+    if (p <= 12) return R('1N', `3-card support and ${p} HCP: a limit raise (10-12). With three trumps it goes through 1NT${SYS.twoOne ? ' (semi-forcing)' : ''}: next time you jump to 3${SY[M]}, which shows exactly this hand. (A direct 3${SY[M]} would be pre-emptive, and 3♣ promises four trumps.)`, 'B.limit-1nt');
     if (p <= 15 && isBal(h)) return R('3N', `3-card support, ${p} HCP, balanced: 3NT (13-15, exactly three ${SN[M]}). Partner chooses: pass with a flat 5-3-3-2, otherwise 4${SY[M]}.`, 'B.3nt-raise');
     const n = newSuitM(h, M);
     return R(n, `3-card support with ${p} HCP: bid a new suit first (${plain(n)}, forcing), then support. It leaves room for slam.`, 'B.new-suit-then-support');
@@ -346,6 +347,33 @@ function ltcLimit(h, M) {
       : R(B(4, M), `${head}: slam is possible, but you hold only ${kc} key card${kc === 1 ? '' : 's'}, so don't ask: bid 4${SY[M]}.`, 'LTC.limit-raise');
   }
   return t >= 10 ? R(B(4, M), `${head}, so bid 4${SY[M]}.`, 'LTC.limit-raise') : R('P', `${head}, so pass 3${SY[M]}.`, 'LTC.limit-raise');
+}
+// Opener after a pre-emptive raise to 3M (4 trumps, weak). Partner counts as about 10 losers,
+// so game needs 4 losers or fewer: 24 − (4 + 10) = 10 tricks. Points alone never justify game
+// (19 opposite 2-6 may be only 21). Used uncontested (1M – 3M) and over their double or overcall.
+function preemptAnswer(h, M, head, id) {
+  const k = losers(h), t = 24 - (k + 10), lb = `your losers: ${loserBreak(h)} = ${k}. Partner counts as about 10. 24 − (${k} + 10) = ${t} tricks`;
+  if (t >= 10) return R(B(4, M), `${head}. Count losers, not points: ${lb}, so bid game, 4${SY[M]}.`, id);
+  return R('P', `${head}. Count losers, not points: ${lb}, not enough for game (${hcp(h)} HCP opposite 2-6 may be only ${hcp(h) + 2} between you). Pass.`, id);
+}
+// The 3-card limit raise goes 1M – 1NT, then 3M. Responder's second call (10-12, three trumps).
+function limitNext(h, M, x) {
+  const p = hcp(h), xs = /^\d[CDHS]$/.test(x) ? ST.indexOf(x[1]) : -1, G = (b, t) => R(b, `You hold the three-card limit raise (${p} HCP). ${t}`, 'B.limit-1nt-raise');
+  if (x === B(2, M)) return G(B(3, M), `Opener rebid his ${SN[M]}, a minimum: now jump to 3${SY[M]} to show the limit raise; he bids game with extras.`);
+  if (x === B(3, M) || x === '2N') return G(B(4, M), `Opener's ${plain(x)} shows extras, and you have the fit and 10-12: bid game, 4${SY[M]}.`);
+  if (xs >= 0 && +x[0] === 3) return slamTry(h, M, 19, `Opener's jump shift (19+)`) || G(B(4, M), `Opener's jump shift is game forcing. With your ${SN[M]} fit, bid game: 4${SY[M]}.`);
+  if (xs > M) return G(B(4, M), `Opener's 2${SY[xs]} is a reverse (extras). With the fit and 10-12, bid game: 4${SY[M]}.`);
+  return G(B(3, M), `Opener's ${plain(x)} is a minimum rebid. Now jump to 3${SY[M]}: three trumps and 10-12, the limit raise.`);
+}
+// Opener after 1M – 1NT – (rebid) – 3M: the limit raise (10-12). As after a direct limit raise:
+// 15+ game, 11-12 pass (game with 6 losers or fewer), 13-14 by LTC.
+function limitAnswer(h, M, x) {
+  const p = hcp(h), k = losers(h), head = x === B(2, M) ? `Partner's 3${SY[M]} over your 2${SY[M]} invites (10-12)` : `Partner's 3${SY[M]} after 1NT is the three-card limit raise (10-12)`;
+  const s = slamTry(h, M, 10, `Partner's limit raise (10-12)`);
+  if (s) return s;
+  if (p >= 15) return R(B(4, M), `${head}. With ${p} (15+), bid 4${SY[M]}.`, 'B.after-limit-raise');
+  if (p <= 12) return k <= 6 ? R(B(4, M), `${head}, about 8 losers. You have ${p} HCP but ${k} losers (${loserBreak(h)}): 24 − (${k} + 8) = ${16 - k} tricks, so bid 4${SY[M]}.`, 'B.after-limit-raise') : R('P', `${head}. With ${p} (11-12) and ${k} losers, pass.`, 'B.after-limit-raise');
+  return ltcLimit(h, M);
 }
 
 // ---------- C: responses to 1♣/1♦ ----------

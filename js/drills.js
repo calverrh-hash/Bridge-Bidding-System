@@ -121,6 +121,38 @@ const wtPartner = (r, h) => { const M = L(h)[2] === 6 ? 2 : 3; return sp({ [M]: 
 const sixCardMajor = r => { const s = ri(r, 2, 3); return rl(r, sp({ [s]: [6, 6] }, [0, 4])); };
 const weakTwo = SO({ south: { lens: sixCardMajor, hcp: [5, 10] }, north: { lens: wtPartner, hcp: [14, 17] } });
 
+// Raising partner's 1♥/1♠ in competition. INT_R: partner opens 1M, RHO doubles (dbl) or
+// overcalls, and you hold t trumps with lo..hi. INT_O: you open 1M, LHO doubles or overcalls and
+// partner makes the raise `kind` ('2', '3', 'cue' or 'J' for Jordan); you answer.
+const intOpp = (rng, M, dbl) => { if (dbl) return 'X'; const y = pick(rng, [0, 1, 2, 3].filter(s => s !== M)); return B(y > M ? 1 : 2, y); };
+const INT_R = (dbl, t, lo, hi) => rng => {
+  const M = anyMajor(rng), opp = intOpp(rng, M, dbl);
+  const h = deal(rng, rl(rng, sp({ [M]: t }, [0, 5])), lo, hi);
+  return oneCall('N', [B(1, M), opp], h, `Partner opened 1${SY[M]}; RHO ${dbl ? 'doubled (takeout)' : `overcalled ${plain(opp)}`}.`, rng, { lens: sp({ [M]: [5, 6] }, [0, 5]), hcp: [11, 17] });
+};
+// All four hands are dealt (as in contested.js): LHO's double or overcall is scripted.
+const INT_O = (dbl, kind) => rng => {
+  const M = anyMajor(rng), opp = intOpp(rng, M, dbl), y = dbl ? -1 : ST.indexOf(opp[1]);
+  const h = deal(rng, rl(rng, sp({ [M]: [5, 6] }, [0, 5])), 11, 18);
+  if (!h || (openingBid(h) || {}).bid !== B(1, M)) return null;
+  const [r, t, lo, hi] = { '2': [B(2, M), [3, 4], 6, 9], '3': [B(3, M), [4, 4], 2, 6], cue: [dbl ? null : B(cheapest(y, opp), y), [3, 4], 10, 14], J: ['2N', [3, 4], 10, 14] }[kind];
+  if (!r) return null;
+  const N = dealOther(rng, h, sp({ [M]: t }, [0, 5]), lo, hi, n => (intRaise(n, M, opp) || {}).bid === r);
+  if (!N) return null;
+  const W = dealOther(rng, merge(h, N), dbl ? sp({ [M]: [0, 2] }, [3, 5]) : sp({ [y]: [5, 6], [M]: [0, 3] }, [0, 4]), dbl ? 12 : 8, dbl ? 17 : 15);
+  if (!W) return null;
+  const E = restHand(h, N, W);
+  const F = (seat, c, hh, n) => {
+    if (n === 0) return openingBid(hh);
+    if (n === 1) return OC(opp, dbl ? 'Takeout double.' : `Natural overcall: 5+ ${SN[y]}.`);
+    if (n === 2) return intRaise(hh, M, opp);
+    if (n === 4) return intOpener(hh, M, opp, c[2]) || AP('');
+    if (n === 6) return intResp2(hh, M, opp, c[2], c[4]) || AP('');
+    return AP('');
+  };
+  return sim4({ S: h, W, N, E }, 'S', F, 'You are dealer.');
+};
+
 const SETS = [
   {
     id: 'open-bal', name: 'Opening: balanced hands', refs: 'Opening · A · D · E',
@@ -151,7 +183,8 @@ const SETS = [
       return [
         major, major,
         want(SO({ south: { lens: r => { const M = anyMajor(r); return rl(r, sp({ [M]: [5, 6] }, [1, 4])); }, hcp: [11, 16], ok: opensAs(/^1[HS]$/) }, north: { lens: (r, h) => { const M = ST.indexOf(openingBid(h).bid[1]); return sp({ [M]: [3, 3] }, [2, 4]); }, hcp: [13, 15] } }), 'B.3nt-raise-answer', 60),   // partner's 3NT raise: pass or 4M
-        want(SO({ south: { lens: r => { const M = anyMajor(r); return rl(r, sp({ [M]: [5, 6] }, [1, 4])); }, hcp: [11, 16], ok: opensAs(/^1[HS]$/) }, north: { lens: (r, h) => { const M = ST.indexOf(openingBid(h).bid[1]); return sp({ [M]: [3, 3] }, [2, 4]); }, hcp: [10, 12] } }), 'B.after-limit-raise', 60),   // partner's limit raise: game or pass
+        want(SO({ south: { lens: r => { const M = anyMajor(r); return rl(r, sp({ [M]: [5, 6] }, [1, 4])); }, hcp: [11, 16], ok: opensAs(/^1[HS]$/) }, north: { lens: (r, h) => { const M = ST.indexOf(openingBid(h).bid[1]); return sp({ [M]: [3, 3] }, [2, 4]); }, hcp: [10, 12] } }), 'B.after-limit-raise', 60),   // partner's limit raise (1NT, then 3M): game or pass
+        want(SO({ south: { lens: r => { const M = anyMajor(r); return rl(r, sp({ [M]: [5, 6] }, [0, 4])); }, hcp: [11, 18], ok: opensAs(/^1[HS]$/) }, north: { lens: (r, h) => { const M = ST.indexOf(openingBid(h).bid[1]); return sp({ [M]: [4, 4] }, [0, 5]); }, hcp: [2, 6] } }), 'B.preempt-raise-answer', 60),   // partner's pre-emptive 3M: pass, or game by losers
         SO({ south: { lens: r => rl(r, sp({ 2: [5, 5], 3: [5, 5] }, [0, 3])), hcp: [10, 17], ok: ub }, north: { hcp: [4, 14] } }),   // 5-5 majors
         SO({ south: { lens: r => rl(r, sp({ 2: [0, 4], 3: [0, 4] }, [0, 6])), hcp: [11, 14], ok: ub }, north: { hcp: [6, 14] } }),   // minor openings
         strong, strong,
@@ -364,6 +397,18 @@ const SETS = [
     })(),
   },
   {
+    id: 'major-comp', name: 'Raising 1♥/1♠ in competition', refs: 'F',
+    blurb: "Partner's 1♥/1♠ is doubled or overcalled: 2M = 6-9, 3M = weak with four trumps, 4M = weak with five, redouble (over X) or cue bid (over an overcall) = 10+. Then answer as opener.",
+    recipes: [
+      INT_R(true, [3, 4], 6, 9), INT_R(false, [3, 4], 6, 9),                 // 2M
+      INT_R(true, [4, 4], 2, 6), INT_R(false, [4, 4], 2, 6),                 // pre-emptive 3M
+      INT_R(true, [5, 5], 0, 6), INT_R(false, [5, 6], 0, 6),                 // pre-emptive 4M
+      INT_R(true, [3, 4], 10, 14), INT_R(false, [3, 4], 10, 14), INT_R(false, [3, 4], 10, 14),   // XX, cue bid
+      want(INT_R(true, [0, 2], 0, 9), 'GUIDE.int-x-nofit'), want(INT_R(true, [3, 3], 0, 5), 'F.int-pass'),
+      INT_O(true, '2'), INT_O(false, '2'), INT_O(true, '3'), INT_O(false, '3'), INT_O(false, 'cue'), INT_O(false, 'cue'),
+    ],
+  },
+  {
     id: 'slam', name: 'Slam bidding', refs: 'B · G', slam: true,
     blurb: 'Jacoby 2NT to RKCB from both sides, key-card decisions, kings and grand slams, quantitative 4NT.',
     recipes: (() => {
@@ -460,11 +505,13 @@ const LTO = (kind, lo, hi) => rng => {
   if (!n) return null;
   const want = kind === '3D' || kind === '3C' ? kind : B(+kind, M);
   const sim = simulate(h, n, 'S', 'You are dealer.');
-  if (!sim.contract || sim.calls[2] !== want) return null;
+  // The 3-card limit raise goes 1M – 1NT – (your rebid) – 3M.
+  const lim = kind === '3', at = lim ? 6 : 2;
+  if (!sim.contract || sim.calls[at] !== want || (lim && sim.calls[2] !== '1N')) return null;
   const [pl, label] = RAISE_LOSERS[kind];
-  const st = ltcSteps(h, sim.calls.slice(0, 4), pl, label, `You opened 1${SY[M]}; partner bid ${plain(want)}.`);
+  const st = ltcSteps(h, sim.calls.slice(0, at + 2), pl, label, lim ? `You opened 1${SY[M]}; partner bid 1NT, then ${plain(want)} after your ${plain(sim.calls[4])}: the three-card limit raise.` : `You opened 1${SY[M]}; partner bid ${plain(want)}.`);
   if (!st) return null;
-  const d = sim.steps[1];
+  const d = sim.steps[lim ? 2 : 1];
   if (d && d.ans.ref === 'LTC') st.push({ ...d, note: 'Now make your call.' });
   return { dealer: 'S', hand: h, partner: n, steps: st, calls: sim.calls, pn: sim.pn, contract: sim.contract, ltc: true };
 };
@@ -571,6 +618,12 @@ SETS.push(
       const me = (H, S) => SO({ south: { lens: r => rl(r, sp({ 2: H, 3: S }, [2, 4])), hcp: [20, 22], ok: opensAs('2N') }, north: { lens: () => sp({ 2: [3, 4], 3: [3, 4] }, [1, 5]), hcp: [4, 10] } });
       return [resp([4, 4], [2, 3]), resp([2, 3], [4, 4]), resp([4, 4], [4, 4]), resp([3, 3], [3, 3]), open5, open5, me([5, 5], [2, 3]), me([2, 3], [5, 5]), me([4, 4], [2, 4]), me([2, 3], [2, 3])];
     })(),
+  },
+  {
+    id: 'opt-jordan', name: 'Jordan 2NT', refs: 'Options', opt: 'jordan',
+    blurb: "Partner's 1♥/1♠ is doubled: 2NT (Jordan) = 3+ trumps and 10+. Opener signs off in 3M or bids game; responder goes on with 13+. Redouble now denies a fit.",
+    recipes: [INT_R(true, [3, 4], 10, 12), INT_R(true, [3, 4], 10, 12), INT_R(true, [3, 4], 13, 15), INT_R(true, [0, 2], 10, 14), INT_R(true, [3, 4], 6, 9), INT_R(true, [4, 4], 2, 6),
+      INT_O(true, 'J'), INT_O(true, 'J'), INT_O(true, 'J')],
   },
 );
 const MIXED = {

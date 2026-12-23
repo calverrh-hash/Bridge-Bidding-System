@@ -18,15 +18,15 @@ def auction(rows, note):
 
 # ---------------- A: WHAT CHANGES ----------------
 A = f'''{box('note','<b>2/1 game forcing</b> is an option on the strong NT chart. <b>Everything else stays</b>: openings, 1NT and its responses, raises with 4+ trumps (Bergen 3♣/3♦, Jacoby 2NT, splinters), RKCB and control bids.')}
-{box('cnv','<b>Only two things change:</b><br>① Over 1♥/1♠, <b>1NT is semi-forcing</b> (6-12, fewer than 3 trumps): opener passes only with a poor balanced 11-12.<br>② A <b>new suit at the 2-level</b> (1♥–2♣/2♦, 1♠–2♣/2♦/2♥, and 1♦–2♣) is <b>game forcing, 13+</b>.')}
+{box('cnv','<b>Only two things change:</b><br>① Over 1♥/1♠, <b>1NT is semi-forcing</b> (6-12: fewer than 3 trumps, or a 3-card limit raise): opener passes only with a poor balanced 11-12.<br>② A <b>new suit at the 2-level</b> (1♥–2♣/2♦, 1♠–2♣/2♦/2♥, and 1♦–2♣) is <b>game forcing, 13+</b>.')}
 {box('note','<b>Why play it?</b> Once a 2-over-1 has set up game, neither of you has to jump to show strength. You can bid slowly and naturally, find the right game, and look for slam with plenty of room.')}'''
 
 # ---------------- B: RESPONDING ----------------
 B = f'''{box('obk','Partner opens <b>1♥</b> or <b>1♠</b>')}
 {arrow}
 <div class="g3">
-<div>{lab('4+ trumps')}{box('rsp','<b>As the chart:</b> 2M up to 6 · 3♦ 7-9 · 3♣ 10-12 · 2NT Jacoby 13+ · splinter · 4M weak.')}</div>
-<div>{lab('3 trumps')}{box('rsp','2M 6-9 · 3M 10-12 · 3NT 13-15 balanced · 13+: <b>2-over-1 first</b>, then support.')}</div>
+<div>{lab('4+ trumps')}{box('rsp','<b>As the chart:</b> <b>3M pre-emptive 2-6</b> (0-1 pass) · 3♦ 7-9 · 3♣ 10-12 · 2NT Jacoby 13+ · splinter · 4M weak (5+).')}</div>
+<div>{lab('3 trumps')}{box('rsp','2M 6-9 · <b>10-12: 1NT, then jump to 3M</b> · 3NT 13-15 balanced · 13+: <b>2-over-1 first</b>, then support.')}</div>
 <div>{lab('0-2 trumps')}{box('rsp','1♠ over 1♥ with 4+ ♠ (6+) · <b>6-12: 1NT semi-forcing</b> · <b>13+: new suit at the 2-level (GF)</b>.')}</div>
 </div>
 {box('note','With 6-12 and a long suit of your own, bid <b>1NT first</b> and show the suit next (to play with 6-9, a jump with 10-12). A 2-level new suit would promise game. <b>Shape:</b> 4+ distribution points (5CM chart) count a 12 as 13; 6+, an 11.')}'''
@@ -36,7 +36,7 @@ C = f'''{box('obk','1M – <b>1NT semi-forcing</b> (6-12)')}
 {arrow}
 {box('reb','<b>Poor balanced 11-12, no lower 4-card suit: pass.</b> Else:<br>• 6-card major: <b>2M</b> (11-15) · <b>3M</b> (16-18)<br>• a second 4+ suit below your major: <b>bid it</b> (2♣, 2♦, or 2♥ after 1♠)<br>• reverse (2♠ after 1♥): 16+<br>• 19+: jump shift with a 2nd suit, else 4M with six<br>• balanced 18-19: <b>2NT</b> · 20+: <b>3NT</b><br>• else: <b>longer minor</b>, even with three (3-3: 2♣)')}
 {arrow}
-{box('rsp','<b>Responder, 6-9:</b> pass a minor with 5+ (4+ of 2♥) · <b>2M with two</b> (his minor may be three) · own six-card suit at the 2-level, to play.<br><b>Responder, 10-12</b> (invitational): raise his new suit to 3 · 3 of your own six-card suit · else <b>2NT</b>.<br><b>After 2M:</b> 11-12 with two trumps: 3M, else pass. <b>After 3M:</b> 8+ game. <b>After 2NT:</b> 7+ 3NT.')}
+{box('rsp','<b>Responder, 6-9:</b> pass a minor with 5+ (4+ of 2♥) · <b>2M with two</b> (his minor may be three) · own six-card suit at the 2-level, to play.<br><b>Responder, 10-12</b> (invitational): raise his new suit to 3 · 3 of your own six-card suit · else <b>2NT</b>.<br><b>3-card limit raise (10-12):</b> jump to 3M over any rebid (over 2M or 2NT: 4M; over a jump shift: 4M or a slam try). Opener: 15+ 4M · 13-14 by losers · else pass.<br><b>After 2M:</b> 11-12 with two trumps: 3M, else pass. <b>After 3M:</b> 8+ game. <b>After 2NT:</b> 7+ 3NT.')}
 {arrow}
 {box('reb','<b>Opener after an invitation:</b> 14+ accept (4M with a major fit, else 3NT) · or 4M with ≤6 losers · else pass.')}'''
 

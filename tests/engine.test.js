@@ -163,8 +163,61 @@ test('slam: 31+ asks with 2+ key cards, otherwise bids game', () => {
 });
 test('LTC: opener with 13-14 after a limit raise counts losers (chart B)', () => {
   same(losers(parseHand('A2.KQJ32.K432.32')), 6);
-  same(callFor('1H 3H', 'A2.KQJ32.K432.32'), '4H');   // 6 losers: 24 - 14 = 10 tricks
-  same(callFor('1H 3H', 'QJ.KQ432.K432.Q2'), 'P');    // 7 losers: 9 tricks
+  // The 3-card limit raise goes 1M – 1NT, then 3M.
+  same(callFor('1H 1N 2D 3H', 'A2.KQJ32.K432.32'), '4H');   // 6 losers: 24 - 14 = 10 tricks
+  same(callFor('1H 1N 2D 3H', 'QJ.KQ432.K432.Q2'), 'P');    // 7 losers: 9 tricks
+});
+test('pre-emptive raises (5CM): 1M – 3M is weak with 4 trumps; the 3-card limit raise goes through 1NT', () => {
+  const was = { ...SYS };
+  try {
+    for (const two of [false, true]) {
+      SYS.acol = false; SYS.twoOne = two;
+      const w = parseHand('J642.Q853.T63.82');   // 3 HCP, four spades
+      same(sysCall(['1S'], w).bid, '3S', 'four trumps, 3 HCP: pre-emptive 3♠');
+      same(sysCall(['1S'], w).id, 'B.preempt-raise');
+      same(callFor('1S', 'J642.9853.T63.82'), 'P', '1 HCP: pass');
+      same(callFor('1S', 'J6432.Q853.T6.82'), '4S', 'five trumps, weak: 4♠');
+      same(callFor('1S', 'K642.Q853.K63.82'), '3D', 'four trumps, 8: 3♦ (Bergen is 4+ trumps)');
+      same(callFor('1S', 'K642.Q853.A63.Q2'), '3C', 'four trumps, 11: 3♣');
+      const lim = parseHand('K64.Q853.A63.Q82');   // 11 HCP, three spades
+      same(sysCall(['1S'], lim).bid, '1N', 'three trumps, 11: 1NT first');
+      same(sysCall(['1S'], lim).id, 'B.limit-1nt');
+      same(callFor('1S 1N 2C', 'K64.Q853.A63.Q82'), '3S', 'then jump to 3♠ over a minimum rebid');
+      same(callFor('1S 1N 2H', 'K64.Q853.A63.Q82'), '3S', 'over 2♥ too');
+      same(callFor('1S 1N 2S', 'K64.Q853.A63.Q82'), '3S', 'over a rebid of spades');
+      same(callFor('1S 1N 2N', 'K64.Q853.A63.Q82'), '4S', 'over 2NT (extras): game');
+      same(callFor('1S 1N 3S', 'K64.Q853.A63.Q82'), '4S', 'over a jump rebid: game');
+      // Opener over the weak 3M: losers decide (partner ~10).
+      same(callFor('1S 3S', 'AKQ43.AK2.K42.32'), 'P', '19 HCP, 5 losers: pass (could be 21 between you)');
+      same(callFor('1S 3S', 'AKQ432.AK32.2.32'), '4S', '4 losers: game');
+      same(sysCall(['1S', '3S'], parseHand('AKQ43.AK2.K42.32')).id, 'B.preempt-raise-answer');
+      same(callFor('1S 1N 2C 3S', 'AQ432.K2.KJ4.Q32'), '4S', '15 opposite the limit raise: game');
+      same(callFor('1S 1N 2C 3S', 'AQ432.K32.K42.32'), 'P', '12 with 7 losers: pass');
+    }
+    // In competition: partner's 1♠ doubled, or 1♥ overcalled.
+    const over = (calls, str) => chartCall(auctionState('N', calls), parseHand(str));
+    same(over(['1S', 'X'], 'K73.Q842.Q65.T83').bid, '2S', 'over X: 3 trumps, 7: 2♠');
+    same(over(['1S', 'X'], 'Q873.J842.J65.83').bid, '3S', 'over X: 4 trumps, weak: 3♠');
+    same(over(['1S', 'X'], 'Q8732.J842.J6.83').bid, '4S', 'over X: 5 trumps, weak: 4♠');
+    same(over(['1S', 'X'], 'K73.AQ42.J65.T83').bid, 'XX', 'over X: 10 with a fit: redouble');
+    same(over(['1S', 'X'], '73.KQ864.J65.Q83').bid, '2H', 'over X: no fit, 8 with five hearts: 2♥');
+    same(over(['1S', 'X'], '73.Q8642.J65.T83').id, 'GUIDE.int-x-nofit', 'over X: no fit, weak: pass (guide)');
+    same(over(['1H', '1S'], 'J73.K73.Q652.K83').bid, '2H', 'over 1♠: 3 trumps, 9: 2♥');
+    same(over(['1H', '1S'], 'J73.K73.A652.K83').bid, '2S', 'over 1♠: 3 trumps, 11: cue bid 2♠');
+    same(over(['1H', '1S'], '873.QJ73.J652.83').bid, '3H', 'over 1♠: 4 trumps, weak: 3♥');
+    SYS.jordan = true;
+    same(over(['1S', 'X'], 'K73.AQ42.J65.T83').bid, '2N', 'Jordan: 2NT with a fit and 10+');
+    same(over(['1S', 'X'], 'K7.AQ42.J653.T83').bid, 'XX', 'Jordan on: no fit, 10: redouble');
+    SYS.jordan = false;
+    same(intOpener(parseHand('AKQ43.AK2.K42.32'), 3, 'X', '3S').bid, 'P', 'opener over the weak 3♠ in competition: 5 losers, pass');
+    same(intOpener(parseHand('K32.AQ432.K42.32'), 2, '1S', '2S').bid, '3H', 'opener after the cue bid, minimum: 3♥');
+    same(ucbAdvance(parseHand('Q8732.J84.J65.83'), 1, '1S').bid, '4S', "partner's 1♠ overcall, five trumps and weak: 4♠");
+    same(ucbAdvance(parseHand('Q873.J84.J652.Q3'), 1, '1S').bid, '3S', 'four trumps, 5: the jump raise to 3♠ is unchanged');
+    // Standard chart: a balanced 13-16 no longer passes 1NT (partner may have the limit raise).
+    SYS.twoOne = false;
+    same(callFor('1S 1N', 'AQ432.K32.K42.32'), 'P', 'balanced 12: pass');
+    same(callFor('1S 1N', 'AQ432.K32.KJ4.Q2'), '2D', 'balanced 15: longer minor');
+  } finally { Object.assign(SYS, was); }
 });
 test('2NT: after a transfer, 4-5 points with exactly five offers 3NT (chart E)', () => {
   same(callFor('2N 3D 3H', 'Q32.K8765.432.32'), '3N');

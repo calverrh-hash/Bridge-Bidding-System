@@ -73,6 +73,11 @@ sections = [
    'Opener: <b>3♥ / 3♠</b> = five · <b>3♦</b> = a four-card major · <b>3NT</b> = neither.',
    'After 3♦: <b>3♥</b> = four spades · <b>3♠</b> = four hearts · <b>4♦</b> = both · 3NT = no four-card major. Opener plays the fit (4M) or bids 3NT.',
    'With a five-card major, transfer as usual.']),
+ ('Jordan 2NT', 'Partner opens 1♥/1♠ and RHO doubles (takeout)', [
+   '<b>2NT</b> = Jordan: three+ trumps and 10+, a limit raise or better.',
+   'Opener: <b>3M</b> = minimum · <b>4M</b> = 15+ or ≤6 losers. Responder then bids game with 13+ (or ≤7 losers).',
+   '<b>Redouble</b> now denies a fit: 10+, penalty-minded.',
+   'Other raises as normal: 2M = 6-9 · 3M = weak, four trumps · 4M = weak, five.']),
 ]
 cards = ''.join(f'<section><h2>{S(t)}</h2><p class="when">{S(w)}</p><ul>' + ''.join(f'<li>{S(x)}</li>' for x in items) + '</ul></section>' for t, w, items in sections)
 html = f'''<!DOCTYPE html><html><head><meta charset="utf-8"><title>Optional conventions</title><style>
