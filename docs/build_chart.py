@@ -113,7 +113,7 @@ D = ''.join([
  box('rsp','<b>Responder then:</b> after weak: ≤10 pass or correct · <b>11-12 invite</b>: 3 of opener\'s suit with 3+ (over 2M, Hx = support), else a 6-card suit at the 3-level (also an unbid one, after a 1-level reply), else 2NT · <b>13+ game</b>: 4M with a fit, no fit: a 5+ 2nd suit first, below 3NT · 3NT with unbid suits held, no void · minor fit: stopper in an <b>unbid</b> suit (opener 3NT, or back to the minor → 5m). Opener accepts an invite with 13-14.'),
  box('rsp','<b>After 1NT (12-14):</b> ≤10 pass (6-card major: 2M) · 11-12 2NT (6-card major: 3M) · 13+ 3NT (6-card major: 4M). <b>After 2NT (18-19):</b> 7+ game; 5-card major: 3M forcing (opener 4M with 3, else 3NT). <b>After 2NT (12-14, 2-level reply):</b> 11+ game.'),
  box('rsp','<b>After a reverse:</b> 10+ game (4M with a fit, else 3NT) · 6-9: raise the 2nd major with 4, give preference, rebid a 5-card suit, or 2NT; opener goes on with 17+. <b>After a jump shift:</b> never pass: 4M with a fit, else 3NT. <b>After a jump rebid:</b> 10+ (9+ after a 2-level reply) game, else pass; 31+ with a fit: 4NT (G).'),
- box('reb','<b>1M-1NT:</b> balanced 11-12 pass (13-16: a lower 4-card suit, else the longer minor, even with three; 17-18 2NT, 19+ 3NT) · 6-card M: 2M (15-19 3M) · 4+ second suit: 2 of it (higher = reverse, 15+) · 20-22 jump shift. Responder: pass or preference; 8-10 accepts; <b>3-card limit raise: jump to 3M</b> (2NT or 3M: 4M).'),
+ box('reb','<b>1M-1NT:</b> balanced 11-12 pass, 13-16 lower 4-card suit or longer minor, 17-18 2NT, 19+ 3NT · 6-card M: 2M (15-19 3M) · 4+ second suit: 2 of it (higher = reverse, 15+) · 20-22 jump shift. Responder: pass or preference; 8-10 accepts; <b>3-card limit raise: 3M</b>.'),
  box('note','Barrier = 2 of the opening suit; a new suit above it (reverse) shows extra strength. 5-5: open the higher, then show the lower.')])
 
 # ---------------- E ----------------
@@ -127,9 +127,8 @@ E = f'''<div class="g2">{box('cnv','<b>2NT 20-22 bal:</b> pass 0-3 · 3NT 4+ · 
 # ---------------- F ----------------
 F = f'''{box('cmp','<b>Overcalls:</b> 1-level 5+ good suit, 8+ · 2-level 6+ suit, 10+ · weak jump 6+ suit with 2 of the top 5, 6-10 (partner raises to the fit\'s level: 3 with 3, 4 with 4) · <b>1NT 15-18</b> balanced with a stopper.')}
 {box('cmp','<b>Takeout double:</b> 12+ (or 11 with perfect shape), 3+ cards in every unbid suit. Advancer: <b>4-card major first</b>, else longest suit · 0-8 lowest · 9-11 jump · <b>12+ cue-bid their suit</b> (GF): doubler shows a 4-card major, else 2NT with a stopper, else a minor; advancer picks the game (own 5-card major: cheapest level, forcing, no jump). Never pass unless RHO bids.')}
-<div class="g2">{box('cmp','<b>NEGATIVE DOUBLE</b> (partner opens, RHO overcalls, through 3♠). Shows the unbid major(s): 4♠ over 1m-(1♥) · 4♥ over 1m-(1♠) · 4-4 majors over 1♣-(1♦) · both minors over 1♥-(1♠). Points: 6+ (1-level), 8+ (2-level), 10+ (3-level). Opener: natural; jump = max; cue = GF. <b>Weak (4-8), 5+ in opener\'s minor: pre-emptive jump raise.</b>')}{box('cmp','<b>PENALTY DOUBLE:</b> double of an overcall at the 4-level or higher · double of a 1NT overcall, 8+ · with a trump stack at a lower level, pass; if partner reopens with a double, leave it in (reopening: see H).')}</div>
-{box('cmp','<b>RAISING 1♥/1♠ IN COMPETITION</b> (RHO doubles or overcalls): <b>2M</b> = 3+ trumps, 6-9 · <b>3M</b> = 4+ trumps, weak (2-6) · <b>4M</b> = 5+ trumps, weak · 10+ with 3+ trumps: <b>over X, redouble then support</b> (or Jordan 2NT, option) · <b>over an overcall, cue-bid their suit</b> (opener: 4M with 15+ or ≤6 losers, else cheapest M; responder then 4M with 13+). Opener passes the weak 3M unless ≤4 losers.')}
-<div class="g2">{box('cmp','<b>REDOUBLE</b> after RHO doubles partner\'s opening: 10+ (with a fit, support next). If they run: double with 4+; <b>pass is forcing</b>, so redoubler doubles or bids (5-5: higher first, as it shows 5+ there, unless the lower has 2 of AKQ and the higher none). Otherwise bid naturally.')}{box('cmp','<b>Our 1NT opening doubled:</b> 2♣/♦/♥/♠ natural sign-off (transfers off; 5-5: bid the lower) · redouble 7+ · <i>or Helvic (H)</i>. <b>Our 1NT overcall doubled:</b> systems on (Stayman, transfers) · redouble 8+, penalty-minded.')}</div>
+<div class="g2">{box('cmp','<b>NEGATIVE DOUBLE</b> (partner opens, RHO overcalls, through 3♠). Shows the unbid major(s): 4♠ over 1m-(1♥) · 4♥ over 1m-(1♠) · 4-4 majors over 1♣-(1♦) · both minors over 1♥-(1♠). Points: 6+ (1-level), 8+ (2-level), 10+ (3-level). Opener: natural; jump = max; cue = GF. <b>Weak (4-8), 5+ in opener\'s minor: pre-emptive jump raise.</b>')}<div>{box('cmp','<b>PENALTY DOUBLE:</b> double of an overcall at the 4-level or higher · double of a 1NT overcall, 8+ · with a trump stack at a lower level, pass; if partner reopens with a double, leave it in (reopening: see H).')}{box('cmp','<b>RAISING 1♥/1♠ IN COMPETITION:</b> 2M 3+ trumps, 6-9 · 3M 4+, weak · 4M 5+, weak · 10+ with 3+: <b>over X redouble, then support</b>; <b>over an overcall cue-bid their suit</b> (opener 4M with 15+ or ≤6 losers, else cheapest M).')}</div></div>
+{box('cmp','<b>REDOUBLE</b> after RHO doubles partner\'s opening: 10+, penalty-minded. If they run: double with 4+; <b>pass is forcing</b>, so redoubler doubles or bids (5-5: higher first, as it shows 5+ there, unless the lower has 2 of AKQ and the higher none). Otherwise bid naturally.')}
 {box('cnv','<b>CAPPELLETTI vs their strong 1NT</b> (8+ pts): <b>X</b> = penalty (16+ or a running suit) · <b>2♣</b> one-suiter (partner relays 2♦; pass with diamonds, else name it) · <b>2♦</b> both majors · <b>2♥</b> hearts + a minor · <b>2♠</b> spades + a minor · <b>2NT</b> both minors.')}
 {box('cnv','<b>MICHAELS cue bid</b> (5-5; weak 6-10 or strong 16+): over 1♣/♦ = both majors · over 1♥/♠ = the other major + a minor (advancer bids 2NT to ask the minor). <b>UNUSUAL 2NT</b> = the two lowest unbid suits, 5-5, same strengths.')}'''
 
@@ -149,8 +148,9 @@ G = f'''{box('cnv','<b>After a splinter</b> opener counts K/Q/J there as wasted:
 Hp = f'''<div class="g2">
 <div>{box('cmp','<b>SUPPORT DOUBLE</b>: 1♣/♦/♥ – 1♥/♠ – (overcall up to 2 of responder\'s suit) – <b>X = exactly 3-card support</b>. If RHO doubled: <b>XX = exactly 3</b>. With 4+, raise by losers: 9 tricks → 3M, 10 → 4M.')}
 {box('cmp','<b>Responder after the support double:</b> 0-9 cheapest major bid · 10-12 jump to 3M (or 2NT with 4 cards and a stopper) · 13+ 4M (or 3NT with 4 cards and a stopper). Opener accepts an invitation with 13+ or ≤6 losers.')}
-{box('cmp','<b>UNASSUMING CUE BID</b> (partner overcalls): cue-bid opener\'s suit = 3+ support, 10+ or ≤7 losers · raise 3+, 6-9 · jump raise 4+, 4-8 (pre-emptive) · <b>4M with 5+ trumps, weak</b>. Overcaller: cheapest rebid = minimum (8-12), game = 13+ or ≤6 losers. After a minimum, advancer: game 15+ · 13-14 invite with 3 (overcaller accepts 11-12 or ≤7 losers) · else pass. A <i>direct</i> cue bid is still Michaels.')}</div>
+{box('cmp','<b>UNASSUMING CUE BID</b> (partner overcalls): cue-bid opener\'s suit = 3+ support, 10+ or ≤7 losers · raise 3+, 6-9 · pre-emptive: 4+ 4-8 jump raise, 5+ 4M. Overcaller: cheapest rebid = minimum (8-12), game = 13+ or ≤6 losers. After a minimum, advancer: game 15+ · 13-14 invite with 3 (overcaller accepts 11-12 or ≤7 losers) · else pass. A <i>direct</i> cue bid is still Michaels.')}</div>
 <div>{box('cnv','<b>HELVIC WRIGGLE</b> (option when our 1NT is doubled): <b>pass</b> = 7+ values (pass the forced redouble) or a wriggle (after the forced XX, bid 4-card suits up the line) · <b>XX</b> = weak one-suiter (opener bids 2♣, pass or correct) · <b>2♣/2♦/2♥</b> = this suit + the next one up. Opener: pass with 3+ in the suit shown, else bid the next suit up.')}
+{box('cmp','<b>Our 1NT opening doubled:</b> 2♣/♦/♥/♠ natural sign-off (transfers off; 5-5: bid the lower) · redouble 7+ · <i>or Helvic (H)</i>. <b>Our 1NT overcall doubled:</b> systems on (Stayman, transfers) · redouble 8+, penalty-minded.')}
 {box('cmp','<b>OPENER REOPENING</b> (their overcall passed round): 3+ in their suit pass · 5-card second suit: bid it · 6+ own suit: rebid · else short in theirs: <b>double</b>. <b>AFTER OUR PENALTY DOUBLE / REDOUBLE:</b> double their escape with 4+ cards in it. <b>After we double their 1NT:</b> partner leaves it in unless 0-4 with a 5+ suit (bid it). If they run: double with 4+ in their suit, weak with a 5+ suit bid it, else pass (forcing): doubler doubles with 3+, else bids his longest suit.')}</div>
 </div>'''
 
@@ -196,13 +196,13 @@ table.lt th{{background:#f3d98b;border:.6pt solid #b08c2f;padding:1pt 6pt}} tabl
 </style></head><body>
 <div class="top"><h1>5-CARD MAJORS · STRONG NT  -  CORRECTED BIDDING FLOWCHART</h1>
 <p>Letters A-H link each opening bid to its response flowchart. Points are HCP. Alertable: transfers, Smolen, McKendrick, Jacoby, 3♣/3♦ raises, weak twos, 2♣, negative and support doubles, unassuming cue bid, Helvic.</p><span class="ver">Updated 23 Dec 2026</span></div>
-{panel(16,60,204,338,'pO','','OPENING BIDS','<div class="pb" style="gap:5pt;padding:0">'+op+'</div>')}
-{panel(212,60,689,375,'pA','A','RESPONSES TO 1NT (15-17)',A)}
+{panel(16,60,204,326,'pO','','OPENING BIDS','<div class="pb" style="gap:5pt;padding:0">'+op+'</div>')}
+{panel(212,60,689,363,'pA','A','RESPONSES TO 1NT (15-17)',A)}
 {panel(697,60,932,375,'pB','B','RESPONSES TO 1♥/♠',B)}
 {panel(940,60,1175,375,'pC','C',"RESPONSES TO 1♣/♦",C)}
-{panel(16,346,204,808,'pD','D',"OPENER'S REBID (new-suit reply)",D)}
-{panel(212,383,689,622,'pE','E','2NT · 2♣ · WEAK TWOS · PRE-EMPTS',E)}
-{panel(212,630,689,808,'pH','H','SUPPORT DOUBLES · CUE BIDS · HELVIC · AFTER A PENALTY DOUBLE',Hp)}
+{panel(16,334,204,808,'pD','D',"OPENER'S REBID (new-suit reply)",D)}
+{panel(212,371,689,586,'pE','E','2NT · 2♣ · WEAK TWOS · PRE-EMPTS',E)}
+{panel(212,594,689,808,'pH','H','SUPPORT DOUBLES · CUE BIDS · HELVIC · AFTER A PENALTY DOUBLE',Hp)}
 {panel(697,383,932,808,'pF','F','COMPETITIVE AUCTIONS · DOUBLES',F)}
 {panel(940,383,1175,808,'pG','G','SLAM TOOLS',G)}
 <div class="legend">{legend}</div>
