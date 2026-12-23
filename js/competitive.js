@@ -577,6 +577,25 @@ function mlandyCall(h, ours) {
 // Where the page gives no number or says nothing, the trainer's choice is a GUIDE.cap- rule, listed
 // in docs/CHART-QUESTIONS.md. ours = our side's calls from the Cappelletti call on (passes included);
 // dbl = they doubled the Cappelletti call.
+// A forced preference: after our two-suited call (Cappelletti 2♦/2NT, Michaels, Unusual 2NT), partner's
+// cheapest choice of our suits had to be made even with nothing (0-10 HCP). Count it as about 10 losers,
+// not the 9 of a free bid: game with 4 losers or fewer, invite one level up (if below game) with 5, else
+// pass. With only four cards in partner's major (Cappelletti 2♦), pass. A trainer guide: no source covers it.
+function prefRebid(h, a, why, id) {
+  const l = L(h), k = losers(h), s = ST.indexOf(a[1]), t = 24 - k - 10, need = s >= 2 ? 10 : 11;
+  const game = s >= 2 ? B(4, s) : B(5, s), inv = B(+a[0] + 1, s);
+  const count = `Count partner as about 10 losers: yours ${k} (${loserBreak(h)}), so 24 − (${k} + 10) = ${t} tricks`;
+  if (s >= 2 && l[s] < 5) return R('P', `${why} You have only ${cardsOf(l[s], s)}, and partner may have just three: play there, pass.`, id);
+  if (t >= need) return R(game, `${why} ${count}: game even opposite a weak hand, ${plain(game)}.`, id);
+  if (t === need - 1 && bv(inv) < bv(game)) return R(inv, `${why} ${count}: one short of game. Invite with ${plain(inv)}: partner bids game with 9 losers or fewer, and passes a bare preference.`, id);
+  return R('P', `${why} ${count}: not enough to go higher, pass.`, id);
+}
+// Partner raised our forced preference one level (prefRebid's invitation): he has about 5 losers.
+function prefInviteAnswer(h, r, id) {
+  const k = losers(h), s = ST.indexOf(r[1]), t = 24 - k - 5, game = s >= 2 ? B(4, s) : B(5, s);
+  return t >= (s >= 2 ? 10 : 11) ? R(game, `Partner's ${plain(r)} invites: he counted your preference as a weak hand (about 10 losers) and is one trick short of game, so he has about 5 losers. Yours are ${k}: 24 − (5 + ${k}) = ${t} tricks. Accept: ${plain(game)}.`, id)
+    : R('P', `Partner's ${plain(r)} invites: about 5 losers in his hand. Yours are ${k}: 24 − (5 + ${k}) = ${t} tricks, not enough. Decline: pass.`, id);
+}
 // A maximum for the overcaller (8-15): the page says "with a maximum" and gives no number.
 const capMax = h => hcp(h) >= 12 || losers(h) <= 6;
 function capCall(h, ours, dbl) {
@@ -661,6 +680,7 @@ function capRebid(h, c, a) {
       return max ? R(B(4, M), `Partner invites with four+ ${SN[M]}. A maximum (${mx}): accept, 4${SY[M]}.`, 'F.wbf-cap-2d-invite-answer')
         : R('P', `Partner invites with four+ ${SN[M]}. A minimum (${mx}): pass.`, 'F.wbf-cap-2d-invite-answer');
     }
+    if (a === '2H' || a === '2S') return prefRebid(h, a, `Partner's ${plain(a)} is a preference: your 2♦ asked him to choose a major, so he had to bid even with nothing (with four and 9+ he jumps instead). The page stops there.`, 'GUIDE.cap-pref-rebid');
     return AP("Partner chose the contract.");
   }
   if (c === '2H' || c === '2S') {
@@ -675,6 +695,7 @@ function capRebid(h, c, a) {
     return max ? R(B(5, m), `Partner's jump to 4${SY[m]} shows good support and invites game. A maximum (${mx}): accept, 5${SY[m]}.`, 'F.wbf-cap-minors-jump-answer')
       : R('P', `Partner's jump to 4${SY[m]} invites game. A minimum (${mx}): pass.`, 'F.wbf-cap-minors-jump-answer');
   }
+  if (c === '2N' && /^3[CD]$/.test(a)) return prefRebid(h, a, `Partner's ${plain(a)} is a preference: your 2NT asked him to choose a minor, so he had to bid even with nothing. The page stops there.`, 'GUIDE.cap-pref-rebid');
   return AP("Partner chose the contract.");
 }
 // Advancer's second call.
@@ -691,6 +712,8 @@ function capAdvance2(h, c, a, r) {
     if (l[M] === 2 && l[m] <= 2) return R(B(3, M), `Partner's minor is ${SN[m]}, where you have ${cardsOf(l[m], m)}. Go back to his five-card major: 3${SY[M]}.`, 'GUIDE.cap-after-minor');
     return R('P', `Partner's minor is ${SN[m]}. With ${cardsOf(l[m], m)}, play there: pass.`, 'GUIDE.cap-after-minor');
   }
+  // Your preference, and partner invited one level higher (prefRebid).
+  if (((c === '2D' && /^2[HS]$/.test(a)) || (c === '2N' && /^3[CD]$/.test(a))) && r === B(+a[0] + 1, ST.indexOf(a[1]))) return prefInviteAnswer(h, r, 'GUIDE.cap-pref-invite-answer');
   return AP('Partner chose the contract.');
 }
 // The Cappelletti bidder's third call: answering the invitation after 2♥/2♠ – 2NT – 3m – 3M.
@@ -842,10 +865,12 @@ function contCall(st, h) {
     }
     if (iFirst && after.length === 1 && after[0].call === '2N' && mich) { const m = l[1] >= 5 ? 1 : 0; return G(B(3, m), `Partner's 2NT asks for your minor: 3${SY[m]}.`, 'GUIDE.comp-relay'); }
     if (iFirst && after.length === 1 && nat(after[0].call)) {
-      const s = sOf(after[0].call), t = 24 - k - 9;
-      if (+after[0].call[0] < (s >= 2 ? 4 : 5) && t >= (s >= 2 ? 10 : 11)) return G(gameIn(s), `Partner chose ${SN[s]}. Your ${k} losers and partner's about 9: 24 − ${k + 9} = ${t} tricks: game, ${plain(gameIn(s))}.`, 'GUIDE.comp-relay');
-      return pass(`Partner chose ${SN[s]}. That's where you play: pass.`);
+      const a = after[0].call, s = sOf(a);
+      if (isGame(a) || +a[0] > cheapest(s, first.call)) return pass(`Partner chose ${SN[s]} with a jump to ${plain(a)}. That's where you play: pass.`);
+      return prefRebid(h, a, `Partner's ${plain(a)} was forced: your ${mich ? 'Michaels' : 'Unusual 2NT'} asked him to choose one of your suits, so he had to bid even with nothing (with four and 11+ he bids game).`, 'GUIDE.comp-relay');
     }
+    // My forced preference, and partner invited one level higher.
+    if (!iFirst && after.length === 2 && nat(after[0].call) && +after[0].call[0] === cheapest(sOf(after[0].call), first.call) && after[1].call === B(+after[0].call[0] + 1, sOf(after[0].call))) return prefInviteAnswer(h, after[1].call, 'GUIDE.comp-relay');
   }
   // Our takeout double, then partner's cue bid in their suit (12+, game forcing): describe, then place it.
   if (x0 !== undefined && his.length && his[his.length - 1].call[1] === ST[x0] && nat(his[his.length - 1].call) && mine.length && mine[0].call === 'X') {
