@@ -92,21 +92,23 @@ const hcp = h => h.reduce((a, s) => a + s.reduce((b, r) => b + (r > 10 ? r - 10 
 // Distribution points: a rough guide before a fit is found, never the deciding factor on their own.
 // Shortness: void 3, singleton 2, doubleton 1, but none in a suit holding a picture card (K, Q, J).
 // Length: 1 for each card over four in a suit. Tens: ½ each.
-const distParts = h => {
+const distParts = (h, skip = []) => {
   const out = [];
   [3, 2, 1, 0].forEach(i => {
     const s = h[i], pic = s.some(r => r >= 11 && r <= 13);
-    if (s.length <= 2 && !pic) out.push([[3, 2, 1][s.length], s.length === 0 ? `void ${SY[i]}` : s.length === 1 ? `singleton ${SY[i]}` : `doubleton ${SY[i]}`]);
+    if (s.length <= 2 && !pic && !skip.includes(i)) out.push([[3, 2, 1][s.length], s.length === 0 ? `void ${SY[i]}` : s.length === 1 ? `singleton ${SY[i]}` : `doubleton ${SY[i]}`]);
     if (s.length > 4) out.push([s.length - 4, `${NUM[s.length]} ${SN[i]}`]);
     if (s.includes(10)) out.push([0.5, `${SY[i]}10`]);
   });
   return out;
 };
-const distPts = h => distParts(h).reduce((a, [v]) => a + v, 0);
-const distBreak = h => distParts(h).map(([v, w]) => `${w} ${v === 0.5 ? '½' : v}`).join(' · ');
-// At a borderline decision before a fit, a shapely hand (4+ distribution points) counts one point more. Never more than one.
-const shapeUp = h => distPts(h) >= 4 ? 1 : 0;
-const shapeNote = (h, need) => hcp(h) < need && hcp(h) + shapeUp(h) >= need ? ` With ${distPts(h)} distribution points (${distBreak(h)}), count it as ${need}.` : '';
+const distPts = (h, skip) => distParts(h, skip).reduce((a, [v]) => a + v, 0);
+const distBreak = (h, skip) => distParts(h, skip).map(([v, w]) => `${w} ${v === 0.5 ? '½' : v}`).join(' · ');
+// At a borderline decision before a fit, a shapely hand counts more: one point with 4+ distribution
+// points, two with 6+ (a 6-5 or a void). Never more than two: points still come first.
+// skip: suits partner has bid, where shortness is no asset (a misfit), so it doesn't count.
+const shapeUp = (h, skip) => distPts(h, skip) >= 6 ? 2 : distPts(h, skip) >= 4 ? 1 : 0;
+const shapeNote = (h, need, skip) => hcp(h) < need && hcp(h) + shapeUp(h, skip) >= need ? ` with ${String(distPts(h, skip)).replace('.5', '½')} distribution points (${distBreak(h, skip)}${skip && skip.length ? `; shortness in partner's ${skip.map(x => SN[x]).join(' or ')} doesn't count` : ''}), count it as ${need}.` : '';
 const L = h => h.map(s => s.length);                    // suit lengths [C, D, H, S]
 const isBal = h => {
   const k = L(h).slice().sort((a, b) => b - a).join('');

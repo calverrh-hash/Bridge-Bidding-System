@@ -2,6 +2,8 @@
 
 ## 2026-12-23
 
+- **Distribution points count for more on very shapely hands:** 4+ = one extra point, 6+ = two (never more). Shortness in a suit partner has bid no longer counts. (Flagged hand: 1♥ – 2♦ with ♠— ♥K3 ♦KJ9876 ♣KJ1084, 11 HCP + 6½: a 2-over-1, not 1NT.)
+- **Six-card major opposite 1NT or 2NT counts losers** (a known fit): Texas when the losers make ten tricks (opener about 7 losers for 1NT, 5 for 2NT, 4 after 2♣ – 2♦ – 2NT), and over 1NT a transfer then 3M when they make nine. (Flagged hand: 2NT – 4♦ with ♠864 ♥QJ9762 ♦9542 ♣—.)
 - **Queen ask after RKCB** (both systems): with all five key cards and the trump queen unknown, the asker bids the cheapest non-trump suit instead of settling for 6. Answers: no queen = trumps at the cheapest level; queen = cheapest side king at the 6-level, or 5NT with none. Queen and a king: grand. (Flagged hand: 1♠ – 2♦ – 2♥ – 2♠ – 4♠ – 4NT – 5♦ – 5♥.)
 - **Jump shift with a strong two-suiter** (5CM / 2/1, as Acol already did): a 6-5 or 5-5 opener with 4 losers or fewer jump-shifts into the second suit (game forcing) when the simple bid could be passed. (Flagged hand: 1♦ – 1♥ – 2♠ with ♠AQJ107 ♥— ♦AKQJ85 ♣104.)
 - **Distribution points, as a rough guide before a fit:** void 3, singleton 2, doubleton 1 (none in a suit with a K, Q or J), +1 per card over four, ½ per ten. Shown under every hand. With 4+ they count as one extra point at a borderline call, never more: the 2/1 game force (a 12 counts as 13), responder's invite / game after opener's minimum rebid with no fit, overcalls and takeout doubles (both systems). Once a fit is found, losers still decide. On the 5CM, Acol and 2/1 charts. The 5CM chart's panel H fits again.

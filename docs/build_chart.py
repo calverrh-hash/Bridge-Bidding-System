@@ -70,7 +70,7 @@ A = f'''
    <div class="g3">
      <div class="span2">{box('cnv','<b>2♦ → 2♥ · 2♥ → 2♠ TRANSFERS</b> - 5+ card major, any strength. Opener completes. (Jump transfers removed: opener could never accept an invitation.)')}
        {arrow}{box('reb','<b>After a completed transfer:</b> pass 0-7 · 2NT = 5-card suit, invite 8-9 (opener: 15 pass, or 3M with 3+; 16-17 3NT, or 4M with 3+) · 3M = 6+ cards, invite 8-9 (16-17 → 4M) · 3NT = 5-card suit, 10-14 (opener passes, or corrects to 4M with 3+) · new suit = slam try (forcing).')}</div>
-     <div>{box('cnv','<b>4♦ → 4♥ · 4♥ → 4♠ TEXAS</b> - 6+ major, 10+, to play.')}<div class="sp"></div>{box('note','Invites: 15 = minimum, 16-17 = accept.')}</div>
+     <div>{box('cnv','<b>4♦ → 4♥ · 4♥ → 4♠ TEXAS</b> - 6+ major, 10+ (or 10 tricks by losers, opener ~7), to play. 9 tricks: transfer, then 3M.')}<div class="sp"></div>{box('note','Invites: 15 = minimum, 16-17 = accept.')}</div>
    </div>
    <div class="sp"></div>{box('note','<b>Slam:</b> 4NT quantitative (balanced) · transfer then new suit · once a fit is found 4NT = RKCB with 31+ combined (see G).')}
  </div>
@@ -117,12 +117,12 @@ D = ''.join([
  box('note','Barrier = 2 of the opening suit; a new suit above it (reverse) shows extra strength. 5-5: open the higher, then show the lower.')])
 
 # ---------------- E ----------------
-E = f'''<div class="g2">{box('cnv','<b>2NT 20-22 bal:</b> pass 0-3 · 3NT 4+ · 3♣ Stayman (opener 3♦/3♥/3♠; then 4M with a fit, else 3NT) · 5-4 majors: 3♣, then Smolen over 3♦ (bid the four-card major) · 3♦/3♥ transfers (then pass 0-3; 4-5: <b>3NT = choice</b> with exactly 5, opener corrects to 4M with 3+; else 4M) · 4♦/4♥ Texas.')}{box('cnv','<b>2♣ 23+:</b> 2♦ negative 0-7 · positive 8+: 4+ suit 2♥/♠ or 5+ minor 3♣/♦; bal 8-9 2NT, 10-12 3NT. Opener after 2♦: 2♥/♠ 5+ suit · 3♣/♦ 5+ minor · 2NT 23-24 bal (0-1 pass, else as over 2NT) · 3NT 25-27 bal. <b>After a positive:</b> fit → 4NT (G) · no fit: own 5+ suit or 3NT (6NT with 33+); responder raises a major with 3, else 3NT.')}</div>
+E = f'''<div class="g2">{box('cnv','<b>2NT 20-22 bal:</b> pass 0-3 · 3NT 4+ · 3♣ Stayman (opener 3♦/3♥/3♠; then 4M with a fit, else 3NT) · 5-4 majors: 3♣, then Smolen over 3♦ (bid the four-card major) · 3♦/3♥ transfers (then pass 0-3, unless six cards make 10 tricks by losers, opener ~5: Texas; 4-5: <b>3NT = choice</b> with exactly 5, opener corrects to 4M with 3+; else 4M) · 4♦/4♥ Texas.')}{box('cnv','<b>2♣ 23+:</b> 2♦ negative 0-7 · positive 8+: 4+ suit 2♥/♠ or 5+ minor 3♣/♦; bal 8-9 2NT, 10-12 3NT. Opener after 2♦: 2♥/♠ 5+ suit · 3♣/♦ 5+ minor · 2NT 23-24 bal (0-1 pass, else as over 2NT) · 3NT 25-27 bal. <b>After a positive:</b> fit → 4NT (G) · no fit: own 5+ suit or 3NT (6NT with 33+); responder raises a major with 3, else 3NT.')}</div>
 <div class="sp"></div>
 {box('cnv','<b>Weak two (5-10 HCP, 6-card suit, 2 of the top 5).</b> Responder: pass (2-card, under 14) · 3M with 3 trumps · 4M with 4+ trumps · <b>2NT ask with 14+</b>. Opener: 3M = minimum or no feature · bid an outside A/K = feature (8-10) · 3NT = solid AKQ suit. <b>Or Ogust:</b> 3♣ min poor suit · 3♦ min good · 3♥ max poor · 3♠ max good (good = 2 of the top 3).')}
 <div class="sp"></div>
 {box('cnv','<b>Pre-empts:</b> 3♣-3♠ = 7-card suit · 4♣-4♠ = 8-card suit · 0-10 HCP · 2 of the top 5 honours. Partner: change suit only if longer; with 3-4 top honours bid game (3♣/3♦ → 3NT, 4m → 5m, 4M: pass). <b>Over an opposing pre-empt (12+):</b> 6-card suit overcall at the 3-level, 7-card suit at the 4-level; double = takeout (3+ in all unbid suits).')}
-<div class="b cnv"><b>DISTRIBUTION POINTS</b> (a rough guide before a fit, never decisive): void 3 · singleton 2 · doubleton 1 (none if the suit holds a K, Q or J) · +1 per card over four · each 10 ½. With 4+, count one point more at a borderline call (2/1, overcall, takeout double, invite or game). Once a fit is found, use losers instead.</div>'''
+<div class="b cnv"><b>DISTRIBUTION POINTS</b> (a rough guide before a fit, never decisive): void 3 · singleton 2 · doubleton 1 (none if the suit holds a K, Q or J) · +1 per card over four · each 10 ½. With 4+ count one point more, with 6+ two, at a borderline call; shortness in partner\'s suit doesn\'t count (2/1, overcall, takeout double, invite or game). Once a fit is found, use losers instead.</div>'''
 
 # ---------------- F ----------------
 F = f'''{box('cmp','<b>Overcalls:</b> 1-level 5+ good suit, 8+ · 2-level 6+ suit, 10+ · weak jump 6+ suit with 2 of the top 5, 6-10 (partner raises to the fit\'s level: 3 with 3, 4 with 4) · <b>1NT 15-18</b> balanced with a stopper.')}

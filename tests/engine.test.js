@@ -1107,3 +1107,15 @@ test('distribution points: void 3, singleton 2, doubleton 1 (not with a picture 
   same(distPts(parseHand('K.QJ986.A8754.32')), 3, 'singleton K: no shortness');
   same(shapeUp(parseHand('AKQT87.Q85.K8.T6')), 1);
 });
+
+test('shape: a 6-5 with a void forces to game in 2/1; six-card majors opposite NT count losers', () => {
+  const was = { ...SYS };
+  try {
+    SYS.acol = false; SYS.twoOne = true;
+    same(callFor('1H', '-.K3.KJ9876.KJT84'), '2D', '11 HCP + 6½ distribution: 2♦ game force');
+    same(callFor('2N', '864.QJ9762.9542.-'), '4D', '3 HCP, 8 losers opposite 2NT: Texas');
+    same(callFor('1N', '864.QJ9762.9542.-'), '2D', 'opposite 1NT: transfer');
+    same(callFor('1N 2D 2H', '864.QJ9762.9542.-'), '3H', 'then invite: nine tricks by losers');
+    same(callFor('2N', '8642.QJ9762.95.4'), '3D', '3 HCP, 10 losers: transfer and pass');
+  } finally { Object.assign(SYS, was); }
+});

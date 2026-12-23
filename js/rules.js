@@ -79,8 +79,11 @@ function r1NT(h) {
   if (H >= 6 || S >= 6) {
     const M = S >= 6 ? 3 : 2;
     if (p >= 16) return gap('The chart has no call for a six-card major with 16+ opposite 1NT.');
-    if (p >= 10) return R(M === 2 ? '4D' : '4H', `Six+ ${SN[M]} and ${p} HCP: Texas transfer, ${M === 2 ? '4♦ → 4♥' : '4♥ → 4♠'} (6+ major, 10+, to play).`, 'A.texas');
-    return R(M === 2 ? '2D' : '2H', `${Num(l[M])} ${SN[M]}, ${p} HCP: transfer with ${M === 2 ? '2♦' : '2♥'}. ${p <= 7 ? 'Then pass the completion.' : `Then 3${SY[M]} invites (6+ cards, 8-9).`}`, 'A.transfer');
+    // Six cards opposite a balanced 1NT is a known fit, so losers count: opener has about 7.
+    const k = losers(h), tr = 24 - (k + 7), lt = `Six cards opposite 1NT is a fit, so count losers: yours ${k} (${loserBreak(h)}), opener's about 7: 24 − ${k + 7} = ${tr} tricks.`;
+    if (p >= 10 || tr >= 10) return R(M === 2 ? '4D' : '4H', `Six+ ${SN[M]} and ${p} HCP: Texas transfer, ${M === 2 ? '4♦ → 4♥' : '4♥ → 4♠'} (6+ major, game values, to play).${p < 10 ? ' ' + lt : ''}`, 'A.texas');
+    const inv = p >= 8 || tr === 9;
+    return R(M === 2 ? '2D' : '2H', `${Num(l[M])} ${SN[M]}, ${p} HCP: transfer with ${M === 2 ? '2♦' : '2♥'}. ${inv ? `Then 3${SY[M]} invites (6+ cards, 8-9 or nine tricks by losers).` : 'Then pass the completion.'}${(p < 8 && inv) || (p >= 8 && tr < 9) ? ' ' + lt : ''}`, 'A.transfer');
   }
   if ((H === 5 && S === 4) || (S === 5 && H === 4)) {
     const f = H === 5 ? 2 : 3, o = f === 3 ? 2 : 3;
@@ -162,7 +165,9 @@ function afterStay(h, rep) {
 // Responder's second call after a transfer to M was completed.
 function afterXfer(h, M) {
   const p = hcp(h), t = L(h)[M];
-  if (p <= 7) return R('P', `${p} HCP (0-7): pass the completion.`, 'A.transfer-pass');
+  const k = losers(h), byL = t >= 6 && 24 - (k + 7) >= 9;
+  if (p <= 7 && !byL) return R('P', `${p} HCP (0-7): pass the completion.`, 'A.transfer-pass');
+  if (p <= 7) return R(B(3, M), `${Num(t)} ${SN[M]} and only ${p} HCP, but six cards opposite 1NT is a fit: yours ${k} losers, opener's about 7, 24 − ${k + 7} = ${24 - k - 7} tricks. Invite with 3${SY[M]}.`, 'A.transfer-invite');
   if (p <= 9) return t >= 6 ? R(B(3, M), `${Num(t)} ${SN[M]}, 8-9 HCP: 3${SY[M]} invites.`, 'A.transfer-invite') : R('2N', `Five ${SN[M]}, 8-9 HCP: 2NT invites.`, 'A.transfer-invite');
   if (t === 5 && p <= 14) return R('3N', `Five ${SN[M]}, ${p} HCP: 3NT. Opener passes or corrects to 4${SY[M]} with 3+.`, 'A.transfer-game');
   return gap('The chart has no continuation after the transfer for this hand.');
@@ -255,9 +260,9 @@ function r1M(h, M) {
   const sw = p <= 5 ? shapeWhy(h) : '';
   if (M === 2 && l[3] >= 4) return R('1S', `${sw}Fewer than 3 hearts and ${l[3]} spades: 1♠ (4+ spades, 6+, forcing).`, 'B.one-spade');
   if (SYS.twoOne) {   // 2/1 game forcing: 1NT is semi-forcing (6-12); a new suit at the 2-level is game forcing (13+)
-    if (p + shapeUp(h) <= 12) return R('1N', `${sw}Fewer than 3 ${SN[M]} and ${p} HCP: 1NT, semi-forcing (6-12): opener passes only with a poor balanced 11-12. In 2/1 a new suit at the 2-level would be game forcing, so with ${p} you start with 1NT and show a long suit next.`, 'B.21-1nt-forcing');
+    if (p + shapeUp(h, [M]) <= 12) return R('1N', `${sw}Fewer than 3 ${SN[M]} and ${p} HCP: 1NT, semi-forcing (6-12): opener passes only with a poor balanced 11-12. In 2/1 a new suit at the 2-level would be game forcing, so with ${p} you start with 1NT and show a long suit next.`, 'B.21-1nt-forcing');
     const n = newSuitM(h, M);
-    return R(n, `Fewer than 3 ${SN[M]} and ${p} HCP${p < 13 ? '' : ' (13+)'}:${shapeNote(h, 13)} ${plain(n)}, a 2-over-1. It forces to game, so neither of you can stop below game; now you can both bid naturally and slowly.`, 'B.21-gf');
+    return R(n, `Fewer than 3 ${SN[M]} and ${p} HCP${p < 13 ? '' : ' (13+)'}:${shapeNote(h, 13, [M])} ${plain(n)}, a 2-over-1. It forces to game, so neither of you can stop below game; now you can both bid naturally and slowly.`, 'B.21-gf');
   }
   if (p <= 8) return R('1N', `${sw}Fewer than 3 ${SN[M]} and ${p} HCP: 1NT (6-10, any shape, not forcing).`, 'B.1nt');
   if (p <= 10) return amb('With 9-10 and fewer than three trumps, the chart allows 1NT or a new suit.');
@@ -820,20 +825,20 @@ function respAfterRebid(h, seq) {
       const fw = hx ? `${SN[o].replace(/s$/, '')} doubleton honour (${h[o].map(c => RANK[c] || c).join('')}): opposite six, that's a fit` : `${l[o]} ${SN[o]}: a fit`;
       if (fit && p >= 13) return ltcSlam(h, o, 7, `Opener's ${plain(x)} shows six ${SN[o]}`) || R(B(4, o), `Opener's ${plain(x)} shows 11-14 with six ${SN[o]}. ${fw[0].toUpperCase() + fw.slice(1)}, and with ${p} (13+) bid game: 4${SY[o]}.`, 'D.after-major-rebid');
       if (fit && p >= 10 && xl === 2) return R(B(3, o), `Opener's ${plain(x)} shows 11-14 with six ${SN[o]}. ${fw[0].toUpperCase() + fw.slice(1)}. With ${p} (10-12), invite with 3${SY[o]}.`, 'D.after-major-rebid');
-      if (p + shapeUp(h) <= 10) return R('P', `Opener's ${plain(x)} is a minimum rebid (11-14). With ${p} (10 or less), pass.`, 'D.after-minimum');
+      if (p + shapeUp(h, [o]) <= 10) return R('P', `Opener's ${plain(x)} is a minimum rebid (11-14). With ${p} (10 or less), pass.`, 'D.after-minimum');
       const own6 = l[rs] >= 6 && rs !== o;
-      if (p + shapeUp(h) <= 12) {
+      if (p + shapeUp(h, [o]) <= 12) {
         if (l[o] >= 3) return R(B(3, o), `Opener's ${plain(x)} is a minimum (11-14). With ${p} (11-12) and ${l[o]} ${SN[o]}, invite with 3${SY[o]}.`, 'D.after-minimum');
         const sec5 = [0, 1, 2, 3].filter(u => u !== o && u !== rs && l[u] >= 5 && l[rs] >= 5 && bv(B(cheapest(u, x), u)) < bv('3N'))[0];
         if (sec5 !== undefined && l[o] <= 1) { const b = B(cheapest(sec5, x), sec5); return R(b, `Opener's ${plain(x)} is a minimum (11-14), and you have ${cardsOf(l[o], o)}: no fit yet. With ${l[rs]}-${l[sec5]} shape, show your second suit before settling: ${plain(b)}, forcing. If a fit turns up your losers (${losers(h)}) make the hand far better than ${p} points.`, 'D.after-minimum'); }
         if (own6) return R(B(3, rs), `Opener's ${plain(x)} is a minimum (11-14). With ${p} (11-12) and ${NUM[l[rs]]} ${SN[rs]}, invite with 3${SY[rs]}.`, 'D.after-minimum');
-        return R('2N', `Opener's ${plain(x)} is a minimum (11-14). With ${p} (11-12),${shapeNote(h, 11)} invite with 2NT.`, 'D.after-minimum');
+        return R('2N', `Opener's ${plain(x)} is a minimum (11-14). With ${p} (11-12),${shapeNote(h, 11, [o])} invite with 2NT.`, 'D.after-minimum');
       }
       if (o >= 2 && l[o] >= 2) return R(B(4, o), `Opener's ${plain(x)} shows six ${SN[o]}. With ${p} (13+) and ${l[o]} of them, bid 4${SY[o]}.`, 'D.after-minimum');
       if (own6 && rs >= 2 && SYS.twoOne && rl === 2 && (p >= 16 || losers(h) <= 5)) return RA(B(3, rs), [0, 1].filter(u => u !== o && l[u] >= 4 && bv(B(cheapest(u, x), u)) < bv('3N')).map(u => B(cheapest(u, x), u)), `Opener's ${plain(x)} is a minimum, but game is already forced. With ${p} HCP and ${losers(h)} losers you have slam interest: bid slowly, 3${SY[rs]} (a good six-card suit, forcing). Jumping to 4${SY[rs]} would show a minimum (fast arrival).`, 'D.21-slow');
       if (own6 && rs >= 2) return R(B(4, rs), `Opener's ${plain(x)} is a minimum. With ${p} (13+) and ${NUM[l[rs]]} ${SN[rs]}, bid 4${SY[rs]}.`, 'D.after-minimum');
       if (o < 2 && l[o] >= 3) { const sl = minorSlamTry(h, o, 7, `Opener rebid his ${SN[o]} and you hold ${l[o]}`); if (sl) return sl; }
-      return gameChoice(h, x, [o, rs], o < 2 && l[o] >= 3 ? o : -1, `Opener's ${plain(x)} is a minimum (11-14) and you have game values (${p})`, 'D.after-minimum', rl === 1, rl) || R('3N', `Opener's ${plain(x)} is a minimum (11-14). With ${p}${p < 13 ? '' : ' (13+)'},${shapeNote(h, 13)} bid 3NT.`, 'D.after-minimum');
+      return gameChoice(h, x, [o, rs], o < 2 && l[o] >= 3 ? o : -1, `Opener's ${plain(x)} is a minimum (11-14) and you have game values (${p})`, 'D.after-minimum', rl === 1, rl) || R('3N', `Opener's ${plain(x)} is a minimum (11-14). With ${p}${p < 13 ? '' : ' (13+)'},${shapeNote(h, 13, [o])} bid 3NT.`, 'D.after-minimum');
     }
     if (xl === 3 && o < 2 && x === B(cheapest(o, r) + 1, o)) {   // jump rebid of a minor: 15-19, 6+ cards
       const unsafe = [0, 1, 2, 3].filter(u => u !== o && u !== rs).some(u => !stop(h, u)) || l.some(n => n === 0);
@@ -926,9 +931,11 @@ function over2Nx(h, pm) {
     if (p <= pm) { const M = S >= 5 ? 3 : 2; return R(M === 2 ? '3D' : '3H', `${p} HCP, 5-4 in the majors: transfer to your five-card ${SN[M].replace(/s$/, '')}s with ${M === 2 ? '3♦' : '3♥'}, then pass.`, 'E.2nt-transfer'); }
     return R('3C', `${p} HCP, 5-4 in the majors: 3♣ Stayman. Over 3♦, Smolen: bid your four-card major to show five in the other.`, 'E.2nt-stayman');
   }
-  if ((H >= 6 || S >= 6) && p > pm) {
+  // Six cards opposite a balanced 2NT is a known fit, so losers count: opener has about 5 (about 4 after 2♣ – 2♦ – 2NT).
+  const ol = pm === 3 ? 5 : 4, tx = 24 - (losers(h) + ol);
+  if ((H >= 6 || S >= 6) && (p > pm || tx >= 10)) {
     const M = S >= 6 ? 3 : 2;
-    return R(M === 2 ? '4D' : '4H', `${Num(l[M])} ${SN[M]} with enough to play game: Texas ${M === 2 ? '4♦ → 4♥' : '4♥ → 4♠'}.`, 'E.2nt-texas');
+    return R(M === 2 ? '4D' : '4H', `${Num(l[M])} ${SN[M]} with enough to play game: Texas ${M === 2 ? '4♦ → 4♥' : '4♥ → 4♠'}.${p <= pm ? ` Only ${p} HCP, but six cards opposite a balanced opener is a fit, so count losers: yours ${losers(h)} (${loserBreak(h)}), opener's about ${ol}: 24 − ${losers(h) + ol} = ${tx} tricks.` : ''}`, 'E.2nt-texas');
   }
   if (H >= 5 || S >= 5) {
     const M = S >= 5 ? 3 : 2;
