@@ -62,8 +62,10 @@ function afterRKCB(seq, h, T, strong) {
   const i4 = seq.indexOf('4N'), k = seq.length - 1 - i4;
   if (k === 0) return rkReply(h, T);
   if (k === 1) return askDecide(h, T, seq[i4 + 1], strong);
-  if (k === 2) return seq[i4 + 2] === '5N' ? kingReply(h, T) : AP('Partner placed the contract after RKCB.');
+  const qa = seq[i4 + 2] && seq[i4 + 2] === qAsk(seq[i4 + 1], T);
+  if (k === 2) return seq[i4 + 2] === '5N' ? kingReply(h, T) : qa ? queenReply(h, T, seq[i4 + 2]) : AP('Partner placed the contract after RKCB.');
   if (k === 3 && seq[i4 + 2] === '5N') return grandDecide(h, T, seq[i4 + 3]);
+  if (k === 3 && qa) return queenDecide(h, T, seq[i4 + 2], seq[i4 + 3]);
   return AP('The contract is set.');
 }
 

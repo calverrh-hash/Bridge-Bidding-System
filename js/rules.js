@@ -432,6 +432,16 @@ function rebid(h, o, r, lvl) {
     if (p >= 18 && p <= 19) return R(lvl === 1 ? '2N' : '3N', `Balanced 18-19: rebid ${lvl === 1 ? '2NT' : '3NT (after a 2-level response)'}.`, 'D.nt-18-19');
     return gap('The chart has no rebid for a balanced hand of this strength.');
   }
+  // A 6-5 or 5-5 two-suiter with 4 losers or fewer is worth game opposite almost any response:
+  // jump shift in the second suit (game forcing) when the simple bid would sit below the barrier and could be passed.
+  // (As in Acol. Otherwise losers wait for a fit.)
+  if (lvl === 1 && !(l[r] >= 4) && l[o] >= 5 && losers(h) <= 4 && p <= 19) {
+    const five = others.filter(s => l[s] >= 5).sort((a, b) => l[b] - l[a] || b - a)[0];
+    if (five !== undefined) {
+      const c0 = cheapest(five, resp), k = losers(h);
+      if (bv(B(c0, five)) < bv(bar) && c0 + 1 <= 3) { const b = B(c0 + 1, five); return R(b, `${p} HCP, ${NUM[l[o]]} ${SN[o]} and ${NUM[l[five]]} ${SN[five]}, but only ${k} losers (${loserBreak(h)}): a two-suiter this strong is worth game opposite almost any response. Jump shift, ${plain(b)}, game forcing: a simple ${plain(B(c0, five))} could be passed. Rebid ${SN[five]} later to show five.`, 'D.jump-shift'); }
+    }
+  }
   if (p <= 14) {
     if (l[r] >= 4) return R(B(lvl + 1, r), `Unbalanced 11-14 with ${l[r]} ${SN[r]}: simple raise to ${plain(B(lvl + 1, r))}.`, 'D.raise');
     // Shape upgrade: a 7-card suit plays like 15-19, so jump rebid.
@@ -1108,9 +1118,27 @@ function askDecide(h, M, reply, strong) {
   }
   if (miss === 1) return R(B(6, M), `${head} Missing one: bid 6${SY[M]}.`, 'G.rkcb-decide');
   // A grand slam needs all five key cards, the trump queen and a side king, so only ask for
-  // kings when the queen is already known (yours, or shown by a 5♠ reply).
+  // kings when the queen is already known (yours, or shown by a 5♠ reply). Otherwise ask for the queen.
   if (has(h, M, 12) || reply === '5S') return R('5N', `${head} All five key cards and the trump queen: 5NT asks for kings, looking for a grand slam.`, 'G.king-ask');
-  return R(B(6, M), `${head} All five key cards, but the trump queen is missing, and a grand needs it: bid 6${SY[M]}.`, 'G.rkcb-decide');
+  const qa = qAsk(reply, M);
+  if (qa) return R(qa, `${head} All five key cards, but you don't know about the trump queen, and a grand needs it. Ask: ${plain(qa)}, the cheapest bid other than trumps, asks for the ${SY[M]}Q. (5NT would ask for kings.)`, 'G.queen-ask');
+  return R(B(6, M), `${head} All five key cards, but no room to ask for the trump queen: bid 6${SY[M]}.`, 'G.rkcb-decide');
+}
+// The queen ask: after a 5♣/5♦ reply, the cheapest bid that isn't the trump suit.
+const qAsk = (reply, M) => ['5D', '5H', '5S'].find(b => bv(b) > bv(reply) && b !== B(5, M));
+// Answer the queen ask. No queen: trumps at the cheapest level. Queen: cheapest side king at the 6-level, or 5NT with none.
+function queenReply(h, T, ask) {
+  if (!has(h, T, 12)) { const b = bv(B(5, T)) > bv(ask) ? B(5, T) : B(6, T); return R(b, `${plain(ask)} asks for the trump queen. You don't have it: ${plain(b)}.`, 'G.queen-answer'); }
+  const ks = [0, 1, 2, 3].filter(s => s !== T && has(h, s, 13));
+  if (!ks.length) return R('5N', `${plain(ask)} asks for the trump queen. You have it, but no side king: 5NT.`, 'G.queen-answer');
+  return R(B(6, ks[0]), `${plain(ask)} asks for the trump queen. You have it: show your cheapest side king too, ${plain(B(6, ks[0]))}.`, 'G.queen-answer');
+}
+// The asker after the queen answer: the queen and a side king mean a grand.
+function queenDecide(h, T, ask, rep) {
+  if (rep === B(5, T)) return R(B(6, T), `Partner has no trump queen: stop in 6${SY[T]}.`, 'G.queen-decide');
+  if (rep === B(6, T)) return R('P', `Partner has no trump queen: stay in 6${SY[T]}.`, 'G.queen-decide');
+  if (rep === '5N') return R(B(6, T), `Partner has the trump queen but no side king: 6${SY[T]}. (With 13 tricks you can count yourself, bid the grand.)`, 'G.queen-decide');
+  return R(B(7, T), `Partner has the trump queen and a side king: all five key cards, the queen and a king. Bid the grand slam, 7${SY[T]}.`, 'G.grand');
 }
 // Answer 5NT: show your cheapest side king by bidding its suit; with none, 6 of trumps.
 function kingReply(h, T) {

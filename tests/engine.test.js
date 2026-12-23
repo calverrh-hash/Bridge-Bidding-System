@@ -139,7 +139,14 @@ test('RKCB: an unclear reply is worked out from the points, not read low', () =>
   same(askDecide(parseHand('A32.KJ32.A32.432'), 2, '5D').bid, '6H');
 });
 test('RKCB: kings and the grand slam need the trump queen', () => {
-  same(askDecide(parseHand('A2.AJ32.A32.A432'), 2, '5D').bid, '6H');         // 4 + 1 = 5 but no ♥Q
+  same(askDecide(parseHand('A2.AJ32.A32.A432'), 2, '5D').bid, '5S');         // 4 + 1 = 5, ♥Q unknown: ask (5♠, 5♥ is trumps)
+  same(askDecide(parseHand('A963.A5.AKQ65.A3'), 3, '5D').bid, '5H');         // spades: 5♥ asks for the ♠Q
+  same(queenReply(parseHand('K8742.KQ74.J2.Q4'), 3, '5H').bid, '5S');       // no queen: 5♠
+  same(queenReply(parseHand('KQ742.K874.J2.Q4'), 3, '5H').bid, '6H');       // queen + ♥K
+  same(queenReply(parseHand('KQ742.Q874.J2.Q4'), 3, '5H').bid, '5N');       // queen, no side king
+  same(queenDecide(parseHand('A963.A5.AKQ65.A3'), 3, '5H', '5S').bid, '6S');
+  same(queenDecide(parseHand('A963.A5.AKQ65.A3'), 3, '5H', '6H').bid, '7S');
+  same(callFor('1D 1H', 'AQJT7.-.AKQJ85.T4'), '2S');                        // 6-5, 3 losers: jump shift
   same(kingReply(parseHand('K32.Q432.K32.432'), 2).bid, '6D');               // cheapest side king
   same(kingReply(parseHand('432.Q432.432.432'), 2).bid, '6H');               // none
   same(grandDecide(parseHand('A2.AQ32.A32.A432'), 2, '6S').bid, '7H');
