@@ -989,8 +989,8 @@ test('mixed: hands come from the drills, one per drill per set, and rules do not
     const d = SETS.find(x => x.id === qs[0].src), own = [1, 2].flatMap(s => buildSet(d, s, { twoOne: true })).map(q => q.hand.join('|'));
     check(own.includes(qs[0].hand.join('|')), 'a Mixed hand is one of its drill\'s own hands');
     SYS.twoOne = true; SYS.acol = false;
-    const seq = mixSequence(MIXED, 3 * setSize(MIXED), { twoOne: true }), keys = seq.map(q => q.hand.join('|') + q.src);
-    same(new Set(keys).size, keys.length, 'no hand repeats');
+    const seq = [1, 2, 3, 250].flatMap(n => buildSet(MIXED, n, { twoOne: true })), keys = seq.map(q => q.hand.join('|') + q.src);
+    same(new Set(keys).size, keys.length, 'no hand repeats from one Mixed deal to the next');
   } finally { Object.assign(SYS, was); }
 });
 

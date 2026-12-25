@@ -575,7 +575,7 @@ SETS.push(
 );
 
 // ---------- Mixed ----------
-// Hands taken from every drill except LTC, ordered so every rule comes up before any repeats. See mixSequence.
+// Hands taken from every drill except LTC, picked so each set brings up as many different rules as it can. See buildMixed.
 // ---------- Option drills: Checkback, Drury, Puppet Stayman ----------
 SETS.push(
   {
@@ -724,51 +724,23 @@ function buildPlain(def, seed, opts) {
   return shuffle(rng, out);
 }
 
-// Mixed: one hand from each of `size` different drills. The drills come in a fixed shuffled
-// order and seed n starts where seed n-1 stopped, so consecutive deals cover different drills
-// (14 drills: seed 1 has drills 1-10, seed 2 has 11-14 and 1-6, and so on). Within a drill, the
-// hand chosen is the one that adds the most situations (recipes, calls, auctions) not yet in the set.
-// Mixed takes its hands from the drills' own deals (deal 1 of every drill, then deal 2, ...), so it
-// rotates the exercises' hands rather than dealing new ones. They are put in one long order, the
-// same on every device: each pick is the unused hand with the most chart rules (the rule id of each
-// call) not yet met this round, from a drill not already in this set. A round ends when every rule the
-// hands can show has come up once; only then do rules repeat. Mixed deal n is hands (n-1)*size .. n*size-1.
-const MIX_MAX_DEALS = 6;    // drill deals drawn on at most
-const MIX_SEQ = {};
-function mixSequence(def, need, opts) {
-  const src = def.sources, key = def.id + '|' + src.map(d => d.id).join(',') + '|' + JSON.stringify(opts || {});
-  const st = MIX_SEQ[key] || (MIX_SEQ[key] = { pool: [], used: new Set(), seen: new Set(), out: [], deals: 0, rng: mulberry(20261112) });
-  const more = () => {
-    st.deals++;
-    for (const d of src) buildSet(d, st.deals, opts).forEach(q => { q.src = q.src || d.id; q.ids = [...new Set(q.steps.map(x => x.ans.id))]; st.pool.push(q); });
-  };
-  if (!st.deals) more();
-  const size = setSize(def);
-  while (st.out.length < need) {
-    const setStart = st.out.length - (st.out.length % size), inSet = new Set(st.out.slice(setStart).map(q => q.src));
-    const recent = new Set(st.out.slice(-size).map(q => q.src));
-    const fresh = q => q.ids.filter(x => !st.seen.has(x)).length;
-    let best = -Infinity, pick = -1, top = 0;
-    st.pool.forEach((q, k) => {
-      if (st.used.has(k)) return;
-      const n = fresh(q); top = Math.max(top, n);
-      const sc = n * 10 - (inSet.has(q.src) ? 40 : 0) - (recent.has(q.src) ? 4 : 0) + st.rng();
+// Mixed: hands from many different drills.
+// Mixed deal n draws on deal n of every drill (so it rotates the drills' own hands), then picks hands
+// that bring up rules not yet seen in the set, one per drill where it can. Every n gives new hands,
+// and any n is as quick to build as the first.
+function buildMixed(def, seed, opts) {
+  const size = setSize(def), n = Math.max(1, seed), rng = mulberry(n * 7919 + 4242), pool = [];
+  for (const d of def.sources) buildSet(d, n, opts).forEach(q => { q.src = q.src || d.id; q.ids = [...new Set(q.steps.map(x => x.ans.id))]; pool.push(q); });
+  const out = [], seen = new Set(), from = {};
+  while (out.length < size && pool.length) {
+    let best = -Infinity, pick = -1;
+    pool.forEach((q, k) => {
+      const sc = q.ids.filter(x => !seen.has(x)).length * 10 - (from[q.src] || 0) * 40 + rng();
       if (sc > best) { best = sc; pick = k; }
     });
-    if (top === 0) {
-      // Every rule in reach has come up this round: draw on another deal of every drill if allowed,
-      // else start a new round.
-      if (st.seen.size && !st.grown && st.deals < MIX_MAX_DEALS) { st.grown = true; more(); continue; }
-      if (st.seen.size) { st.seen.clear(); st.grown = false; continue; }
-    }
-    if (pick < 0) { if (st.deals < MIX_MAX_DEALS) { more(); continue; } st.used.clear(); continue; }
-    st.used.add(pick); st.pool[pick].ids.forEach(x => st.seen.add(x)); st.out.push(st.pool[pick]);
-    if (st.pool.length - st.used.size < size && st.deals < MIX_MAX_DEALS) more();
+    const q = pool.splice(pick, 1)[0];
+    q.ids.forEach(x => seen.add(x)); from[q.src] = (from[q.src] || 0) + 1; out.push(q);
   }
-  return st.out;
-}
-function buildMixed(def, seed, opts) {
-  const size = setSize(def), n = Math.max(1, seed), seq = mixSequence(def, n * size, opts);
-  return shuffle(mulberry(n * 7919 + 4242), seq.slice((n - 1) * size, n * size));
+  return shuffle(rng, out);
 }
 

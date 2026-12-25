@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-25
+
+- **Mixed deals new hands every time.** It used to draw on only the first six deals of each drill and then repeat them; each Mixed deal n now uses deal n of every drill, so every new set is new hands, and a far-on deal builds as fast as the first.
+- **Every drill starts on a random deal** the first time it's opened, instead of deal 1 for everyone.
+- **Progress is kept inside Claude** (in the trainer's own database, private to each person), because the browser can forget between visits.
+- Puppet Stayman: after 3♦ – 4♦ (partner has both majors) an opener with both bids 4♠ or 4♥; both are right. (Flagged hand.)
+
 ## 2026-12-23
 
 - **Pre-emptive raises** (5CM and 2/1; Acol unchanged; on the charts too):

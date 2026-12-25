@@ -26,8 +26,9 @@ function loadDB() {
     // Optional conventions (5CM / strong NT): off until switched on.
     ...Object.fromEntries(Object.keys(OPTIONS).map(k => [k, o('opts')[k] === true])) } };
 }
+const hadLocal = Object.keys(store.get()).length > 0;
 let DB = loadDB();
-const save = () => store.set(DB);
+const save = () => { store.set(DB); syncPush(); };
 // The drills for the system being practised: 5-card majors / strong NT, or Acol / weak NT.
 const ALL_SETS = () => SETS.concat(ACOL_SETS);
 const sets = () => DB.opts.acol ? ACOL_SETS : SETS.filter(d => (!d.twoOne || DB.opts.twoOne) && (!d.opt || DB.opts[d.opt]) && !(d.notOpt || []).some(k => DB.opts[k]));
@@ -43,7 +44,12 @@ const twoOneOn = d => !!d && !d.acol && DB.opts.twoOne === true;
 // The optional conventions in force for a drill (5CM only), and their key suffix.
 const optsOn = d => Object.keys(OPTIONS).filter(k => !!d && !d.acol && DB.opts[k] === true);
 const keyOf = id => { const d = setDef(id); return id + (helvicOn(d) ? '~helvic' : '') + (ogustOn(d) ? '~ogust' : '') + (d && d.acol && !transfersOn(d) ? '~natural' : '') + (d && d.acol && !jacobyOn(d) ? '~nojacoby' : '') + (twoOneOn(d) ? '~21' : '') + optsOn(d).map(k => '~' + k).join(''); };
-const seedOf = key => Number.isInteger(DB.seed[key]) && DB.seed[key] > 0 ? DB.seed[key] : 1;
+// A drill seen for the first time starts on a random deal, so it isn't the same hands for everyone
+// (or on every visit when the browser forgets). The tests stay on seed 1.
+const seedOf = key => {
+  if (!(Number.isInteger(DB.seed[key]) && DB.seed[key] > 0)) { DB.seed[key] = window.BIDTRAINER_KEY ? 1 : 1 + Math.floor(Math.random() * 999999); store.set(DB); syncPush(); }
+  return DB.seed[key];
+};
 const bestOf = key => Number.isInteger(DB.best[key]) ? DB.best[key] : null;
 
 // ---------- Sets ----------
@@ -408,3 +414,40 @@ function render() {
 // Errors inside click handlers happen outside render(), so catch those too.
 window.addEventListener('error', e => crashed(e.error || e.message));
 render();
+
+// ---------- Saved progress inside Claude ----------
+// The browser's own storage can come back empty between visits, so inside Claude progress is also kept
+// in the artifact's database, in a document private to each viewer. Read once, merge, then write on save.
+var syncDoc = null, syncReady = false, syncTimer = null;
+function syncPush() {
+  if (!syncReady || !syncDoc) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { try { syncDoc.set(JSON.parse(JSON.stringify(DB))).catch(() => {}); } catch (e) { /* offline */ } }, 1500);
+}
+function syncMerge(r) {
+  if (!isObj(r)) return;
+  const maxI = (a, b) => Math.max(Number.isInteger(a) ? a : 0, Number.isInteger(b) ? b : 0);
+  if (isObj(r.seed)) Object.keys(r.seed).forEach(k => { const v = maxI(DB.seed[k], r.seed[k]); if (v > 0) DB.seed[k] = v; });
+  if (isObj(r.best)) Object.keys(r.best).forEach(k => { if (Number.isInteger(r.best[k])) DB.best[k] = Number.isInteger(DB.best[k]) ? Math.max(DB.best[k], r.best[k]) : r.best[k]; });
+  if (Array.isArray(r.flags)) { const seen = new Set(DB.flags.map(f => f.at)); r.flags.filter(f => isObj(f) && !seen.has(f.at)).forEach(f => DB.flags.push(f)); DB.flags = DB.flags.slice(-200); }
+  if (!hadLocal) {   // this browser had nothing saved: take the saved progress and settings too
+    if (isObj(r.prog)) Object.keys(r.prog).forEach(k => { if (!DB.prog[k]) DB.prog[k] = r.prog[k]; });
+    if (isObj(r.opts)) { const keep = DB; store.set({ ...keep, opts: r.opts }); DB = { ...loadDB(), seed: keep.seed, best: keep.best, prog: keep.prog, flags: keep.flags }; }
+  }
+  // A seed that moved on elsewhere makes this browser's half-finished progress stale.
+  Object.keys(DB.prog).forEach(k => { if (isObj(DB.prog[k]) && DB.prog[k].seed !== DB.seed[k]) delete DB.prog[k]; });
+}
+setTimeout(async () => {
+  if (!(window.claude && typeof window.claude.use === 'function')) return;
+  try {
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    syncDoc = db.doc('data/users/' + id + '/trainer');
+    const snap = await syncDoc.get();
+    if (snap && snap.exists) { syncMerge(snap.data()); store.set(DB); if (S.view === 'home') render(); }
+    syncReady = true; syncPush();
+  } catch (e) { /* keep the browser's copy */ }
+}, 0);
+

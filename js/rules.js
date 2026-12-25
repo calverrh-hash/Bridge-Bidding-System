@@ -1276,7 +1276,9 @@ function puppetCall(seq, h, pm) {
     const b = seq[3];
     if (b === '3H') return S >= 4 ? R('4S', `Partner's 3♥ shows four spades. So do you: 4♠ (you play it).`, 'E.puppet-fit') : R('3N', `Partner's 3♥ shows four spades; you have hearts: 3NT.`, 'E.puppet-fit');
     if (b === '3S') return H >= 4 ? R('4H', `Partner's 3♠ shows four hearts. So do you: 4♥.`, 'E.puppet-fit') : R('3N', `Partner's 3♠ shows four hearts; you have spades: 3NT.`, 'E.puppet-fit');
-    if (b === '4D') return R(H >= 4 ? '4H' : '4S', `Partner has both majors: bid yours, ${H >= 4 ? '4♥' : '4♠'}.`, 'E.puppet-fit');
+    if (b === '4D') return H >= 4 && S >= 4
+      ? RA('4S', ['4H'], `Partner has both majors, and so do you: either 4-4 fit will do. 4♠ is the usual choice (the higher scores the same, and keeps 4♥ out of the way); 4♥ is right too.`, 'E.puppet-fit')
+      : R(H >= 4 ? '4H' : '4S', `Partner has both majors: bid yours, ${H >= 4 ? '4♥' : '4♠'}.`, 'E.puppet-fit');
     return AP('Partner chose the contract.');
   }
   if (n >= 4) return AP('Partner chose the contract.');
